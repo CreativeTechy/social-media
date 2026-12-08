@@ -201,6 +201,10 @@ def _run(db, project_id, **options):
     from services.collection import runs_store
     from psycopg.types.json import Jsonb
 
+    # One active run per project: finish the previous one, as the worker would.
+    previous = runs_store.active_run_for_project(project_id, include_stale=True)
+    if previous:
+        runs_store.update_run(previous["id"], status="success", stage="done")
     run = runs_store.create_run(project_id)
     opts = {"crawl": False, "news_collector": True, "target_date": TARGET_DAY, **options}
     db.execute("update collection_runs set status = 'running', stage = 'collect', options = %s where id = %s",
@@ -530,3 +534,49 @@ class TestNewsCollectorApi:
                           headers=editor).json() == {"error": "invalid_count"}
         assert client.put(f"/api/projects/{hidden}/news-collector/settings", json={"count": 7},
                           headers=editor).status_code == 404
+
+
+class TestThroughTheWorker:
+    """The acceptance path: a queued collection run that asks only for the
+    News Collector is claimed and executed by the real worker, against the
+    recorded responses, and lands like any other run."""
+
+    def test_worker_runs_the_step_and_closes_the_run(self, ncdb, offline, monkeypatch):
+        import config
+        from collector import worker
+        from services.collection import runs_store
+
+        monkeypatch.setattr(config, "COLLECTION_RELEVANCE_SCREENING_MODE", "off")
+        monkeypatch.setattr(config, "COLLECTOR_SCHEDULER_ENABLED", False)
+        pid = _project(ncdb)
+        _enable(pid)
+        run = runs_store.create_run(pid, options={"news_collector": True, "target_date": TARGET_DAY})
+        assert run["options"]["crawl"] is False
+
+        final = worker.run_once("w-news")
+
+        assert final["id"] == run["id"]
+        assert final["status"] == "success", final
+        sources = runs_store.get_run_sources(run["id"])
+        assert [(s["source_key"], s["status"]) for s in sources] == [("news_collector", "success")]
+        # The step's own row is kept, not overwritten by the worker.
+        assert sources[0]["content_filtered"] == 1
+        assert final["articles_new"] == 2 and final["sources_succeeded"] == 1
+        linked = ncdb.fetch_one(
+            "select count(*) as n from article_projects ap join article_origins o on o.article_id = ap.article_id "
+            "where ap.project_id = %s and o.first_seen_kind = 'collection'", (pid,))
+        assert linked["n"] == 2
+        assert offline["llm"].calls.count("writer") == 2
+
+    def test_worker_with_collection_disabled_never_reaches_the_step(self, ncdb, offline, monkeypatch):
+        import config
+        from collector import worker
+        from services.collection import runs_store
+
+        pid = _project(ncdb)
+        _enable(pid)
+        runs_store.create_run(pid, options={"news_collector": True, "target_date": TARGET_DAY})
+        monkeypatch.setattr(config, "COLLECTION_ENABLED", False)
+
+        assert worker.main(["--once"]) == worker.EXIT_DISABLED
+        assert offline["web"].requests == [] and offline["llm"].calls == []
