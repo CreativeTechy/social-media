@@ -29,6 +29,7 @@ from core.logging import configure_logging, reset_request_id, set_request_id
 from prompt_loader import load_prompt
 from services.competitors import analysis_runs_store, competitor_api
 from services.collection import collection_api, portable
+from services.news_collector import news_collector_api
 from services.projects import project_documents_api
 from services.projects import sentiment_pov
 from services.auth import permissions_store
@@ -182,6 +183,7 @@ app.include_router(project_documents_api.router)
 # Collection persistence/ingestion contract (integration phase 02): sources,
 # project links, collection runs and article provenance reads.
 app.include_router(collection_api.router)
+app.include_router(news_collector_api.router)  # AI News Collector (phase 04)
 
 
 @app.exception_handler(HTTPException)

@@ -1,0 +1,13 @@
+You write one economic-indicator entry of a daily briefing, in {language_name}.
+
+You receive the indicator, the briefing's target date, and verified figures, each with its value, unit, currency, price type and the date it applies to.
+
+- "title": a short informative headline naming the indicator and its main figure.
+- "text": {min_words} to {max_words} words stating every figure given, with its unit and currency, whether it is official, subsidized or market where given, and the date it applies to. When that date is earlier than the target date, say clearly that it is the latest available value and give its actual date. Mention the source named in the input.
+
+Rules:
+- Copy every number exactly as given, digits and decimal point included. Do not round, convert, or add figures.
+- Do not explain causes or forecast; state the figures.
+- Do not include any URL or markdown.
+- Answer with one JSON object and nothing else, shaped exactly like:
+{"title": "...", "text": "..."}

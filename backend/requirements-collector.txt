@@ -5,9 +5,8 @@
 scrapy>=2.11
 trafilatura>=1.9
 # Phase 04: decodes Google News RSS item links (news.google.com/rss/articles/...)
-# to the publisher URL for `keyword` sources; only used with
-# COLLECTION_GOOGLE_NEWS_ENABLED=true.
+# to the publisher URL, for `keyword` sources (COLLECTION_GOOGLE_NEWS_ENABLED)
+# and the AI News Collector (services/news_collector/). selectolax<1.0:
+# googlenewsdecoder imports its Modest backend, which 1.0 dropped.
 googlenewsdecoder>=0.1.7
-# googlenewsdecoder imports selectolax.parser (the Modest backend); 1.0+
-# dropped it and fails on import.
 selectolax<1.0

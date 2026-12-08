@@ -233,6 +233,10 @@ def _crawl(run: dict, owner: str) -> tuple[str, int | None]:
 
 
 def _record_news_collector(run_id: str, result: dict) -> None:
+    """Fallback only: the News Collector step owns its run-source row
+    (services/news_collector/collection_step.py) and closes it itself. This
+    records the outcome when the step could not be imported or raised, and
+    never overwrites a row the step already closed."""
     status = result.get("status") or "failed"
     if status not in ("success", "empty", "failed", "cancelled", "skipped"):
         status = "failed"
@@ -242,10 +246,8 @@ def _record_news_collector(run_id: str, result: dict) -> None:
             items_seen, articles_new, articles_existing, observations, fetch_note, error, started_at, finished_at)
         values (%s, %s, 'AI News Collector', 'news_collector', %s, %s, %s, %s, %s, %s, %s, now(), now())
         on conflict (run_id, source_key) do update set
-            status = excluded.status, items_seen = excluded.items_seen, articles_new = excluded.articles_new,
-            articles_existing = excluded.articles_existing,
-            observations = greatest(collection_run_sources.observations, excluded.observations),
-            fetch_note = excluded.fetch_note, error = excluded.error, finished_at = now()
+            status = excluded.status, fetch_note = excluded.fetch_note, error = excluded.error, finished_at = now()
+        where collection_run_sources.status in ('pending', 'running')
         """,
         (run_id, NEWS_COLLECTOR_KEY, status, int(result.get("candidates") or 0),
          int(result.get("articles_new") or 0), int(result.get("articles_existing") or 0),
@@ -262,7 +264,7 @@ def _news_collector(run: dict, guard: _RunGuard) -> dict:
         return run_news_collector_step(run, should_cancel=guard.should_cancel) or {"status": "failed"}
     except Exception as exc:
         logger.warning("News Collector step failed for run %s", run["id"], exc_info=True)
-        return {"status": "failed", "error": type(exc).__name__}
+        return {"status": "failed", "error": type(exc).__name__, "error_from_worker": True}
 
 
 def _finalize(run_id: str, *, crashed: bool, cancelled: bool, error: str | None = None) -> dict | None:
@@ -327,7 +329,8 @@ def execute_run(run: dict, owner: str) -> dict | None:
         if options.get("news_collector") and not cancelled:
             runs_store.update_run(run_id, stage="news_collector", message="Running the AI News Collector")
             result = _news_collector(run, guard)
-            _record_news_collector(run_id, result)
+            if result.get("reason") == "news_collector_unavailable" or result.get("error_from_worker"):
+                _record_news_collector(run_id, result)
             cancelled = cancelled or result.get("status") == "cancelled" or guard.cancelled
         if guard.lost:
             return runs_store.get_run(run_id)

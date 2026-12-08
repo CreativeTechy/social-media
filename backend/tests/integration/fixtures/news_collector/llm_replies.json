@@ -1,0 +1,22 @@
+{
+  "_comment": "Recorded News Collector worker-LLM replies, keyed by step. tests/integration/test_news_collector.py routes each stubbed llm_client.chat_completion call to one of these by its system prompt (and, for the writer, by the development summary).",
+  "planner": {"queries": {"beirut_port": {"en": ["Beirut port union"], "ar": []}}},
+  "triage": {
+    "events": [
+      {"summary": "Port of Beirut workers went on strike over unpaid wages, halting container handling.", "importance": 8, "candidates": [1, 2], "contested": false},
+      {"summary": "A late goal decided a Champions League match.", "importance": 2, "candidates": [3], "contested": false},
+      {"summary": "Lebanon signed a donor deal to rebuild the grain silos at the Port of Beirut.", "importance": 6, "candidates": [4], "contested": false}
+    ]
+  },
+  "dedupe": {"duplicates": []},
+  "writer": {
+    "strike": {
+      "title": "Beirut port workers strike over three months of unpaid wages",
+      "text": "Hundreds of workers at the Port of Beirut walked off the job on Monday, halting container handling at Lebanon's main sea gateway in a dispute over three months of unpaid wages. The port employees' union called the open-ended strike after talks with the port administration collapsed, leaving at least a dozen cargo ships waiting at anchor. The caretaker transport minister promised the arrears would be paid from an emergency allocation and scheduled a meeting with the union for Tuesday. Importers warned that a long stoppage could delay fuel and wheat deliveries while national stocks are already low."
+    },
+    "silos": {
+      "title": "Lebanon signs donor deal to rebuild Beirut port grain silos",
+      "text": "Lebanon signed an agreement on Monday with a group of international donors to finance rebuilding the grain silos at the Port of Beirut, which were destroyed in the August 2020 explosion, the economy ministry said. The new silos are meant to hold about three months of national wheat consumption, with construction expected to begin in the spring and finish at the end of 2028. Officials said the project would reduce the country's dependence on small import shipments and help stabilise bread prices, which have risen sharply since the financial crisis began."
+    }
+  }
+}

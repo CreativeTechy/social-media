@@ -32,7 +32,8 @@
     "settings": "Settings",
     "eventTypes": "Event types",
     "scheduledReports": "Scheduled reports",
-    "collection": "Collection"
+    "collection": "Collection",
+    "newsCollector": "AI News Collector"
   },
   "toggle": {
     "closeNavigation": "Close navigation",

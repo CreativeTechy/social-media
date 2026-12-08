@@ -1,0 +1,69 @@
+[
+  {
+    "key": "saudi_yemen",
+    "label": "Saudi Arabia - Yemen conflict",
+    "description": "Saudi Arabia, Yemen, the Houthis and the internationally recognized Yemeni government: military operations, attacks, ceasefires, negotiations, diplomatic initiatives, Saudi-Iranian relations and their effect on the conflict.",
+    "max_share": 0.25,
+    "queries": {
+      "en": ["Houthis Yemen", "Saudi Arabia Yemen", "Yemen government Houthi talks"],
+      "ar": ["الحوثيون اليمن", "السعودية اليمن", "الحكومة اليمنية الحوثي"]
+    }
+  },
+  {
+    "key": "lebanon_israel",
+    "label": "Lebanon - Israel",
+    "description": "Israeli strikes, incursions and deployments in Lebanon; Hezbollah statements and operations; Lebanese government decisions; ceasefire negotiations and violations; UNIFIL; the Blue Line; international mediation.",
+    "max_share": 0.3,
+    "queries": {
+      "en": ["Israel Lebanon strike", "Hezbollah", "Lebanon ceasefire UNIFIL"],
+      "ar": ["غارة إسرائيلية لبنان", "حزب الله", "وقف إطلاق النار لبنان اليونيفيل"]
+    }
+  },
+  {
+    "key": "united_states",
+    "label": "White House and United States",
+    "description": "White House announcements and presidential decisions; statements, interviews and speeches by the US President and senior officials; US Middle East policy; US relations with Saudi Arabia, Israel, Lebanon, Iran, Syria and Yemen; sanctions, deployments and congressional decisions with international consequences.",
+    "max_share": 0.25,
+    "queries": {
+      "en": ["White House Middle East", "US President statement Iran", "US sanctions Middle East"],
+      "ar": ["البيت الأبيض الشرق الأوسط", "الرئيس الأمريكي إيران", "عقوبات أمريكية"]
+    }
+  },
+  {
+    "key": "hormuz",
+    "label": "Strait of Hormuz",
+    "description": "Iranian military and political moves around the Strait of Hormuz; shipping disruptions, threats, naval movements and security incidents; oil and gas transport and energy supply risk; statements by the United States, Iran and Gulf states.",
+    "max_share": 0.2,
+    "queries": {
+      "en": ["Strait of Hormuz", "Iran tanker Gulf navy", "Hormuz shipping oil"],
+      "ar": ["مضيق هرمز", "إيران ناقلة الخليج", "الملاحة هرمز النفط"]
+    }
+  },
+  {
+    "key": "red_sea",
+    "label": "Bab el-Mandeb and the Red Sea",
+    "description": "Houthi activity and statements on shipping; attacks or threats against commercial vessels; naval operations and international military responses; shipping disruption and the effect on global trade.",
+    "max_share": 0.2,
+    "queries": {
+      "en": ["Red Sea shipping attack", "Bab el-Mandeb", "Houthi ship"],
+      "ar": ["البحر الأحمر سفينة", "باب المندب", "الحوثيون سفن"]
+    }
+  },
+  {
+    "key": "regional_international",
+    "label": "Major international and regional events",
+    "description": "Important diplomatic meetings, negotiations, agreements and summits; significant speeches and official statements; major military or security incidents; decisions by the UN, Arab League, EU, NATO and other influential organizations that affect Middle Eastern security, geopolitics or the global economy.",
+    "max_share": 0.3,
+    "queries": {
+      "en": ["Middle East summit", "UN Security Council Middle East", "Iran nuclear talks"],
+      "ar": ["قمة عربية", "مجلس الأمن الشرق الأوسط", "المفاوضات النووية إيران"]
+    }
+  },
+  {
+    "key": "indicators",
+    "label": "Economic indicators",
+    "kind": "indicators",
+    "description": "Gold, Brent and WTI prices; official fuel prices in Lebanon, Syria and Iran; the US dollar against the Lebanese pound, Syrian pound and Iranian rial. Every value is quoted from a fetched source with its own observation or effective date.",
+    "max_share": 0.3
+  }
+]

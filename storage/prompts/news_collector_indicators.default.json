@@ -1,0 +1,136 @@
+[
+  {
+    "key": "gold",
+    "kind": "market",
+    "symbol": "GC=F",
+    "name": "Gold - COMEX front-month futures",
+    "unit": "USD per troy ounce",
+    "page_url": "https://finance.yahoo.com/quote/GC%3DF/"
+  },
+  {
+    "key": "brent",
+    "kind": "market",
+    "symbol": "BZ=F",
+    "name": "Brent crude oil - front-month futures",
+    "unit": "USD per barrel",
+    "page_url": "https://finance.yahoo.com/quote/BZ%3DF/"
+  },
+  {
+    "key": "wti",
+    "kind": "market",
+    "symbol": "CL=F",
+    "name": "WTI crude oil - NYMEX front-month futures",
+    "unit": "USD per barrel",
+    "page_url": "https://finance.yahoo.com/quote/CL%3DF/"
+  },
+  {
+    "key": "lebanon_fuel",
+    "kind": "search",
+    "name": "Lebanon fuel prices",
+    "description": "Official Lebanese fuel prices set by the Ministry of Energy and Water: 95-octane gasoline, 98-octane gasoline and diesel, usually per 20-litre can, in Lebanese pounds and/or US dollars.",
+    "queries": {
+      "ar": [
+        "أسعار المحروقات في لبنان اليوم",
+        "جدول تركيب أسعار المحروقات وزارة الطاقة"
+      ],
+      "en": [
+        "Lebanon fuel prices gasoline diesel"
+      ]
+    },
+    "plausible": [
+      {
+        "currency": "LBP",
+        "min": 500000,
+        "max": 10000000
+      }
+    ]
+  },
+  {
+    "key": "syria_fuel",
+    "kind": "search",
+    "name": "Syria fuel prices",
+    "description": "Syrian gasoline and diesel prices. Distinguish official, subsidized and free-market prices.",
+    "queries": {
+      "ar": [
+        "سعر البنزين في سوريا اليوم",
+        "أسعار المحروقات في سوريا"
+      ],
+      "en": [
+        "Syria gasoline diesel price"
+      ]
+    }
+  },
+  {
+    "key": "iran_fuel",
+    "kind": "search",
+    "name": "Iran fuel prices",
+    "description": "Iranian gasoline and diesel prices. Distinguish subsidized (quota) prices from free-market prices.",
+    "queries": {
+      "en": [
+        "Iran gasoline price rial",
+        "Iran fuel price subsidized"
+      ],
+      "ar": [
+        "سعر البنزين في إيران"
+      ]
+    }
+  },
+  {
+    "key": "usd_lbp",
+    "kind": "search",
+    "name": "US dollar / Lebanese pound",
+    "description": "The US dollar exchange rate against the Lebanese pound: the official Banque du Liban rate and the market rate.",
+    "queries": {
+      "ar": [
+        "سعر صرف الدولار في لبنان اليوم"
+      ],
+      "en": [
+        "Lebanese pound dollar exchange rate"
+      ]
+    },
+    "plausible": [
+      {
+        "currency": "LBP",
+        "min": 50000,
+        "max": 500000
+      }
+    ]
+  },
+  {
+    "key": "usd_syp",
+    "kind": "search",
+    "name": "US dollar / Syrian pound",
+    "description": "The US dollar exchange rate against the Syrian pound: the Central Bank of Syria official rate and the parallel-market rate.",
+    "queries": {
+      "ar": [
+        "سعر الدولار في سوريا اليوم",
+        "سعر صرف الليرة السورية مصرف سوريا المركزي"
+      ],
+      "en": [
+        "Syrian pound dollar exchange rate"
+      ]
+    }
+  },
+  {
+    "key": "usd_irr",
+    "kind": "search",
+    "name": "US dollar / Iranian rial",
+    "description": "The US dollar exchange rate against the Iranian rial: the official rate and the open-market rate.",
+    "queries": {
+      "en": [
+        "Iran rial dollar open market rate",
+        "Iranian rial exchange rate"
+      ],
+      "ar": [
+        "سعر صرف الريال الإيراني مقابل الدولار"
+      ]
+    },
+    "plausible": [
+      {
+        "currency": "IRR",
+        "min": 100000,
+        "max": 50000000
+      }
+    ]
+  }
+]
