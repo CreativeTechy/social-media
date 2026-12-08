@@ -1,0 +1,8 @@
+{"code": 200, "message": "OK", "tweet": {
+  "url": "https://x.com/portauthority/status/1863000000000000001",
+  "id": "1863000000000000001",
+  "text": "The northern port reopens to container traffic this morning.",
+  "author": {"screen_name": "portauthority", "name": "Port Authority"},
+  "created_at": "Mon Nov 30 06:15:00 +0000 2026",
+  "created_timestamp": 1796012100
+}}

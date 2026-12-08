@@ -203,7 +203,7 @@ def get_run_sources(run_id: str) -> list[dict]:
         select run_id, source_key, source_id, source_url, source_name, source_type, status,
                items_seen, duplicate, content_filtered, date_filtered, articles_new, articles_existing,
                articles_linked, link_skipped_removed, observations, http_status, network_blocked,
-               fetch_note, error, started_at, finished_at
+               fetch_note, error, item_errors, rejected, started_at, finished_at
         from collection_run_sources where run_id = %s order by source_key
         """,
         (str(run_id),),
@@ -228,7 +228,7 @@ def update_run(run_id: str, **fields) -> dict | None:
 def update_run_source(run_id: str, key: str, **fields) -> None:
     allowed = {
         "status", "http_status", "network_blocked", "fetch_note", "error", "started_at", "finished_at",
-        "duplicate", "content_filtered", "date_filtered",
+        "duplicate", "content_filtered", "date_filtered", "item_errors", "rejected",
     }
     fields = {k: v for k, v in fields.items() if k in allowed}
     if not fields:

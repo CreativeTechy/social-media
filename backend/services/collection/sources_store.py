@@ -5,8 +5,9 @@ from __future__ import annotations
 from psycopg.types.json import Jsonb
 
 import db
+from services.collection import source_types
 
-SOURCE_TYPES = ("rss", "web", "keyword", "hashtag", "username", "social")
+SOURCE_TYPES = source_types.SOURCE_TYPES
 SOURCE_COLUMNS = "id, url, name, enabled, source_type, limited, settings, created_by, created_at, updated_at"
 
 
@@ -36,7 +37,7 @@ def _clean(payload: dict, *, partial: bool) -> dict:
 
 
 def create_source(payload: dict, *, created_by: int | None = None) -> dict:
-    fields = _clean(payload, partial=False)
+    fields = _clean(source_types.prepare(payload), partial=False)
     fields["created_by"] = created_by
     columns = ", ".join(fields)
     placeholders = ", ".join(["%s"] * len(fields))
@@ -47,7 +48,10 @@ def create_source(payload: dict, *, created_by: int | None = None) -> dict:
 
 
 def update_source(source_id: int, payload: dict) -> dict | None:
-    fields = _clean(payload, partial=True)
+    existing = get_source(source_id)
+    if existing is None:
+        return None
+    fields = _clean(source_types.prepare(payload, existing=existing), partial=True)
     if not fields:
         return get_source(source_id)
     sets = ", ".join(f"{name} = %s" for name in fields)
