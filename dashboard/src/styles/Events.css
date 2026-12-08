@@ -1,0 +1,38 @@
+/* Events page (components/EventsPage.jsx): the news map's frame at a fixed
+   height, with the event articles listed under it. */
+
+.events-map-frame { height: clamp(380px, 58dvh, 720px); }
+.events-map-summary { margin: 10px 0 18px; }
+
+.events-list-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; scroll-margin-top: 16px; }
+.events-list-head h2 { margin: 0; font-size: 1rem; color: var(--text-dark); }
+.events-list-count { margin: 0; margin-inline-start: auto; }
+/* The search box sits before the count, at the head's far edge. */
+.events-list-search + .events-list-count { margin-inline-start: 0; }
+.events-list-search input { min-width: 14em; }
+
+.events-table-wrap { padding: 0; overflow-x: auto; }
+.events-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.events-table th {
+  text-align: start; font-size: 0.74rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em;
+  color: var(--text-light); padding: 10px 14px; border-bottom: 1px solid rgb(var(--ink-rgb) / 0.08); white-space: nowrap;
+}
+.events-table td { padding: 10px 14px; border-bottom: 1px solid rgb(var(--ink-rgb) / 0.05); vertical-align: top; }
+.events-table tbody tr:last-child td { border-bottom: none; }
+.events-table tbody tr:hover { background: rgb(var(--ink-rgb) / 0.02); }
+.events-table td a { color: var(--text-dark); font-weight: 500; text-decoration: none; overflow-wrap: anywhere; }
+.events-table td a:hover { color: var(--secondary-color); }
+.events-id { color: var(--text-light); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.events-date { color: var(--text-light); white-space: nowrap; }
+.events-type-chip { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-size: 0.78rem; color: var(--text-dark); }
+.events-type-chip i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+
+@media (max-width: 700px) {
+  .events-map-frame { height: clamp(300px, 50dvh, 520px); }
+  .events-table th:nth-child(3), .events-table td:nth-child(3) { display: none; }
+}
+
+.events-export { margin-inline-start: auto; }
+@media (max-width: 700px) {
+  .events-export { margin-inline-start: 0; }
+}

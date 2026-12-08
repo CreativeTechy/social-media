@@ -1,0 +1,51 @@
+{
+  "brand": {
+    "subtitle": "Data Analysis"
+  },
+  "sections": {
+    "overview": "Overview",
+    "coverage": "Coverage",
+    "events": "Events & places",
+    "monitoring": "Monitoring",
+    "analysis": "Analysis",
+    "admin": "Admin"
+  },
+  "items": {
+    "dashboard": "Dashboard",
+    "reports": "Reports",
+    "newspaper": "Newspaper",
+    "sundayReport": "Sunday Report",
+    "articles": "Articles",
+    "sources": "Sources",
+    "map": "News map",
+    "actors": "Actors",
+    "incidents": "Incidents",
+    "events": "Events",
+    "copilot": "Ask Insights",
+    "opinionMonitor": "Opinion Monitor",
+    "competitorAnalysis": "Competitor Analysis",
+    "analysisRuns": "Analysis Runs",
+    "performanceLogs": "Performance Logs",
+    "users": "Users",
+    "roles": "Roles",
+    "projectAccess": "Project Access",
+    "settings": "Settings",
+    "eventTypes": "Event types",
+    "scheduledReports": "Scheduled reports"
+  },
+  "toggle": {
+    "closeNavigation": "Close navigation",
+    "expandNavigation": "Expand navigation",
+    "collapseNavigation": "Collapse navigation"
+  },
+  "profile": {
+    "logout": "Log out"
+  },
+  "theme": {
+    "label": "Theme",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark",
+    "current": "Theme: {{theme}}"
+  }
+}

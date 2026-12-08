@@ -1,0 +1,522 @@
+{
+  "periods": {
+    "last7d": "Last 7 days",
+    "last30d": "Last 30 days",
+    "allTime": "All time"
+  },
+  "change": {
+    "firstRun": "First completed run",
+    "vsPrevious": "{{value}}% vs previous"
+  },
+  "runLabel": {
+    "fallback": "Run",
+    "title": "Analysis #{{number}}: {{label}}",
+    "short": "Analysis #{{number}}",
+    "showing": "Showing {{run}}."
+  },
+  "ideaType": {
+    "issue": "issue",
+    "complaint": "complaint",
+    "praise": "praise",
+    "suggestion": "suggestion"
+  },
+  "sentiment": {
+    "positive": "positive",
+    "neutral": "neutral",
+    "negative": "negative",
+    "mixed": "mixed"
+  },
+  "emotionAxis": {
+    "joy": "Joy",
+    "trust": "Trust",
+    "anticipation": "Anticipation",
+    "anger": "Anger",
+    "disgust": "Disgust",
+    "fear": "Fear"
+  },
+  "series": {
+    "total": "Total",
+    "positive": "Positive",
+    "negative": "Negative",
+    "neutral": "Neutral"
+  },
+  "counts": {
+    "articlesCount_one": "{{count}} article",
+    "articlesCount_other": "{{count}} articles",
+    "articleUnit_one": "article",
+    "articleUnit_other": "articles",
+    "recordsCount_one": "{{count}} analyzed record",
+    "recordsCount_other": "{{count}} analyzed records",
+    "moreValues_one": "+{{count}} more value not shown",
+    "moreValues_other": "+{{count}} more values not shown"
+  },
+  "overview": {
+    "eyebrow": "Intelligence dashboard",
+    "title": "Project intelligence",
+    "subtitle": "Signals from the documents and articles already analyzed for this project.",
+    "filterTypeAria": "Filter type",
+    "dateRangeTab": "Date range",
+    "analysisRunTab": "Analysis run",
+    "filterByRunAria": "Filter by analysis run",
+    "dateRangeAria": "Dashboard date range",
+    "projectSelectAria": "Dashboard project",
+    "noProjectTitle": "No project selected",
+    "noProjectBody": "Create a project to begin tracking intelligence.",
+    "loadErrorTitle": "Couldn’t load project intelligence",
+    "loadingIntelligence": "Loading intelligence…",
+    "emptyTitle": "No analyzed articles in this period",
+    "emptyBody": "Run an analysis or choose a broader time range to populate this dashboard.",
+    "competitorBackLabel": "Back to dashboard"
+  },
+  "metrics": {
+    "analysisHealth": {
+      "label": "Analysis health",
+      "noRuns": "No runs",
+      "lastCompleted": "Last completed {{date}}",
+      "noCompletedRuns": "No completed runs yet"
+    },
+    "analyzedArticles": {
+      "label": "Analyzed articles"
+    },
+    "netSentiment": {
+      "label": "Net sentiment",
+      "detail": "Positive minus negative"
+    },
+    "documents": {
+      "label": "Documents",
+      "detail": "Uploaded to this project"
+    }
+  },
+  "sentimentBreakdown": {
+    "title": "Sentiment breakdown",
+    "netSentimentCaption": "net sentiment",
+    "denominator": "Sentiment from {{assessed}} of {{total}} articles · {{notAssessed}} not assessed",
+    "marketReports_one": "{{formattedCount}} market report not counted",
+    "marketReports_other": "{{formattedCount}} market reports not counted"
+  },
+  "sentimentTrend": {
+    "title": "Sentiment trend"
+  },
+  "volumeOverTime": {
+    "title": "Article volume & sentiment over time"
+  },
+  "emotionalSignature": {
+    "title": "Emotional signature",
+    "description": "Derived from the emotional tone of analyzed articles."
+  },
+  "distributions": {
+    "language": {
+      "title": "Language distribution",
+      "empty": "No detected language on analyzed articles yet.",
+      "unknown": "Unknown",
+      "other": "Other"
+    },
+    "region": {
+      "title": "Region distribution",
+      "empty": "No region detected on analyzed articles yet."
+    },
+    "gender": {
+      "title": "Gender distribution",
+      "empty": "No gender detected on analyzed articles yet."
+    },
+    "ageRange": {
+      "title": "Age range distribution",
+      "empty": "No age range detected on analyzed articles yet."
+    },
+    "segment": {
+      "title": "Segment distribution",
+      "empty": "No life-situation/occupation segment detected on analyzed articles yet."
+    },
+    "bucket": {
+      "other": "Other",
+      "unknown": "Unknown"
+    }
+  },
+  "demographics": {
+    "gender": {
+      "male": "Male",
+      "female": "Female"
+    },
+    "ageRange": {
+      "under_18": "Under 18",
+      "18-24": "18-24",
+      "25-34": "25-34",
+      "35-44": "35-44",
+      "45-54": "45-54",
+      "55-64": "55-64",
+      "65_plus": "65+"
+    }
+  },
+  "platforms": {
+    "Documents": "Documents",
+    "Web": "Web",
+    "X": "X",
+    "Reddit": "Reddit",
+    "Telegram": "Telegram",
+    "LinkedIn": "LinkedIn",
+    "Threads": "Threads",
+    "Facebook": "Facebook",
+    "Instagram": "Instagram"
+  },
+  "detailedBreakdowns": {
+    "title": "Detailed breakdowns",
+    "summary": "Language, region, gender, age range, segment and source trust",
+    "show": "Show breakdowns",
+    "hide": "Hide breakdowns"
+  },
+  "wherePosted": {
+    "title": "Where it’s being said",
+    "prev": "Prev",
+    "next": "Next"
+  },
+  "ideas": {
+    "title": "Most talked-about ideas",
+    "subtitle": "Grouped by theme",
+    "empty": "No repeated ideas detected yet.",
+    "backLabel": "Back to Dashboard",
+    "outputLanguage": {
+      "label": "Ideas language",
+      "hint": "Independent of the interface language - view these ideas in a specific language.",
+      "translating": "Translating..."
+    }
+  },
+  "topConcerns": {
+    "title": "Top concerns",
+    "subtitle": "Recurring complaints and issues",
+    "empty": "No recurring concerns detected yet.",
+    "filterAria": "Show concerns or all ideas",
+    "concernsTab": "Concerns",
+    "allTab": "All ideas"
+  },
+  "sentimentByPlatform": {
+    "title": "Sentiment by platform",
+    "tooltipTitle": "{{tone}}: {{count}}"
+  },
+  "ideaComparisons": {
+    "title": "Idea comparisons across sources",
+    "outputLanguage": {
+      "label": "Comparison language",
+      "hint": "Independent of the interface language - view these comparisons in a specific language.",
+      "translating": "Translating..."
+    },
+    "subtitle": "Where two or more sources cover the same idea, side by side",
+    "loadError": "Failed to load idea comparisons.",
+    "loading": "Loading idea comparisons…",
+    "regenerating": "Regenerating idea comparisons…",
+    "regeneratingElapsed": "Regenerating… {{seconds}}s",
+    "timeoutError": "Regenerating idea comparisons took too long and was stopped. Please try again.",
+    "timedOutPartial": "Stopped after regenerating {{written}} of {{total}} ideas (time limit reached). Click Regenerate to continue with the rest.",
+    "emptyBody": "No cross-source comparisons yet. Run the pipeline once at least two distinct sources cover the same idea, or click Regenerate.",
+    "agrees": "Sources agree",
+    "diverges": "Sources disagree",
+    "noValue": "no figure stated",
+    "sourcesCount": "Sources ({{count}})",
+    "viewDetails": "View details for {{idea}}",
+    "prev": "Prev",
+    "next": "Next",
+    "viewDetailsTitle": "View comparison details"
+  },
+  "ideaComparisonDetail": {
+    "kicker": "Idea comparison",
+    "statusDiverges": "Evidence differs",
+    "statusAgrees": "Evidence aligns",
+    "regenerateSummary": "Regenerate summary",
+    "regeneratingElapsed": "Regenerating… {{seconds}}s",
+    "backToDashboard": "Back to dashboard",
+    "loading": "Loading comparison…",
+    "notFound": "Idea comparison not found.",
+    "loadFailed": "Failed to load this comparison.",
+    "regenerateSuccess": "Executive summary regenerated with the latest evidence.",
+    "regenerateFailedDefault": "Summary regeneration failed.",
+    "regenerateTimedOut": "Summary regeneration took too long and was stopped.",
+    "regenerateFailedRetryHint": "Your fact changes were saved; retry when the model is available.",
+    "deleteFactConfirm": "Delete this user-provided fact? The current summary will be marked outdated.",
+    "factDeleted": "Fact deleted. Regenerate the summary to apply the change.",
+    "deleteFactFailed": "Failed to delete the fact.",
+    "saveFactFailed": "Failed to save the fact.",
+    "summary": {
+      "title": "Executive summary",
+      "subtitle": "Generated from document claims and user-provided facts",
+      "needsRegeneration": "Needs regeneration",
+      "empty": "No summary has been generated yet."
+    },
+    "evidence": {
+      "title": "Document evidence",
+      "sourceCount_one": "{{count}} source",
+      "sourceCount_other": "{{count}} sources",
+      "untitledSource": "Untitled source",
+      "statedFigure": "Stated figure",
+      "notStated": "Not stated",
+      "openSourceAria": "Open {{label}}"
+    },
+    "facts": {
+      "title": "User-provided facts",
+      "subtitle": "Additional context supplied by your team",
+      "addFact": "Add fact",
+      "empty": "No user-provided facts yet.",
+      "userProvidedFactLabel": "User-provided fact",
+      "addedBy": "Added by {{name}}",
+      "openReference": "Open reference",
+      "editFactAria": "Edit fact",
+      "deleteFactAria": "Delete fact"
+    },
+    "form": {
+      "factLabel": "Fact",
+      "factPlaceholder": "State the fact and enough context to compare it with the claims.",
+      "referenceLabelLabel": "Reference label",
+      "referenceLabelPlaceholder": "Internal research, annual report…",
+      "referenceUrlLabel": "Reference URL",
+      "dateLabel": "Date",
+      "includeNumbers": "Include numbers",
+      "includeNumbersHint": "Add structured values when this fact contains a measurable figure.",
+      "metricLabel": "Metric",
+      "metricPlaceholder": "Oil production",
+      "valueLabel": "Value",
+      "valuePlaceholder": "1.10",
+      "unitLabel": "Unit",
+      "unitPlaceholder": "million bpd",
+      "periodLabel": "Period",
+      "periodPlaceholder": "2026 Q4",
+      "typeLabel": "Type",
+      "typeUnspecified": "Unspecified",
+      "typeActual": "Actual",
+      "typeEstimate": "Estimate",
+      "typeForecast": "Forecast",
+      "typeTarget": "Target",
+      "removeNumberAria": "Remove number",
+      "addAnotherNumber": "Add another number",
+      "cancel": "Cancel",
+      "saveAndRegenerate": "Save and regenerate"
+    },
+    "numericEvidence": {
+      "title": "Numbers at a glance",
+      "subtitle": "Shown only for comparable figures found in this idea",
+      "lowest": "Lowest",
+      "highest": "Highest",
+      "average": "Average",
+      "range": "Range",
+      "trendChartAria": "{{metric}} trend chart",
+      "tooltipValue": "Value",
+      "directionLine": "Direction",
+      "directionActual": "Actual",
+      "directionEstimate": "Estimate",
+      "directionForecast": "Forecast / target",
+      "periodNotSpecified": "Period not specified",
+      "previousValue": "previous value"
+    },
+    "benchmarkChart": {
+      "yourFactBaseline": "Your fact · comparison baseline",
+      "evidenceAverageBaseline": "Evidence average · comparison baseline",
+      "evidenceAverage": "Evidence average",
+      "userFactSuffix": "{{label}} (user fact)",
+      "valuesComparedWithAria": "Values compared with {{label}}",
+      "lower": "Lower",
+      "higher": "Higher",
+      "yourFactShort": "Your fact",
+      "averageShort": "Average",
+      "yourComparisonBaseline": "Your comparison baseline",
+      "yourFactMatchesSource": "Your fact matches this source",
+      "matchesAverage": "Matches the average",
+      "yourFactIsPrefix": "Your fact is",
+      "thisSourceIsPrefix": "This source is",
+      "directionHigher": "higher",
+      "directionLower": "lower",
+      "directionAbove": "above",
+      "directionBelow": "below",
+      "theAverage": "the average",
+      "matchesLabel": "Matches {{label}}"
+    },
+    "pagination": {
+      "documentEvidenceLabel": "document evidence",
+      "userProvidedFactsLabel": "user-provided facts",
+      "showingRange": "Showing {{first}}–{{last}} of {{total}}",
+      "prev": "Prev",
+      "next": "Next",
+      "prevPageAria": "Previous {{label}} page",
+      "nextPageAria": "Next {{label}} page",
+      "pageStatus": "Page {{page}} of {{count}}",
+      "ariaLabel": "{{label}} pagination"
+    }
+  },
+  "trending": {
+    "title": "Trending keywords & hashtags",
+    "linkTitle": "See articles mentioning {{term}}",
+    "empty": "None of this project’s configured terms were mentioned in this period."
+  },
+  "articlesByRun": {
+    "title": "Articles analyzed by run",
+    "tooltipLabel": "Discovered",
+    "empty": "Complete a successful analysis run to compare article volume."
+  },
+  "sentimentAcrossRuns": {
+    "title": "Sentiment variation across analysis runs",
+    "tooltipLabel": "Net sentiment",
+    "empty": "Complete an analysis run with analyzed articles to compare sentiment across runs."
+  },
+  "report": {
+    "backLabel": "Back to Reports",
+    "loading": "Loading the live intelligence brief…",
+    "errorTitle": "Couldn’t load this report",
+    "tryAgain": "Try again",
+    "noArticlesTitle": "No analyzed articles yet",
+    "noArticlesBody": "Run an analysis for {{scope}} or broaden the date range to generate a report.",
+    "defaultScope": "this project",
+    "goToRuns": "Go to Analysis Runs",
+    "headlineWithIdea": "{{scope}} generated {{total}} analyzed articles. The leading conversation theme is {{idea}}.",
+    "headlineWithIdeaConcern": "{{scope}} generated {{total}} analyzed articles. The leading conversation theme is {{idea}}, while {{concern}} is the primary concern.",
+    "headlineWithoutIdea": "{{scope}} generated {{total}} analyzed articles with a net sentiment of {{netSentiment}}.",
+    "sections": {
+      "executiveSummary": "Executive summary",
+      "sentimentAnalysis": "Sentiment analysis",
+      "keywordExistence": "Keyword existence",
+      "volumeTrend": "Volume trend",
+      "categorizedFeedback": "Categorized feedback",
+      "sentimentByDemographics": "Sentiment by demographics"
+    },
+    "regenerateAria": "Regenerate the AI trend summary",
+    "generating": "Generating AI trend summary…",
+    "generateError": "Couldn't generate an AI trend summary right now — showing a quick overview instead.",
+    "trendSummaryErrorFallback": "Failed to generate the trend summary",
+    "aiGeneratedLabel": "AI-generated",
+    "sentimentNote": "Sentiment is calculated from the analyzed article content already stored for this project.",
+    "sentimentScoreAria": "Net sentiment score: {{score}} out of 100",
+    "sentimentScoreHelp": "Net sentiment ranges from -100 (all negative) to +100 (all positive).",
+    "findings": {
+      "keyFinding": "Key finding",
+      "mainConcern": "Main concern",
+      "changeSincePrevious": "Change since previous run",
+      "viewChanges": "View evidence",
+      "noneYet": "Nothing surfaced yet",
+      "changeAvailable": "See how this run compares with the one before it",
+      "changeNeedsRun": "Select an analysis run to see what changed"
+    },
+    "keyword": {
+      "noKeywordsTitle": "No keywords configured",
+      "noKeywordsBody": "Add keywords to {{scope}} to track how often they show up in analyzed articles over time.",
+      "manageLink": "Manage project keywords",
+      "sectionScopeNote": "The document and keyword filters below apply to this Keyword existence section only - they don't change the rest of the report.",
+      "documentLabel": "Document",
+      "documentPlaceholder": "Search documents…",
+      "allDocuments": "All documents",
+      "keywordLabel": "Keyword",
+      "keywordPlaceholder": "Search keywords…",
+      "allKeywords": "All keywords",
+      "loading": "Loading keyword existence…",
+      "errorTitle": "Couldn’t load keyword existence",
+      "noMatchesTitle": "No matches for this filter",
+      "noMatchesBody": "No analyzed articles matched the selected source and keyword combination in this date range.",
+      "loadErrorFallback": "Failed to load keyword existence",
+      "documentFallback": "Document #{{id}}"
+    },
+    "feedback": {
+      "positiveDrivers": "Positive drivers",
+      "negativeDrivers": "Negative drivers",
+      "neutralMixed": "Neutral / mixed",
+      "noSignals": "No signals in this category yet."
+    },
+    "demographics": {
+      "intro": "How sentiment splits across the people quoted or mentioned in analyzed articles - based only on explicit signal in the text, not inferred or guessed.",
+      "gender": "Gender",
+      "region": "Region",
+      "ageRange": "Age range",
+      "segment": "Segment"
+    }
+  },
+  "demographicChart": {
+    "notEnoughSignalTitle": "Not enough signal yet",
+    "notEnoughSignalBody": "{{title}} needs at least two distinct values across analyzed articles before a comparison chart is meaningful.",
+    "coverageNote": "Share of sentiment labels among analyzed records. Known demographic coverage: {{pct}} ({{known}} of {{total}} records)."
+  },
+  "carousel": {
+    "emptyDefault": "No data detected on analyzed articles yet.",
+    "prevAria": "Previous value",
+    "nextAria": "Next value",
+    "showValueAria": "Show {{value}}"
+  },
+  "survey": {
+    "allAdults": "All adults",
+    "publishedResults": "Published survey results",
+    "populationFallback": "Survey population",
+    "note": "These percentages are published survey observations. They are separate from sentiment inferred from analyzed records."
+  },
+  "states": {
+    "noDocuments": {
+      "title": "No documents uploaded yet",
+      "body": "This project has nothing to analyze yet. Upload the documents or JSONL exports it should track — analysis starts automatically once they're split into articles.",
+      "noArticlesTitle": "No articles extracted yet",
+      "noArticlesBody_one": "{{formattedCount}} document was uploaded, but no articles came out of it. Check its status or upload another file.",
+      "noArticlesBody_other": "{{formattedCount}} documents were uploaded, but no articles came out of them. Check their status or upload another file.",
+      "upload": "Upload documents",
+      "reviewDocuments": "View documents",
+      "noPermission": "Ask a project manager to upload documents for this project."
+    },
+    "analysisPending": {
+      "extractingTitle": "Documents are still processing",
+      "extractingBody_one": "{{formattedCount}} document is being extracted and split into articles. Analysis starts automatically once it's ready.",
+      "extractingBody_other": "{{formattedCount}} documents are being extracted and split into articles. Analysis starts automatically once they're ready.",
+      "runningTitle": "Analysis in progress",
+      "runningBody": "An analysis run is working through this project's articles. Results appear here as soon as it finishes.",
+      "queuedTitle": "Analysis pending",
+      "queuedBody_one": "{{formattedCount}} article is waiting to be analyzed. Start an analysis run to populate this view.",
+      "queuedBody_other": "{{formattedCount}} articles are waiting to be analyzed. Start an analysis run to populate this view.",
+      "failedTitle": "Analysis didn't complete",
+      "failedBody_one": "Analysis failed for {{formattedCount}} article. Check that the model server is reachable, then retry.",
+      "failedBody_other": "Analysis failed for {{formattedCount}} articles. Check that the model server is reachable, then retry.",
+      "viewRun": "View run progress",
+      "start": "Start analysis",
+      "starting": "Starting…",
+      "retry": "Retry analysis",
+      "viewLogs": "View performance logs",
+      "goToRuns": "Go to Analysis Runs",
+      "startFailed": "Couldn't start the analysis run.",
+      "noPermission": "Ask someone with permission to run analyses to start one."
+    },
+    "noResults": {
+      "periodTitle": "No results in this range",
+      "periodBody_one": "This project has {{formattedCount}} analyzed article, but none fall within the selected range ({{range}}).",
+      "periodBody_other": "This project has {{formattedCount}} analyzed articles, but none fall within the selected range ({{range}}).",
+      "runTitle": "No results for this run",
+      "runBody": "The selected analysis run didn't produce any results for this project.",
+      "showAllTime": "Show all time"
+    },
+    "pendingNotice": {
+      "articles_one": "{{formattedCount}} article is still waiting for analysis — figures below will update once it's done.",
+      "articles_other": "{{formattedCount}} articles are still waiting for analysis — figures below will update once they're done.",
+      "documents_one": "{{formattedCount}} document is still being split into articles — figures below will update once it's done.",
+      "documents_other": "{{formattedCount}} documents are still being split into articles — figures below will update once they're done.",
+      "viewRun": "View progress"
+    },
+    "noProjects": {
+      "title": "No projects yet",
+      "body": "Create a project and upload its documents to start tracking intelligence.",
+      "create": "Create project",
+      "noPermission": "Ask an administrator to create a project or give you access to one."
+    }
+  },
+  "sourceTrust": {
+    "title": "Source trust",
+    "empty": "No sources assessed yet."
+  },
+  "evidence": {
+    "openArticles": "Open the articles behind {{label}}",
+    "openScope": "Open the articles counted here",
+    "openRuns": "Open analysis runs",
+    "openSources": "Open this project's documents",
+    "chartHint": "Select a point or slice to open its articles."
+  },
+  "eventsByType": {
+    "title": "Events by type over time",
+    "subtitle": "Articles per day by the kind of event they report",
+    "empty": "No articles in this scope have a classified event yet. Articles analyzed before event types existed need to be re-analyzed to appear here.",
+    "hint": "Click a bar to open those articles, or a type below for all of its articles.",
+    "typesLabel": "Event types"
+  },
+  "sentimentView": {
+    "label": "Sentiment",
+    "general": "General",
+    "pov": "From {{name}}'s view",
+    "notAssessed_one": "{{formattedCount}} article not assessed from {{name}}'s view",
+    "notAssessed_other": "{{formattedCount}} articles not assessed from {{name}}'s view",
+    "notAssessedHint": "Analyzed before this point of view was set, or under a different one. Re-run analysis to include them."
+  }
+}

@@ -1,0 +1,186 @@
+{
+  "page": {
+    "kicker": "Overview",
+    "title": "Newspaper",
+    "subtitle": "A daily or weekly edition written from the project's analyzed articles: the focus nation, Lebanon, wars and regional tensions, the effect on Lebanon, and scenarios.",
+    "backToReports": "Back to reports"
+  },
+  "toolbar": {
+    "project": "Project",
+    "date": "Edition day",
+    "focusNation": "Focus nation",
+    "export": "Export PDF",
+    "generate": "Write edition",
+    "regenerate": "Rewrite edition",
+    "edition": "Edition",
+    "daily": "Daily",
+    "weekly": "Weekly",
+    "week": "Week containing",
+    "dailyHint": "One edition per day",
+    "weeklyHint": "One edition per Monday–Sunday week",
+    "previousDay": "Previous day",
+    "nextDay": "Next day",
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week"
+  },
+  "export": {
+    "working": "Exporting…",
+    "stages": {
+      "collecting": "Preparing…",
+      "generating": "Writing the edition…",
+      "translating": "Translating…",
+      "rendering": "Building the PDF…"
+    }
+  },
+  "editions": {
+    "label": "Earlier editions",
+    "weekRange": "{{start}} – {{end}}",
+    "week": "Week",
+    "latest": "Latest",
+    "articles_one": "{{count}} article",
+    "articles_other": "{{count}} articles",
+    "newer": "Show newer editions",
+    "older": "Show older editions"
+  },
+  "errors": {
+    "load": "The newspaper couldn't be loaded.",
+    "generate": "The edition couldn't be started.",
+    "export": "The PDF couldn't be exported. Try again."
+  },
+  "notices": {
+    "failed": "The last attempt to write this edition failed.",
+    "stale": "This edition is out of date:",
+    "staleReasons": {
+      "evidence_changed": "the day's articles or their summaries changed",
+      "settings_changed": "the model or newspaper settings changed",
+      "nation_changed": "the focus nation changed"
+    },
+    "translating": "Translating this edition. This can take a few minutes, so it is shown in English until then.",
+    "untranslated": "This edition isn't translated yet, so it's shown in English."
+  },
+  "loading": "Loading the edition…",
+  "empty": {
+    "noProjects": "Create an opinion-monitor project to write a newspaper.",
+    "title": "No edition for {{date}} yet",
+    "body": "Write one from the articles published that day. It takes a few minutes with a local model.",
+    "nationHint": "Set the focus nation first so section 1 is written too.",
+    "titleWeek": "No weekly edition for the week of {{start}} – {{end}} yet",
+    "bodyWeek": "Write one from the articles published that week (Monday to Sunday). It takes a few minutes with a local model."
+  },
+  "progress": {
+    "label": "Writing progress",
+    "working": "Writing the edition…",
+    "articles_one": "{{value}} article that day",
+    "articles_other": "{{value}} articles that day",
+    "slowHint": "Each section is a separate call to the local model, so an edition can take several minutes.",
+    "previousStillShown": "The previous edition stays shown until the new one is ready.",
+    "steps": {
+      "queued": "Queued",
+      "collecting": "Collect articles",
+      "writing_nation": "Focus nation",
+      "writing_lebanon": "Lebanon",
+      "writing_regional": "Regional tensions",
+      "writing_impact": "Effect on Lebanon",
+      "writing_scenarios": "Scenarios",
+      "translating": "Translate"
+    }
+  },
+  "masthead": {
+    "kicker": "Daily edition",
+    "articles_one": "{{value}} article analyzed for this day",
+    "articles_other": "{{value}} articles analyzed for this day",
+    "generated": "written {{when}}",
+    "scheduled": "scheduled edition",
+    "disclaimer": "Written by the local language model only from this project's analyzed articles for the day. Scenarios are not predictions of fact; their support describes the evidence, not a probability.",
+    "kickerWeek": "Weekly edition",
+    "weekRange": "Week of {{start}} – {{end}}",
+    "articlesWeek_one": "{{value}} article analyzed for this week",
+    "articlesWeek_other": "{{value}} articles analyzed for this week",
+    "disclaimerWeek": "Written by the local language model only from this project's analyzed articles for the week. Scenarios are not predictions of fact; their support describes the evidence, not a probability."
+  },
+  "sections": {
+    "nation": "The military and political situation in {{nation}}",
+    "nationGeneric": "The military and political situation",
+    "lebanon": "Lebanon: main news, summary and security situation",
+    "regional": "Wars and regional tensions",
+    "lebanon_impact": "The effect on Lebanon",
+    "scenarios": "Scenarios and forecast"
+  },
+  "subsections": {
+    "yemen": "Yemen",
+    "saudi": "Saudi Arabia",
+    "bab_el_mandeb": "Bab el-Mandeb and the Red Sea",
+    "hormuz": "Strait of Hormuz",
+    "other": "Other regional tensions"
+  },
+  "status": {
+    "written": "Written.",
+    "limited": "Too few reports for a written summary; the articles are listed instead.",
+    "no_coverage": "No articles covered this on the edition's day.",
+    "not_configured": "Set the project's focus nation to include this section.",
+    "failed": "This section couldn't be written. The other sections are unaffected; rewrite the edition to try again."
+  },
+  "citations": {
+    "label": "Sources",
+    "untitled": "(untitled)"
+  },
+  "labels": {
+    "mainNews": "Main news",
+    "security": "Security situation",
+    "omitted_one": "{{count}} older report didn't fit and wasn't used.",
+    "omitted_other": "{{count}} older reports didn't fit and weren't used.",
+    "batches_one": "Written from {{reports}} reports, read in {{count}} batch.",
+    "batches_other": "Written from {{reports}} reports, read in {{count}} batches and condensed first."
+  },
+  "aspects": {
+    "military": "Military",
+    "political": "Political",
+    "security": "Security",
+    "diplomatic": "Diplomatic",
+    "economic": "Economic",
+    "humanitarian": "Humanitarian",
+    "other": "Other"
+  },
+  "scenarios": {
+    "horizon": "Next days: {{start}} – {{end}}",
+    "outlook": "Outlook",
+    "kinds": {
+      "baseline": "Baseline",
+      "escalation": "Escalation",
+      "de_escalation": "De-escalation"
+    },
+    "support": "Support in the evidence: {{level}}",
+    "likelihood": {
+      "limited": "limited",
+      "moderate": "moderate",
+      "strong": "strong"
+    },
+    "triggers": "Triggers",
+    "indicators": "Indicators to watch",
+    "implications": "For Lebanon",
+    "note": "Scenarios are drawn only from this edition. They are not probabilities."
+  },
+  "settings": {
+    "title": "Focus nation",
+    "hint": "Section 1 covers the military and political situation in this nation. Articles are matched by the nation's country (where events happened, the article's region, actors from it) and by the names below.",
+    "nameEn": "Name (English)",
+    "nameAr": "Name (Arabic)",
+    "country": "Country code",
+    "countryHint": "ISO two-letter code, e.g. SY, IQ, IR. Optional.",
+    "aliases": "Other names",
+    "aliasesHint": "Comma-separated: cities, leaders, organizations or spellings that mark an article as about this nation.",
+    "cancel": "Cancel",
+    "save": "Save",
+    "error": "The focus nation couldn't be saved."
+  },
+  "usedArticles": {
+    "title": "Articles used in this edition",
+    "id": "ID",
+    "articleTitle": "Title",
+    "summary": "Summary",
+    "date": "Date",
+    "untitled": "(untitled)",
+    "noDate": "No date",
+    "certainty": "Certainty"
+  }
+}

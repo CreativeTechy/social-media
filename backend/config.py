@@ -1,0 +1,887 @@
+"""Central configuration for the analysis pipeline.
+
+Single source of truth for the credentials and tuning every stage needs.
+Everything reads from here, so rotating keys or pointing the app at a
+different local model is a one-place change.
+"""
+
+import os
+from pathlib import Path
+import db
+
+BASE_DIR = Path(__file__).resolve().parent
+DOTENV_FILE = BASE_DIR / ".env"
+
+def _load_dotenv():
+    """Load simple KEY=VALUE pairs from backend/.env if present."""
+    if not DOTENV_FILE.exists():
+        return
+
+    try:
+        for raw_line in DOTENV_FILE.read_text(encoding="utf-8").splitlines():
+            line = raw_line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, value = line.split("=", 1)
+            key = key.strip()
+            value = value.strip().strip('"').strip("'")
+            if key and key not in os.environ:
+                os.environ[key] = value
+    except Exception:
+        # If dotenv parsing fails, keep going with the already-loaded env.
+        pass
+
+
+_load_dotenv()
+
+
+DATABASE_URL = db.get_database_url()
+
+# --- LLM provider ------------------------------------------------------------
+# `LLM_PROVIDER` picks which backend every AI feature (article analysis,
+# Intelligence Copilot chat, project metadata suggestions, document splitting)
+# talks to. It defaults to `ollama`: this product is meant to run against a
+# model on the operator's own hardware, and the uploaded documents it analyzes
+# are exactly the kind of material that should not leave the machine. The
+# hosted providers stay supported for anyone who wants them. Everything provider-specific - credentials, base URL, default model, and
+# request/response shape - is resolved here and in llm_client.py; feature
+# modules only ever call llm_client.chat_completion() and never branch on the
+# provider themselves.
+#
+# OpenAI uses its Responses API; DeepSeek (and any other OpenAI-compatible
+# provider) uses the chat-completions shape. Adding a new OpenAI-compatible
+# provider only requires a new entry in _LLM_PROVIDER_DEFAULTS plus its two
+# env vars below - no changes to llm_client.py's request logic.
+_LLM_PROVIDER_DEFAULTS = {
+    "openai": {
+        "api_key_env": "OPENAI_API_KEY",
+        "base_url_env": "OPENAI_CHAT_BASE_URL",
+        "model_env": "OPENAI_CHAT_MODEL",
+        "default_base_url": "https://api.openai.com/v1/responses",
+        "default_model": "gpt-5-nano",
+        "api_style": "responses",
+    },
+    "deepseek": {
+        "api_key_env": "DEEPSEEK_API_KEY",
+        "base_url_env": "DEEPSEEK_CHAT_BASE_URL",
+        "model_env": "DEEPSEEK_CHAT_MODEL",
+        "default_base_url": "https://api.deepseek.com/v1/chat/completions",
+        # "deepseek-chat"/"deepseek-reasoner" are DeepSeek's deprecated legacy
+        # model aliases - this is the current supported model name.
+        "default_model": "deepseek-v4-pro",
+        "api_style": "chat_completions",
+    },
+    "ollama": {
+        # Ollama serves an OpenAI-compatible chat-completions endpoint on
+        # localhost and ignores the Authorization header entirely, so there
+        # is no real key to set - OLLAMA_API_KEY exists only so LLM_API_KEY
+        # is non-empty and llm_client's "not configured" guard doesn't fire.
+        "api_key_env": "OLLAMA_API_KEY",
+        "base_url_env": "OLLAMA_CHAT_BASE_URL",
+        "model_env": "OLLAMA_CHAT_MODEL",
+        "default_base_url": "http://localhost:11434/v1/chat/completions",
+        "default_model": "llama3.1",
+        "api_style": "chat_completions",
+    },
+}
+
+LLM_PROVIDER = os.environ.get("LLM_PROVIDER", "ollama").strip().lower() or "ollama"
+if LLM_PROVIDER not in _LLM_PROVIDER_DEFAULTS:
+    LLM_PROVIDER = "ollama"
+
+# Per-provider env vars are kept as top-level names (OPENAI_API_KEY et al. are
+# unchanged from before this switch existed, so existing deployments that only
+# ever set the OpenAI vars keep working with no changes). Only the active
+# provider's values are used by llm_client.py, via LLM_API_KEY/LLM_CHAT_*
+# below.
+OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "")
+# OPENAI_CHAT_BASE_URL/OPENAI_CHAT_MODEL are kept as the env var names for
+# backward compatibility with existing deployments; they now point at the
+# Responses API (see llm_client.py), not chat completions.
+OPENAI_CHAT_BASE_URL = os.environ.get(
+    "OPENAI_CHAT_BASE_URL", _LLM_PROVIDER_DEFAULTS["openai"]["default_base_url"]
+)
+OPENAI_CHAT_MODEL = os.environ.get("OPENAI_CHAT_MODEL", _LLM_PROVIDER_DEFAULTS["openai"]["default_model"])
+# gpt-5-nano (the default OPENAI_CHAT_MODEL) is a reasoning model: the
+# Responses API spends part of max_output_tokens on hidden reasoning tokens
+# before writing any visible output. Left unset, OpenAI's default effort
+# ("medium") can burn the *entire* budget on reasoning and return nothing
+# visible even after llm_client.py's automatic retry-with-more-tokens - "low"
+# leaves enough room for the actual JSON/text reply. One of minimal/low/medium/high.
+OPENAI_REASONING_EFFORT = os.environ.get("OPENAI_REASONING_EFFORT", "low").strip().lower()
+
+DEEPSEEK_API_KEY = os.environ.get("DEEPSEEK_API_KEY", "")
+DEEPSEEK_CHAT_BASE_URL = os.environ.get(
+    "DEEPSEEK_CHAT_BASE_URL", _LLM_PROVIDER_DEFAULTS["deepseek"]["default_base_url"]
+)
+DEEPSEEK_CHAT_MODEL = os.environ.get("DEEPSEEK_CHAT_MODEL", _LLM_PROVIDER_DEFAULTS["deepseek"]["default_model"])
+
+# See the "ollama" entry above re: this key being a placeholder, not a secret.
+OLLAMA_API_KEY = os.environ.get("OLLAMA_API_KEY", "ollama")
+OLLAMA_CHAT_BASE_URL = os.environ.get(
+    "OLLAMA_CHAT_BASE_URL", _LLM_PROVIDER_DEFAULTS["ollama"]["default_base_url"]
+)
+OLLAMA_CHAT_MODEL = os.environ.get("OLLAMA_CHAT_MODEL", _LLM_PROVIDER_DEFAULTS["ollama"]["default_model"])
+
+_LLM_PROVIDER_VALUES = {
+    "openai": {
+        "api_key": OPENAI_API_KEY,
+        "base_url": OPENAI_CHAT_BASE_URL,
+        "model": OPENAI_CHAT_MODEL,
+        "reasoning_effort": OPENAI_REASONING_EFFORT,
+    },
+    "deepseek": {
+        "api_key": DEEPSEEK_API_KEY,
+        "base_url": DEEPSEEK_CHAT_BASE_URL,
+        "model": DEEPSEEK_CHAT_MODEL,
+        "reasoning_effort": None,
+    },
+    "ollama": {
+        "api_key": OLLAMA_API_KEY,
+        "base_url": OLLAMA_CHAT_BASE_URL,
+        "model": OLLAMA_CHAT_MODEL,
+        "reasoning_effort": None,
+    },
+}
+
+# Provider-neutral values llm_client.py (and, indirectly, every feature
+# module) actually reads. Switching providers is a single env var
+# (LLM_PROVIDER) away - nothing else needs to change.
+_active_provider = _LLM_PROVIDER_DEFAULTS[LLM_PROVIDER]
+_active_values = _LLM_PROVIDER_VALUES[LLM_PROVIDER]
+LLM_API_KEY = _active_values["api_key"]
+LLM_CHAT_BASE_URL = _active_values["base_url"]
+LLM_CHAT_MODEL = _active_values["model"]
+LLM_API_STYLE = _active_provider["api_style"]
+LLM_API_KEY_ENV_NAME = _active_provider["api_key_env"]
+LLM_REASONING_EFFORT = _active_values["reasoning_effort"]
+
+# Competitor analysis (backend/services/competitors/ - document splitting,
+# competitor naming, and finding generation) can run against a different
+# provider than the rest of the app (article analysis, Intelligence Copilot,
+# project metadata suggestions) - e.g. a larger local model for the long
+# reasoning that finding generation does, and a fast one for everything else. Left unset (the default), it just inherits
+# LLM_PROVIDER above - nothing changes unless this is explicitly set.
+#
+# COMPETITOR_ANALYSIS_LLM_PROVIDER_EXPLICIT records whether the env var was
+# actually set, as opposed to having fallen back to inheriting LLM_PROVIDER -
+# services/settings/runtime_settings.py reads this to decide whether a live
+# LLM_PROVIDER override should keep carrying the competitor scope along with
+# it (inherited case) or leave it alone (explicitly pinned case).
+COMPETITOR_ANALYSIS_LLM_PROVIDER_EXPLICIT = bool(os.environ.get("COMPETITOR_ANALYSIS_LLM_PROVIDER", "").strip())
+COMPETITOR_ANALYSIS_LLM_PROVIDER = os.environ.get("COMPETITOR_ANALYSIS_LLM_PROVIDER", "").strip().lower()
+if COMPETITOR_ANALYSIS_LLM_PROVIDER not in _LLM_PROVIDER_DEFAULTS:
+    COMPETITOR_ANALYSIS_LLM_PROVIDER = LLM_PROVIDER
+
+_competitor_provider = _LLM_PROVIDER_DEFAULTS[COMPETITOR_ANALYSIS_LLM_PROVIDER]
+_competitor_values = _LLM_PROVIDER_VALUES[COMPETITOR_ANALYSIS_LLM_PROVIDER]
+COMPETITOR_LLM_API_KEY = _competitor_values["api_key"]
+COMPETITOR_LLM_CHAT_BASE_URL = _competitor_values["base_url"]
+COMPETITOR_LLM_CHAT_MODEL = _competitor_values["model"]
+COMPETITOR_LLM_API_STYLE = _competitor_provider["api_style"]
+COMPETITOR_LLM_API_KEY_ENV_NAME = _competitor_provider["api_key_env"]
+COMPETITOR_LLM_REASONING_EFFORT = _competitor_values["reasoning_effort"]
+
+
+def apply_llm_provider_override(scope: str, provider: str) -> None:
+    """Recompute the provider-neutral attributes llm_client.py actually reads
+    (LLM_* for scope="app", COMPETITOR_LLM_* for scope="competitor") for a
+    runtime override - see services/settings/runtime_settings.py, the only
+    caller. Mirrors what this module already does once at import from
+    _LLM_PROVIDER_DEFAULTS/_LLM_PROVIDER_VALUES above; credentials still come
+    from whatever that provider's env var was set to at process start (e.g.
+    OPENAI_API_KEY) - switching *to* a hosted provider here does not invent a
+    key for it out of nowhere."""
+    global LLM_PROVIDER, LLM_API_KEY, LLM_CHAT_BASE_URL, LLM_CHAT_MODEL
+    global LLM_API_STYLE, LLM_API_KEY_ENV_NAME, LLM_REASONING_EFFORT
+    global COMPETITOR_ANALYSIS_LLM_PROVIDER, COMPETITOR_LLM_API_KEY, COMPETITOR_LLM_CHAT_BASE_URL
+    global COMPETITOR_LLM_CHAT_MODEL, COMPETITOR_LLM_API_STYLE, COMPETITOR_LLM_API_KEY_ENV_NAME
+    global COMPETITOR_LLM_REASONING_EFFORT
+
+    if provider not in _LLM_PROVIDER_DEFAULTS:
+        raise ValueError(f"Unknown LLM provider: {provider!r}")
+    provider_defaults = _LLM_PROVIDER_DEFAULTS[provider]
+    provider_values = _LLM_PROVIDER_VALUES[provider]
+
+    if scope == "app":
+        LLM_PROVIDER = provider
+        LLM_API_KEY = provider_values["api_key"]
+        LLM_CHAT_BASE_URL = provider_values["base_url"]
+        LLM_CHAT_MODEL = provider_values["model"]
+        LLM_API_STYLE = provider_defaults["api_style"]
+        LLM_API_KEY_ENV_NAME = provider_defaults["api_key_env"]
+        LLM_REASONING_EFFORT = provider_values["reasoning_effort"]
+    elif scope == "competitor":
+        COMPETITOR_ANALYSIS_LLM_PROVIDER = provider
+        COMPETITOR_LLM_API_KEY = provider_values["api_key"]
+        COMPETITOR_LLM_CHAT_BASE_URL = provider_values["base_url"]
+        COMPETITOR_LLM_CHAT_MODEL = provider_values["model"]
+        COMPETITOR_LLM_API_STYLE = provider_defaults["api_style"]
+        COMPETITOR_LLM_API_KEY_ENV_NAME = provider_defaults["api_key_env"]
+        COMPETITOR_LLM_REASONING_EFFORT = provider_values["reasoning_effort"]
+    else:
+        raise ValueError(f"Unknown provider override scope: {scope!r}")
+
+# How long a single chat_completion() HTTP call waits for a response before
+# giving up (see llm_client.py's own default). Raise this for a slow remote
+# backend (e.g. a Colab-hosted Ollama instance behind an ngrok tunnel) where
+# a real response can legitimately take longer than 60s, especially under
+# ANALYSIS_CONCURRENCY > 1 competing for the same GPU. This is the default
+# used by any chat_completion() call that doesn't pass its own timeout (e.g.
+# the Intelligence Copilot chat) - the per-call-site overrides below exist
+# because those calls have historically needed a longer budget than a plain
+# chat reply (larger documents, larger max_tokens).
+try:
+    LLM_REQUEST_TIMEOUT_SECONDS = int(os.environ.get("LLM_REQUEST_TIMEOUT_SECONDS", "60"))
+except ValueError:
+    LLM_REQUEST_TIMEOUT_SECONDS = 60
+
+# Project metadata suggestion (backend/services/projects/projects_ai.py) -
+# a short prompt/short reply, so it gets a tighter budget than the general
+# default above.
+PROJECT_METADATA_LLM_TIMEOUT_SECONDS = int(os.environ.get("PROJECT_METADATA_LLM_TIMEOUT_SECONDS", "35") or 35)
+
+# Business profile derivation (backend/services/competitors/business_profile_store.py).
+BUSINESS_PROFILE_LLM_TIMEOUT_SECONDS = int(os.environ.get("BUSINESS_PROFILE_LLM_TIMEOUT_SECONDS", "90") or 90)
+
+# Opinion-monitor document -> candidate articles splitting
+# (backend/services/projects/project_document_articles.py) - a full document
+# in the prompt and up to 3000 output tokens, so it gets more time than a
+# plain chat reply.
+PROJECT_DOCUMENT_SPLIT_TIMEOUT_SECONDS = int(
+    os.environ.get("PROJECT_DOCUMENT_SPLIT_TIMEOUT_SECONDS", "90") or 90
+)
+
+# Competitor study document -> candidate articles splitting
+# (backend/services/competitors/competitor_document_articles.py) - same shape
+# of call as PROJECT_DOCUMENT_SPLIT_TIMEOUT_SECONDS above, just on the
+# competitor side.
+COMPETITOR_DOCUMENT_SPLIT_TIMEOUT_SECONDS = int(
+    os.environ.get("COMPETITOR_DOCUMENT_SPLIT_TIMEOUT_SECONDS", "90") or 90
+)
+
+# .json/.jsonl/.ndjson uploads (backend/services/documents/records.py, shared
+# by both project and competitor document flows) skip the LLM split - each
+# record becomes one candidate directly - so this cap is just memory/review-list
+# size, not model cost. Raise it for operators regularly importing exports in
+# the thousands of records; a file that still exceeds it is truncated, not
+# rejected (see records.py's MAX_ERRORS_REPORTED/truncated handling).
+RECORD_IMPORT_MAX_RECORDS = int(os.environ.get("RECORD_IMPORT_MAX_RECORDS", "5000") or 5000)
+
+# Per-file upload size cap, shared by both document-upload flows
+# (services/projects/project_documents_store.py and
+# services/competitors/competitor_documents_store.py). A single PDF/image
+# rarely needs more than a few MB, but a .json/.jsonl/.ndjson export bundles
+# many records into one file, so the cap has to cover that case rather than
+# being sized for the smallest consumer.
+DOCUMENT_MAX_FILE_SIZE_MB = int(os.environ.get("DOCUMENT_MAX_FILE_SIZE_MB", "100") or 100)
+
+# Naming the companies a competitor study's approved articles are actually
+# about (backend/services/competitors/document_analysis.py) - a full article
+# corpus in the prompt, so it gets the same longer budget as finding
+# generation below.
+COMPETITOR_NAMING_TIMEOUT_SECONDS = int(os.environ.get("COMPETITOR_NAMING_TIMEOUT_SECONDS", "120") or 120)
+
+# Competitor finding generation (backend/services/competitors/competitor_analysis.py)
+# - the heaviest of these calls (most evidence in the prompt, most reasoning),
+# so it gets the longest default budget.
+COMPETITOR_FINDING_TIMEOUT_SECONDS = int(os.environ.get("COMPETITOR_FINDING_TIMEOUT_SECONDS", "120") or 120)
+
+# BAAI/bge-m3 is multilingual with an 8192-token context (1024-dim), so an
+# article's title/summary/key points are embedded in full rather than cut at the
+# 128-512 tokens of mpnet/e5. It is much heavier than those on CPU, which is what
+# EMBEDDING_MAX_SEQ_LENGTH is for: tokens actually fed to the model (0 = the
+# model's own limit). Switch EMBEDDING_MODEL to multilingual-e5-small for a
+# lightweight setup.
+EMBEDDING_MODEL = os.environ.get("EMBEDDING_MODEL", "BAAI/bge-m3").strip()
+EMBEDDING_DEVICE = os.environ.get("EMBEDDING_DEVICE", "cpu")
+try:
+    EMBEDDING_MAX_SEQ_LENGTH = max(0, int(os.environ.get("EMBEDDING_MAX_SEQ_LENGTH", "1024") or 0))
+except ValueError:
+    EMBEDDING_MAX_SEQ_LENGTH = 1024
+
+# Local cross-encoder reranker (backend/reranker.py): a second pass over the
+# shortlist the embedding already narrowed - article relevance screening's
+# borderline band (scored before the LLM sees it, so a clear answer skips the
+# call) and evidence passage screening (picks and labels each article's best
+# passage). bge-reranker-v2-m3 is multilingual (Arabic/English) and pairs with
+# bge-m3. Off by default because it is a second ~2 GB model on the same CPU;
+# fails open to the embedding-only behaviour when it can't load. Its scores
+# are a 0..1 sigmoid, not cosine, so it has its own thresholds below.
+RERANKER_ENABLED = (os.environ.get("RERANKER_ENABLED", "false") or "false").strip().lower() \
+    in ("1", "true", "yes", "on")
+RERANKER_MODEL = os.environ.get("RERANKER_MODEL", "BAAI/bge-reranker-v2-m3").strip()
+RERANKER_DEVICE = os.environ.get("RERANKER_DEVICE", EMBEDDING_DEVICE)
+try:
+    RERANKER_MAX_LENGTH = max(64, int(os.environ.get("RERANKER_MAX_LENGTH", "512") or 512))
+except ValueError:
+    RERANKER_MAX_LENGTH = 512
+try:
+    RERANKER_BATCH_SIZE = max(1, int(os.environ.get("RERANKER_BATCH_SIZE", "16") or 16))
+except ValueError:
+    RERANKER_BATCH_SIZE = 16
+
+# Article-to-project relevance screening runs before the expensive analysis and
+# evidence stages (see services/articles/relevance_screening.py). "observe"
+# records what would be excluded without skipping it - the safe default,
+# since a scoring pass over real production data is what surfaces whether the
+# thresholds are actually right for this project's articles before anything
+# is ever silently dropped from analysis. Switch to "enforce" only after
+# reviewing that recorded output. "off" bypasses screening entirely. Cosine
+# similarity is not a probability, so these values are deliberately
+# configurable rather than presented as confidence percentages. The defaults
+# are calibrated for multilingual-e5-small, which scores nearly every pair in
+# a narrow 0.7-0.9 band (an unrelated article measured 0.80-0.81 against a
+# fuel-crisis project, a relevant one 0.84-0.88): an accept line any lower
+# auto-accepts off-topic articles without the borderline LLM check. Re-measure
+# if EMBEDDING_MODEL changes.
+ARTICLE_RELEVANCE_SCREENING_MODE = os.environ.get(
+    "ARTICLE_RELEVANCE_SCREENING_MODE", "observe"
+).strip().lower()
+if ARTICLE_RELEVANCE_SCREENING_MODE not in {"off", "observe", "enforce"}:
+    ARTICLE_RELEVANCE_SCREENING_MODE = "observe"
+try:
+    ARTICLE_RELEVANCE_ACCEPT_THRESHOLD = float(
+        os.environ.get("ARTICLE_RELEVANCE_ACCEPT_THRESHOLD", "0.88")
+    )
+except ValueError:
+    ARTICLE_RELEVANCE_ACCEPT_THRESHOLD = 0.88
+ARTICLE_RELEVANCE_ACCEPT_THRESHOLD = max(-1.0, min(1.0, ARTICLE_RELEVANCE_ACCEPT_THRESHOLD))
+try:
+    ARTICLE_RELEVANCE_EXCLUDE_THRESHOLD = float(
+        os.environ.get("ARTICLE_RELEVANCE_EXCLUDE_THRESHOLD", "0.65")
+    )
+except ValueError:
+    ARTICLE_RELEVANCE_EXCLUDE_THRESHOLD = 0.65
+ARTICLE_RELEVANCE_EXCLUDE_THRESHOLD = max(-1.0, min(1.0, ARTICLE_RELEVANCE_EXCLUDE_THRESHOLD))
+if ARTICLE_RELEVANCE_EXCLUDE_THRESHOLD > ARTICLE_RELEVANCE_ACCEPT_THRESHOLD:
+    ARTICLE_RELEVANCE_EXCLUDE_THRESHOLD = ARTICLE_RELEVANCE_ACCEPT_THRESHOLD
+# Reranker cut-offs for the borderline band (only used with RERANKER_ENABLED).
+# At or above ACCEPT is accepted, at or below EXCLUDE is excluded, anything in
+# between still goes to the LLM. Deliberately wide apart until measured on
+# real articles.
+try:
+    ARTICLE_RELEVANCE_RERANK_ACCEPT_THRESHOLD = float(
+        os.environ.get("ARTICLE_RELEVANCE_RERANK_ACCEPT_THRESHOLD", "0.80")
+    )
+    ARTICLE_RELEVANCE_RERANK_EXCLUDE_THRESHOLD = float(
+        os.environ.get("ARTICLE_RELEVANCE_RERANK_EXCLUDE_THRESHOLD", "0.05")
+    )
+except ValueError:
+    ARTICLE_RELEVANCE_RERANK_ACCEPT_THRESHOLD = 0.80
+    ARTICLE_RELEVANCE_RERANK_EXCLUDE_THRESHOLD = 0.05
+ARTICLE_RELEVANCE_RERANK_ACCEPT_THRESHOLD = max(0.0, min(1.0, ARTICLE_RELEVANCE_RERANK_ACCEPT_THRESHOLD))
+ARTICLE_RELEVANCE_RERANK_EXCLUDE_THRESHOLD = max(0.0, min(
+    ARTICLE_RELEVANCE_RERANK_ACCEPT_THRESHOLD, ARTICLE_RELEVANCE_RERANK_EXCLUDE_THRESHOLD
+))
+try:
+    ARTICLE_RELEVANCE_BATCH_SIZE = max(
+        1, int(os.environ.get("ARTICLE_RELEVANCE_BATCH_SIZE", "50") or 50)
+    )
+except ValueError:
+    ARTICLE_RELEVANCE_BATCH_SIZE = 50
+
+EVIDENCE_RELEVANCE_MODE = os.environ.get("EVIDENCE_RELEVANCE_MODE", "llm").strip().lower()
+if EVIDENCE_RELEVANCE_MODE not in {"llm", "embedding"}:
+    EVIDENCE_RELEVANCE_MODE = "llm"
+try:
+    EVIDENCE_RELEVANCE_DIRECT_THRESHOLD = float(os.environ.get("EVIDENCE_RELEVANCE_DIRECT_THRESHOLD", "0.78"))
+    EVIDENCE_RELEVANCE_CONTEXTUAL_THRESHOLD = float(os.environ.get("EVIDENCE_RELEVANCE_CONTEXTUAL_THRESHOLD", "0.72"))
+except ValueError:
+    EVIDENCE_RELEVANCE_DIRECT_THRESHOLD = 0.78
+    EVIDENCE_RELEVANCE_CONTEXTUAL_THRESHOLD = 0.72
+EVIDENCE_RELEVANCE_DIRECT_THRESHOLD = max(-1.0, min(1.0, EVIDENCE_RELEVANCE_DIRECT_THRESHOLD))
+EVIDENCE_RELEVANCE_CONTEXTUAL_THRESHOLD = max(-1.0, min(
+    EVIDENCE_RELEVANCE_DIRECT_THRESHOLD, EVIDENCE_RELEVANCE_CONTEXTUAL_THRESHOLD
+))
+try:
+    EVIDENCE_PASSAGE_DIRECT_THRESHOLD = float(os.environ.get("EVIDENCE_PASSAGE_DIRECT_THRESHOLD", "0.72"))
+    EVIDENCE_PASSAGE_CONTEXTUAL_THRESHOLD = float(os.environ.get("EVIDENCE_PASSAGE_CONTEXTUAL_THRESHOLD", "0.62"))
+except ValueError:
+    EVIDENCE_PASSAGE_DIRECT_THRESHOLD = 0.72
+    EVIDENCE_PASSAGE_CONTEXTUAL_THRESHOLD = 0.62
+# With RERANKER_ENABLED, the best passage is picked and labelled by reranker
+# score against these instead of the cosine thresholds above.
+try:
+    EVIDENCE_PASSAGE_RERANK_DIRECT_THRESHOLD = float(
+        os.environ.get("EVIDENCE_PASSAGE_RERANK_DIRECT_THRESHOLD", "0.60")
+    )
+    EVIDENCE_PASSAGE_RERANK_CONTEXTUAL_THRESHOLD = float(
+        os.environ.get("EVIDENCE_PASSAGE_RERANK_CONTEXTUAL_THRESHOLD", "0.25")
+    )
+except ValueError:
+    EVIDENCE_PASSAGE_RERANK_DIRECT_THRESHOLD = 0.60
+    EVIDENCE_PASSAGE_RERANK_CONTEXTUAL_THRESHOLD = 0.25
+EVIDENCE_PASSAGE_RERANK_DIRECT_THRESHOLD = max(0.0, min(1.0, EVIDENCE_PASSAGE_RERANK_DIRECT_THRESHOLD))
+EVIDENCE_PASSAGE_RERANK_CONTEXTUAL_THRESHOLD = max(0.0, min(
+    EVIDENCE_PASSAGE_RERANK_DIRECT_THRESHOLD, EVIDENCE_PASSAGE_RERANK_CONTEXTUAL_THRESHOLD
+))
+EVIDENCE_PASSAGE_DIRECT_THRESHOLD = max(-1.0, min(1.0, EVIDENCE_PASSAGE_DIRECT_THRESHOLD))
+EVIDENCE_PASSAGE_CONTEXTUAL_THRESHOLD = max(-1.0, min(
+    EVIDENCE_PASSAGE_DIRECT_THRESHOLD, EVIDENCE_PASSAGE_CONTEXTUAL_THRESHOLD
+))
+
+# How long an analysis run may sit in queued/running before a new run for the
+# same project is allowed to start anyway. Without this, a backend that died
+# mid-run would block that project's analysis forever.
+STALE_RUN_MINUTES = int(os.environ.get("STALE_RUN_MINUTES", "180") or 180)
+
+
+# --- Reports: Export Summary PDF ---------------------------------------------
+# The timezone used to display analysis-run dates in the Reports PDF. IANA
+# name, e.g. "UTC" or "Africa/Cairo" - resolved via zoneinfo, so
+# an invalid value fails fast at first use rather than silently drifting.
+REPORT_TIMEZONE = os.environ.get("REPORT_TIMEZONE", "UTC").strip() or "UTC"
+
+# Scheduled PDF reports (services/reports/scheduled_reports.py): a background
+# thread in the backend that generates the Incidents/Events PDFs on the
+# timetables listed on Admin > Scheduled reports. Their times and the days
+# they cover follow REPORT_TIMEZONE. Set false to keep the schedules but stop
+# this process from running them (e.g. a second backend instance).
+SCHEDULED_REPORTS_ENABLED = os.environ.get("SCHEDULED_REPORTS_ENABLED", "true").strip().lower() not in {
+    "0", "false", "no", "off",
+}
+
+# How many of a report's ranked articles make the "Top articles" section.
+REPORT_TOP_ARTICLES_LIMIT = int(os.environ.get("REPORT_TOP_ARTICLES_LIMIT", "10") or 10)
+
+# Per-side cap on how many articles' evidence (summary/topics/key points) is
+# fed into the "variation from last run" LLM prompt. A project with a large
+# corpus would otherwise blow past context limits long before it added useful
+# signal - see services/reports/yesterday_comparison.py's sampling, which
+# discloses when this truncates either side rather than doing it silently.
+REPORT_COMPARISON_MAX_ARTICLES_PER_SIDE = int(
+    os.environ.get("REPORT_COMPARISON_MAX_ARTICLES_PER_SIDE", "40") or 40
+)
+
+# The "variation from last run" narrative is one structured-JSON call over a
+# larger evidence bundle than the plain trend summary (two runs' worth of
+# articles' summaries/topics/key points), so it gets a longer budget than the
+# general chat_completion() default.
+REPORT_VARIATION_LLM_TIMEOUT_SECONDS = int(
+    os.environ.get("REPORT_VARIATION_LLM_TIMEOUT_SECONDS", "360") or 360
+)
+
+# --- Reports: AI Predictions (services/reports/predictions.py) ----------------
+# The evidence bundle is sized for a local model: at most this many
+# de-duplicated evidence groups, and an approximate token budget (chars / 4)
+# for all of their summaries together. What is left out is disclosed as
+# coverage, never silently dropped.
+PREDICTION_MAX_EVIDENCE = int(os.environ.get("PREDICTION_MAX_EVIDENCE", "60") or 60)
+PREDICTION_INPUT_TOKEN_BUDGET = int(os.environ.get("PREDICTION_INPUT_TOKEN_BUDGET", "6000") or 6000)
+PREDICTION_SUMMARY_MAX_CHARS = int(os.environ.get("PREDICTION_SUMMARY_MAX_CHARS", "500") or 500)
+# Fewer independent evidence groups than this is an "insufficient evidence"
+# result without any model call.
+PREDICTION_MIN_EVIDENCE = int(os.environ.get("PREDICTION_MIN_EVIDENCE", "3") or 3)
+# The reply itself is ~1-3k tokens, but a reasoning model (deepseek-v4-pro)
+# spends its hidden reasoning out of the same budget and came back cut off
+# at 8000. chat_completion() doubles this once on a truncated reply (capped
+# at 16000), and a non-reasoning model just stops early, so a high cap costs
+# nothing there.
+PREDICTION_MAX_OUTPUT_TOKENS = int(os.environ.get("PREDICTION_MAX_OUTPUT_TOKENS", "8000") or 8000)
+# A serverless GPU endpoint (RunPod) can queue or cold-start for several
+# minutes before generating a few hundred tokens.
+PREDICTION_LLM_TIMEOUT_SECONDS = int(os.environ.get("PREDICTION_LLM_TIMEOUT_SECONDS", "600") or 600)
+# A generation whose worker has not touched its row for this long is treated
+# as abandoned (a backend restart mid-generation), so it can't block the
+# scope forever. The heartbeat ticks before each model attempt but not
+# during one, and a single chat_completion() can itself make up to three
+# requests, so this stays above 3 x PREDICTION_LLM_TIMEOUT_SECONDS.
+PREDICTION_STALE_MINUTES = int(os.environ.get("PREDICTION_STALE_MINUTES", "45") or 45)
+# The per-theme pipeline (services/reports/prediction_themes.py): `auto` uses
+# it only when the scope's evidence doesn't fit one call, `themes` always,
+# `single` never. Its cost is about one call per batch of a multi-batch theme
+# plus one per theme - at most MAX_THEMES * (MAX_CHUNKS_PER_THEME + 1) - and
+# digests are cached, so a regeneration mostly pays for what changed.
+PREDICTION_PIPELINE = (os.environ.get("PREDICTION_PIPELINE", "auto") or "auto").strip().lower()
+if PREDICTION_PIPELINE not in ("auto", "themes", "single"):
+    PREDICTION_PIPELINE = "auto"
+PREDICTION_MAX_THEMES = max(1, int(os.environ.get("PREDICTION_MAX_THEMES", "8") or 8))
+PREDICTION_MAX_CHUNKS_PER_THEME = max(1, int(os.environ.get("PREDICTION_MAX_CHUNKS_PER_THEME", "8") or 8))
+PREDICTION_THEME_MAX_PREDICTIONS = max(1, int(os.environ.get("PREDICTION_THEME_MAX_PREDICTIONS", "3") or 3))
+# Model calls in flight at once. Kept low for the same reason as
+# ANALYSIS_CONCURRENCY: with a local model the ceiling is one model server.
+PREDICTION_CONCURRENCY = max(1, int(os.environ.get("PREDICTION_CONCURRENCY", "2") or 2))
+# One extra model call per final prediction (at most 5) that checks it
+# against its cited and related evidence (services/reports/prediction_review.py).
+PREDICTION_REVIEW_ENABLED = (os.environ.get("PREDICTION_REVIEW_ENABLED", "true") or "true").strip().lower() \
+    not in ("0", "false", "no", "off")
+
+# The Newspaper page (services/reports/newspaper.py): one edition per project
+# and day, written section by section from that day's analyzed articles.
+# Evidence per section call (items and chars/4 budget), the fewest independent
+# reports a section needs before the model writes prose for it (below that it
+# just lists the articles), the output budget/timeout per call, when a quiet
+# generation is abandoned, and the scenario horizon in days.
+NEWSPAPER_MAX_EVIDENCE = max(1, int(os.environ.get("NEWSPAPER_MAX_EVIDENCE", "40") or 40))
+NEWSPAPER_SECTION_TOKEN_BUDGET = max(500, int(os.environ.get("NEWSPAPER_SECTION_TOKEN_BUDGET", "5000") or 5000))
+NEWSPAPER_MIN_EVIDENCE = max(1, int(os.environ.get("NEWSPAPER_MIN_EVIDENCE", "2") or 2))
+NEWSPAPER_MAX_OUTPUT_TOKENS = int(os.environ.get("NEWSPAPER_MAX_OUTPUT_TOKENS", "6000") or 6000)
+NEWSPAPER_LLM_TIMEOUT_SECONDS = int(os.environ.get("NEWSPAPER_LLM_TIMEOUT_SECONDS", "600") or 600)
+NEWSPAPER_STALE_MINUTES = int(os.environ.get("NEWSPAPER_STALE_MINUTES", "60") or 60)
+NEWSPAPER_SCENARIO_DAYS = max(1, int(os.environ.get("NEWSPAPER_SCENARIO_DAYS", "7") or 7))
+# A section whose reports don't fit one call is read in budget-sized batches,
+# each condensed into a cited digest first (one extra call per batch, cached
+# by exact input). Past this many batches the oldest reports are left out
+# and disclosed.
+NEWSPAPER_MAX_BATCHES = max(1, int(os.environ.get("NEWSPAPER_MAX_BATCHES", "8") or 8))
+
+# The Sunday Report (services/reports/sunday_report.py): a weekly analysis
+# read from a Monday-Sunday week's daily newspaper editions. The chars/4
+# budget the week's editions get in the summary and key-changes calls, how
+# many articles one scenario-evaluation call is shown, how many articles the
+# calendar call reads, the output budget/timeout per call, and when a quiet
+# generation is abandoned (it may first write the week's missing editions,
+# so it is generous; a live generation heartbeats every minute regardless).
+SUNDAY_REPORT_INPUT_TOKEN_BUDGET = max(1000, int(os.environ.get("SUNDAY_REPORT_INPUT_TOKEN_BUDGET", "8000") or 8000))
+SUNDAY_REPORT_JUDGE_MAX_ARTICLES = max(3, int(os.environ.get("SUNDAY_REPORT_JUDGE_MAX_ARTICLES", "20") or 20))
+SUNDAY_REPORT_CALENDAR_MAX_ARTICLES = max(3, int(os.environ.get("SUNDAY_REPORT_CALENDAR_MAX_ARTICLES", "30") or 30))
+SUNDAY_REPORT_MAX_OUTPUT_TOKENS = int(os.environ.get("SUNDAY_REPORT_MAX_OUTPUT_TOKENS", "6000") or 6000)
+SUNDAY_REPORT_LLM_TIMEOUT_SECONDS = int(os.environ.get("SUNDAY_REPORT_LLM_TIMEOUT_SECONDS", "600") or 600)
+SUNDAY_REPORT_STALE_MINUTES = int(os.environ.get("SUNDAY_REPORT_STALE_MINUTES", "30") or 30)
+
+
+def _env_bool(name: str, default: bool) -> bool:
+    value = os.environ.get(name)
+    if value is None:
+        return default
+    return value.strip().lower() in ("1", "true", "yes", "on")
+
+
+# Optional second-pass evidence adjudication. It only receives claims and exact
+# frozen-document passages; failures fall back to the conservative local rules.
+EVIDENCE_LLM_ASSESSMENT = _env_bool("EVIDENCE_LLM_ASSESSMENT", False)
+# Retained for compatibility with older configurations. Current Evidence rules
+# do not use embedding similarity to merge assertions.
+EVIDENCE_CLAIM_SIMILARITY_THRESHOLD = float(
+    os.environ.get("EVIDENCE_CLAIM_SIMILARITY_THRESHOLD", "0.82") or 0.82
+)
+
+
+# --- Hugging Face Inference API (optional) -----------------------------------
+HF_API_TOKEN = os.environ.get("HF_API_TOKEN", os.environ.get("HF_TOKEN", "")).strip()
+# Leave unset (the default) to use HF's shared "hf-inference" provider
+# routing - InferenceClient resolves the current host itself, so this repo
+# doesn't hardcode a URL that HF can (and has) moved. Only set this to point
+# at a dedicated HF Inference Endpoint's own URL instead.
+HF_API_BASE_URL = os.environ.get("HF_API_BASE_URL", "").strip()
+HF_API_TIMEOUT_SECONDS = float(os.environ.get("HF_API_TIMEOUT_SECONDS", "30") or 30)
+
+# Dedicated sentiment call (analysis/news_sentiment.py): one short LLM call per
+# article that decides sentiment on its own - reason first, then the label, and
+# whether the article is only a market/price report - instead of sentiment
+# being one field among ~30 in the structured-extraction JSON, where a small
+# local model tends to answer "neutral". Tried first; the extraction field is
+# the fallback, and with neither the article's sentiment is not assessed -
+# there is no sentiment classifier model. One extra call per article.
+SENTIMENT_LLM_ENABLED = _env_bool("SENTIMENT_LLM_ENABLED", True)
+# How much of the article body the call sees (the title and the extraction
+# summary are always included). Sentiment needs the gist, not every paragraph.
+SENTIMENT_LLM_MAX_INPUT_CHARS = int(os.environ.get("SENTIMENT_LLM_MAX_INPUT_CHARS", "4000") or 4000)
+# Room for a thinking model's reasoning block plus the short JSON answer.
+SENTIMENT_LLM_MAX_TOKENS = int(os.environ.get("SENTIMENT_LLM_MAX_TOKENS", "1500") or 1500)
+# Whether market/price reports (insight_json.market_report) count in the
+# sentiment figures: "exclude" (default) leaves them out of every sentiment
+# aggregate - they have no polarity of their own and pile up as neutral -
+# "include" counts them under their own label like any other article. Read at
+# query time (services/intelligence/intelligence.py's sentiment_bucket()), so
+# switching it from the Settings page re-counts what is already stored.
+SENTIMENT_MARKET_REPORTS = os.environ.get("SENTIMENT_MARKET_REPORTS", "exclude").strip().lower()
+
+
+# --- Modular analysis pipeline (backend/analysis/) ---------------------------
+# One model per stage, all configurable via env var, all lazy-loaded and
+# reused across articles (see analysis/model_utils.py). Devices accept "cpu",
+# "cuda"/"cuda:0", or "auto" (CUDA if available, else CPU).
+#
+# NOTE on migration pressure: changing EMBEDDING_MODEL (above) changes vector
+# dimensionality (e.g. multilingual-e5-small is 384-dim,
+# paraphrase-multilingual-mpnet-base-v2 is 768-dim). embeddings.cosine_similarity
+# silently returns 0.0 when comparing vectors of different lengths, so existing
+# rows embedded under an old model just stop matching anything - they are not
+# flagged as stale. Re-embedding existing articles/projects after changing this
+# is a manual follow-up (no automatic migration is run here).
+
+# Zero-shot category + tone classification (MoritzLaurer/mDeBERTa-v3-base-mnli-xnli).
+CLASSIFICATION_MODEL = os.environ.get(
+    "CLASSIFICATION_MODEL", "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli"
+).strip()
+# Only relevant when CLASSIFICATION_PROVIDER is "local".
+CLASSIFICATION_DEVICE = os.environ.get("CLASSIFICATION_DEVICE", "cpu").strip()
+CLASSIFICATION_CONFIDENCE_THRESHOLD = float(
+    os.environ.get("CLASSIFICATION_CONFIDENCE_THRESHOLD", "0.4") or 0.4
+)
+# "local" (default) or "hf_api" - see the Hugging Face Inference API section above.
+CLASSIFICATION_PROVIDER = os.environ.get("CLASSIFICATION_PROVIDER", "local").strip().lower()
+
+# Structured extraction (summary/feedback lists/opinions/ideas/key points) now
+# goes through the configured LLM provider (llm_client.chat_completion), the
+# same one used for enrichment/Copilot/discovery - no local model is loaded
+# for this stage. STRUCTURED_EXTRACTION_MODEL/_DEVICE are no-op compatibility
+# settings kept only so old .env files with these set don't break; they are
+# not read by structured_extraction.py.
+STRUCTURED_EXTRACTION_MODEL = os.environ.get("STRUCTURED_EXTRACTION_MODEL", "").strip()
+STRUCTURED_EXTRACTION_DEVICE = os.environ.get("STRUCTURED_EXTRACTION_DEVICE", "cpu").strip()
+STRUCTURED_EXTRACTION_MAX_NEW_TOKENS = int(
+    os.environ.get("STRUCTURED_EXTRACTION_MAX_NEW_TOKENS", "900") or 900
+)
+STRUCTURED_EXTRACTION_TEMPERATURE = float(
+    os.environ.get("STRUCTURED_EXTRACTION_TEMPERATURE", "0.0") or 0.0
+)
+# One retry with a correction prompt when the first pass isn't valid JSON /
+# doesn't match the expected shape; 0 disables the retry.
+STRUCTURED_EXTRACTION_MAX_RETRIES = int(
+    os.environ.get("STRUCTURED_EXTRACTION_MAX_RETRIES", "1") or 1
+)
+
+# Optional dedicated NER model for entity extraction. Empty (default) means
+# the stage is disabled and entities fall back to whatever structured
+# extraction already produced (organizations/entities fields).
+ENTITY_EXTRACTION_MODEL = os.environ.get("ENTITY_EXTRACTION_MODEL", "").strip()
+ENTITY_EXTRACTION_DEVICE = os.environ.get("ENTITY_EXTRACTION_DEVICE", "cpu").strip()
+ENTITY_EXTRACTION_CONFIDENCE_THRESHOLD = float(
+    os.environ.get("ENTITY_EXTRACTION_CONFIDENCE_THRESHOLD", "0.5") or 0.5
+)
+
+# Region detection (analysis/region_detection.py) is a deterministic local
+# stage, not a model - this threshold only controls the region_low_confidence
+# flag used for logging/observability. The raw region/region_confidence are
+# always stored regardless of this threshold.
+REGION_DETECTION_CONFIDENCE_THRESHOLD = float(
+    os.environ.get("REGION_DETECTION_CONFIDENCE_THRESHOLD", "0.5") or 0.5
+)
+# "off" (default) or "on" - "on" bypasses the rule-based scan entirely and
+# answers region from a single direct LLM call instead (see
+# region_detection.py's _llm_only_region()), through the same configured
+# provider as the rest of the pipeline (config.LLM_PROVIDER). Off by default
+# for the same reason the stage is rule-based to begin with: a per-article
+# LLM round trip against a single local Ollama server isn't free.
+REGION_DETECTION_LLM_FALLBACK = os.environ.get("REGION_DETECTION_LLM_FALLBACK", "off").strip().lower()
+
+# "off" (default) or "on" - "on" bypasses the majority vote over
+# structured_extraction's per-quote gender/age_range tags entirely and
+# answers from a single direct LLM call instead (see
+# analysis/demographics_detection.py's _llm_only_demographics()), through the
+# same configured provider as the rest of the pipeline (config.LLM_PROVIDER).
+# Off by default for the same reason as REGION_DETECTION_LLM_FALLBACK above -
+# a per-article LLM round trip against a single local Ollama server isn't free.
+DEMOGRAPHICS_LLM_FALLBACK = os.environ.get("DEMOGRAPHICS_LLM_FALLBACK", "off").strip().lower()
+
+# Location stage for the news map (analysis/location_extraction.py,
+# services/geo/article_locations.py): one extra LLM call per analyzed
+# article, naming the places it mentions down to neighborhood level. On by
+# default but skipped automatically - no model call at all - until a
+# gazetteer has been imported (scripts/import_geo_gazetteer.py), so a
+# deployment that never sets up the map pays nothing for it. Set it to
+# false to keep the gazetteer but stop new analysis from paying for the call;
+# the locations-only backfill still works.
+LOCATION_EXTRACTION_ENABLED = _env_bool("LOCATION_EXTRACTION_ENABLED", True)
+LOCATION_EXTRACTION_MAX_NEW_TOKENS = int(os.environ.get("LOCATION_EXTRACTION_MAX_NEW_TOKENS", "700") or 700)
+LOCATION_EXTRACTION_MAX_RETRIES = int(os.environ.get("LOCATION_EXTRACTION_MAX_RETRIES", "1") or 1)
+# Per-article cap on stored mentions - a long round-up naming every
+# district in a country would otherwise drown the map in one article.
+LOCATION_EXTRACTION_MAX_MENTIONS = int(os.environ.get("LOCATION_EXTRACTION_MAX_MENTIONS", "15") or 15)
+
+# Incidents (services/incidents/incidents.py): rules that group articles
+# reporting the same event. The window is measured from an incident's first
+# day; the embedding thresholds are cosine on articles.embedding_json
+# (bge-m3 by default) - at or above HIGH the texts count as strong support,
+# below LOW as a strike against.
+INCIDENT_DATE_WINDOW_DAYS = int(os.environ.get("INCIDENT_DATE_WINDOW_DAYS", "2") or 2)
+INCIDENT_MIN_ARTICLES = int(os.environ.get("INCIDENT_MIN_ARTICLES", "2") or 2)
+INCIDENT_EMBEDDING_HIGH = float(os.environ.get("INCIDENT_EMBEDDING_HIGH", "0.80") or 0.80)
+INCIDENT_EMBEDDING_LOW = float(os.environ.get("INCIDENT_EMBEDDING_LOW", "0.65") or 0.65)
+
+# Chunking for long article text: applied uniformly by article_prep.py before
+# handing text to any model with a limited context window.
+ANALYSIS_CHUNK_SIZE_CHARS = int(os.environ.get("ANALYSIS_CHUNK_SIZE_CHARS", "2000") or 2000)
+ANALYSIS_CHUNK_OVERLAP_CHARS = int(os.environ.get("ANALYSIS_CHUNK_OVERLAP_CHARS", "200") or 200)
+# Hard cap on how much article text ever reaches a model, pre-chunking.
+ANALYSIS_MAX_INPUT_CHARS = int(os.environ.get("ANALYSIS_MAX_INPUT_CHARS", "20000") or 20000)
+
+# Source-language detection: metadata only (source_language/source_language_confidence
+# on the articles table) - never used to translate or alter stored text, and
+# every other stage's model is already multilingual-capable.
+LANGUAGE_DETECTION_MODEL = os.environ.get(
+    "LANGUAGE_DETECTION_MODEL", "papluca/xlm-roberta-base-language-detection"
+).strip()
+LANGUAGE_DETECTION_DEVICE = os.environ.get("LANGUAGE_DETECTION_DEVICE", "cpu").strip()
+LANGUAGE_DETECTION_CONFIDENCE_THRESHOLD = float(
+    os.environ.get("LANGUAGE_DETECTION_CONFIDENCE_THRESHOLD", "0.5") or 0.5
+)
+
+# --- Analysis concurrency ----------------------------------------------------
+# How many articles one analysis run (services/pipeline/pipeline.py) analyzes
+# in parallel. Deliberately low: with the default `ollama` provider the
+# limiting factor is one local model server, which also competes with the local
+# embedding model for the same CPU/GPU, so a high number here mostly produces
+# queueing and timeouts rather than throughput. Raise it only after watching
+# what your own host actually sustains - and further still if you point
+# LLM_PROVIDER at a hosted provider, whose ceiling is an account-level
+# concurrency/rate limit instead.
+try:
+    ANALYSIS_CONCURRENCY = max(1, int(os.environ.get("ANALYSIS_CONCURRENCY", "2")))
+except ValueError:
+    ANALYSIS_CONCURRENCY = 2
+
+
+# --- Similarity thresholds ---------------------------------------------------
+# Every embedding-based attach-or-create/match decision in the app compares a
+# cosine similarity score (embeddings.cosine_similarity, all in the same
+# config.EMBEDDING_MODEL space) against a floor tuned for that decision's own
+# precision/recall trade-off. Collected here rather than left as a local
+# constant in each module, so tuning one doesn't require finding it first.
+# None of these are empirically validated - they are conservative starting
+# points favoring precision over recall.
+
+# services/articles/store.py's save_articles(): the score at/above which a
+# freshly saved article with no explicit project_id gets auto-linked to the
+# project whose stored embedding it best matches.
+PROJECT_ATTRIBUTION_SIMILARITY_THRESHOLD = float(
+    os.environ.get("PROJECT_ATTRIBUTION_SIMILARITY_THRESHOLD", "0.78") or 0.78
+)
+
+# services/articles/articles_search.py's search_results(): the score at/above
+# which the semantic ranking pass counts a result as a real match rather than
+# background noise from the bounded corpus scan.
+SEARCH_SEMANTIC_MATCH_THRESHOLD = float(
+    os.environ.get("SEARCH_SEMANTIC_MATCH_THRESHOLD", "0.78") or 0.78
+)
+# ...and how far above the query's own median similarity to the scanned
+# articles it must also be. A fixed threshold alone can't tell a match from
+# noise: multilingual-e5 squeezes every cosine into ~0.7-0.9, so gibberish like
+# "kkkkkkkkkk" cleared 0.78 against over half a project's articles. What a real
+# match does that noise doesn't is stand out from the rest of the corpus for
+# that same query. The median is taken over the project's unfiltered newest
+# scan, so narrowing the list with a filter never raises the bar. Below
+# SEARCH_SEMANTIC_BASELINE_MIN_ROWS embedded articles the median says too
+# little, and the margin is added to the threshold instead.
+SEARCH_SEMANTIC_MIN_MARGIN = float(
+    os.environ.get("SEARCH_SEMANTIC_MIN_MARGIN", "0.08") or 0.08
+)
+SEARCH_SEMANTIC_BASELINE_MIN_ROWS = int(
+    os.environ.get("SEARCH_SEMANTIC_BASELINE_MIN_ROWS", "10") or 10
+)
+
+
+# services/competitors/competitor_analysis.py's semantic-mention fallback:
+# only ever consulted when no literal name/alias was found in the text, so
+# this is set high (unrelated passages typically score well below 0.3; a
+# shared-topic-but-different-company pair still commonly clears 0.5-0.6) as a
+# deliberate trade against misattributing someone else's coverage.
+COMPETITOR_SEMANTIC_MATCH_THRESHOLD = float(
+    os.environ.get("COMPETITOR_SEMANTIC_MATCH_THRESHOLD", "0.62") or 0.62
+)
+
+# services/articles/idea_clustering.py: the score at/above which a new idea
+# attaches to an existing idea_clusters row instead of starting a new one.
+IDEA_SIMILARITY_THRESHOLD = float(os.environ.get("IDEA_SIMILARITY_THRESHOLD", "0.86") or 0.86)
+
+# services/articles/idea_clustering.py: same pattern applied to
+# segment_taxonomy. Segment phrases are short (2-4 words), which tends to
+# score lower on cosine similarity than full sentences even when they mean
+# the same thing - hence the slightly lower bar than IDEA_SIMILARITY_THRESHOLD.
+SEGMENT_SIMILARITY_THRESHOLD = float(os.environ.get("SEGMENT_SIMILARITY_THRESHOLD", "0.80") or 0.80)
+
+# services/articles/idea_comparisons.py: how many of a project's idea_clusters
+# (highest frequency_estimate first) get a comparison card per regeneration.
+# Each qualifying cluster costs one LLM call, so this bounds that the same way
+# competitor findings cap evidence per competitor - a project with hundreds of
+# clusters must not turn one "Regenerate" click into hundreds of calls against
+# a local model.
+IDEA_COMPARISON_MAX_CLUSTERS = int(os.environ.get("IDEA_COMPARISON_MAX_CLUSTERS", "20") or 20)
+
+# services/articles/idea_comparisons.py's generate_idea_comparisons(): a wall
+# clock budget for the whole regenerate-all-clusters loop, not any single LLM
+# call (chat_completion already times out per-call via
+# LLM_REQUEST_TIMEOUT_SECONDS). Without this, IDEA_COMPARISON_MAX_CLUSTERS
+# clusters each taking up to LLM_REQUEST_TIMEOUT_SECONDS can turn one
+# "Regenerate" click into several minutes with no ceiling. Hitting the budget
+# stops before the next cluster rather than mid-call, so it always returns a
+# clean partial result (already-written clusters saved, nothing half-done).
+IDEA_COMPARISON_REGENERATE_TIMEOUT_SECONDS = float(
+    os.environ.get("IDEA_COMPARISON_REGENERATE_TIMEOUT_SECONDS", "180") or 180
+)
+
+# services/competitors/competitor_analysis.py's run_analysis_job(): one LLM
+# call per competitor, run through a small thread pool for the same reason
+# ANALYSIS_CONCURRENCY above is kept low - the ceiling is the provider's, and
+# this shares an account with article enrichment and Copilot chat. Distinct
+# from ANALYSIS_CONCURRENCY because it bounds a different pipeline (competitor
+# finding generation, not article sentiment analysis) with its own workload
+# shape.
+try:
+    COMPETITOR_ANALYSIS_CONCURRENCY = max(1, int(os.environ.get("COMPETITOR_ANALYSIS_CONCURRENCY", "4")))
+except ValueError:
+    COMPETITOR_ANALYSIS_CONCURRENCY = 4
+
+# services/competitors/finding_translation.py's localize_findings(): same
+# per-request wall-clock budget as IDEA_COMPARISON_REGENERATE_TIMEOUT_SECONDS
+# above, but for GET /studies/{id}/findings and GET /findings/{id} translating
+# a whole findings list (plus its history) into a non-default locale. Without
+# it, a study with several uncached findings turns one dashboard/report load
+# into one serial LLM_REQUEST_TIMEOUT_SECONDS-bounded call per finding, which
+# a slow/local model can carry past nginx's own proxy_read_timeout. Any
+# finding still untranslated once the budget runs out is returned as its
+# canonical (English) version - the same locale_fallback shape a single
+# failed translation already returns - and its background call keeps running
+# to populate the cache for the next request rather than being abandoned.
+try:
+    FINDING_TRANSLATION_BUDGET_SECONDS = float(os.environ.get("FINDING_TRANSLATION_BUDGET_SECONDS", "20") or 20)
+except ValueError:
+    FINDING_TRANSLATION_BUDGET_SECONDS = 20.0
+
+
+# Apply pending schema migrations when the API starts. Set false to manage them
+# out of band (`python migrate.py`) — e.g. when several backend replicas share
+# one database and only a deploy step should migrate it.
+MIGRATE_ON_STARTUP = _env_bool("MIGRATE_ON_STARTUP", True)
+
+
+# --- Auth -------------------------------------------------------------------
+SESSION_COOKIE_NAME = os.environ.get("SESSION_COOKIE_NAME", "strata_session")
+CSRF_COOKIE_NAME = os.environ.get("CSRF_COOKIE_NAME", "strata_csrf")
+SESSION_TTL_HOURS = int(os.environ.get("SESSION_TTL_HOURS", "12") or 12)
+# Cookies default to Secure (HTTPS-only). Set COOKIE_SECURE=false for plain-http
+# local/dev deployments (e.g. this repo's compose.yaml stack, which has no TLS
+# termination configured) - the browser silently drops Secure cookies over http.
+COOKIE_SECURE = _env_bool("COOKIE_SECURE", True)
+COOKIE_SAMESITE = os.environ.get("COOKIE_SAMESITE", "lax").strip().lower()
+
+# Comma-separated list of origins allowed to make credentialed cross-origin
+# requests. The dashboard is normally served same-origin behind nginx/Vite's
+# proxy, so this is mainly for local dev where the Vite dev server runs on a
+# different port than uvicorn.
+CORS_ALLOWED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get("CORS_ALLOWED_ORIGINS", "http://localhost:5173").split(",")
+    if origin.strip()
+]
+
+# Bootstrap admin, created on startup if the users table is empty.
+ADMIN_BOOTSTRAP_USERNAME = os.environ.get("ADMIN_BOOTSTRAP_USERNAME", "").strip()
+ADMIN_BOOTSTRAP_EMAIL = os.environ.get("ADMIN_BOOTSTRAP_EMAIL", "").strip()
+ADMIN_BOOTSTRAP_PASSWORD = os.environ.get("ADMIN_BOOTSTRAP_PASSWORD", "").strip()
+
+
+# --- OCR ----------------------------------------------------------------------
+# Tesseract language string passed straight through to pytesseract
+# (services/documents/extraction.py's image_to_string(lang=...) calls).
+# "eng+ara" by default so a scanned/image document in either interface
+# language OCRs correctly out of the box - the backend container image installs both
+# tesseract-ocr-eng and tesseract-ocr-ara so that default actually works there.
+# Any Tesseract-recognized language code (or +-joined combination) is valid;
+# an unavailable one fails loudly at OCR time via pytesseract's own error
+# rather than being validated here against the installed pack list.
+OCR_LANGUAGES = os.environ.get("OCR_LANGUAGES", "eng+ara").strip() or "eng+ara"
+
+
+# --- Locale (interface language / AI output language) --------------------------
+# The closed set of locales the frontend's interface language switcher, and any
+# locale-aware backend output (Intelligence Copilot replies, generated report
+# summaries), may request. This is deliberately not user-editable input - see
+# services/i18n/locales.py, which is the only place a request-supplied locale
+# string is turned into either a validated code from this list or a rejection;
+# nothing downstream ever sees an unvalidated locale value.
+SUPPORTED_LOCALES = ("en", "ar")
+DEFAULT_LOCALE = "en"

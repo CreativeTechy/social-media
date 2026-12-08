@@ -1,0 +1,554 @@
+{
+  "kickers": {
+    "userManagement": "User management",
+    "accessControl": "Access control",
+    "projectLinkage": "Project linkage",
+    "settings": "System settings"
+  },
+  "notFound": {
+    "roleTitle": "Role not found",
+    "projectTitle": "Project not found",
+    "hint": "It may have been removed, or you may not have access to it.",
+    "backToRoles": "Back to Roles",
+    "backToProjectLinkage": "Back to Project Linkage"
+  },
+  "users": {
+    "title": "Users",
+    "subtitle": "Create and manage dashboard accounts.",
+    "totalUsers": "Total users",
+    "fields": {
+      "username": "Username",
+      "email": "Email",
+      "password": "Password",
+      "role": "Role",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "form": {
+      "creating": "Creating...",
+      "createButton": "Create user"
+    },
+    "table": {
+      "loading": "Loading users...",
+      "emptyTitle": "No users yet",
+      "emptyBody": "Create the first dashboard account using the form above.",
+      "youSuffix": " (you)"
+    },
+    "actions": {
+      "disable": "Disable",
+      "enable": "Enable",
+      "cannotDeleteSelf": "You cannot delete your own account."
+    },
+    "deleteModal": {
+      "title": "Delete user \"{{username}}\"?",
+      "message": "This permanently removes the user account and signs them out of any active sessions.",
+      "deleting": "Deleting...",
+      "confirmLabel": "Delete user",
+      "cancelLabel": "Keep user"
+    }
+  },
+  "roles": {
+    "title": "Roles & Permissions",
+    "subtitle": "Roles are named permission sets assigned to users.",
+    "totalRoles": "Total roles",
+    "newRole": "New role",
+    "fields": {
+      "role": "Role",
+      "description": "Description",
+      "permissions": "Permissions",
+      "actions": "Actions"
+    },
+    "table": {
+      "loading": "Loading roles...",
+      "emptyTitle": "No roles yet",
+      "emptyBodyCanCreate": "Create a role to start assigning permission sets to users.",
+      "emptyBodyReadOnly": "No roles have been created yet.",
+      "systemBadge": "System",
+      "fullAccess": "Full access",
+      "permissionCount_one": "{{count}} permission",
+      "permissionCount_other": "{{count}} permissions",
+      "viewOnly": "View only"
+    },
+    "rowActions": {
+      "edit": "Edit",
+      "systemCannotDelete": "System roles cannot be deleted."
+    },
+    "deleteModal": {
+      "title": "Delete role \"{{name}}\"?",
+      "message": "This permanently removes the role. Deletion is blocked while any user is still assigned to it - move those users to another role first.",
+      "deleting": "Deleting...",
+      "confirmLabel": "Delete role",
+      "cancelLabel": "Keep role"
+    },
+    "create": {
+      "title": "New role",
+      "subtitle": "Name the role and choose which permissions it grants.",
+      "loading": "Loading permissions...",
+      "submitLabel": "Create role"
+    },
+    "edit": {
+      "title": "Edit role",
+      "subtitle": "Rename the role or adjust the permissions it grants.",
+      "loading": "Loading role...",
+      "submitLabel": "Save changes"
+    }
+  },
+  "roleForm": {
+    "categories": {
+      "articles": "Articles",
+      "pipeline": "Pipeline",
+      "projects": "Projects",
+      "roles": "Roles",
+      "sources": "Sources",
+      "users": "Users"
+    },
+    "deselectAll": "Deselect all",
+    "fields": {
+      "name": "Role name",
+      "namePlaceholder": "e.g. Content Reviewer",
+      "description": "Description",
+      "descriptionPlaceholder": "What is this role for?",
+      "permissions": "Permissions"
+    },
+    "fullAccessNotice": "This role automatically has every permission and can't be restricted.",
+    "saving": "Saving...",
+    "permissionLabels": {
+      "projects": {
+        "view": "View projects",
+        "create": "Create projects",
+        "update": "Edit projects",
+        "delete": "Delete projects",
+        "link_users": "Manage which dashboard users are linked to a project"
+      },
+      "articles": {
+        "view": "View articles",
+        "delete": "Delete all stored articles",
+        "import": "Import articles from a JSONL export"
+      },
+      "pipeline": {
+        "view": "View analysis runs",
+        "run": "Start an analysis run",
+        "stop": "Stop a running analysis"
+      },
+      "competitors": {
+        "view": "View competitor studies, competitors, and findings",
+        "manage": "Create and edit the business profile and competitors",
+        "analyze": "Run competitor discovery and generate analysis"
+      },
+      "users": {
+        "view": "View dashboard users",
+        "create": "Create dashboard users",
+        "update": "Edit dashboard users (role/status)",
+        "delete": "Delete dashboard users"
+      },
+      "roles": {
+        "view": "View roles and their permissions",
+        "create": "Create new roles",
+        "update": "Edit roles and their permission assignments",
+        "delete": "Delete roles"
+      }
+    }
+  },
+  "projectLinkage": {
+    "linkedUsers": "Linked users",
+    "noEmailOnFile": "No email on file",
+    "list": {
+      "title": "Project Linkage",
+      "subtitle": "See which dashboard users are linked to each project. Open a project to review its linked users, or edit the linkage directly.",
+      "projectsMeta": "Projects",
+      "matchesMeta": "Matches",
+      "totalProjects": "Total projects",
+      "dashboardUsers": "Dashboard users",
+      "searchPlaceholder": "Search projects by name",
+      "allStatuses": "All statuses",
+      "allLinkedUsers": "All linked users",
+      "loadingUsers": "Loading users...",
+      "panelTitle": "Projects",
+      "loading": "Loading...",
+      "visibleCount_one": "{{count}} visible",
+      "visibleCount_other": "{{count}} visible",
+      "emptyTitle": "No projects yet",
+      "emptyBody": "Create a project first, then manage its linked users here.",
+      "linkedUserCount_one": "{{count}} linked user",
+      "linkedUserCount_other": "{{count}} linked users",
+      "noMatchTitle": "No matching projects",
+      "noMatchBody": "Try another search term or adjust the filters.",
+      "showingRange": "Showing {{start}}-{{end}} of {{total}}"
+    },
+    "detail": {
+      "subtitle": "Review the dashboard users linked to this project.",
+      "statusLabel": "Status",
+      "editLinkage": "Edit linkage",
+      "detailsTitle": "Project details",
+      "start": "Start",
+      "end": "End",
+      "notSet": "Not set",
+      "location": "Location",
+      "audience": "Audience",
+      "noAudience": "No audience specified",
+      "descriptionTitle": "Description",
+      "noDescription": "No description has been added for this project yet.",
+      "linkedBadge_one": "{{count}} linked",
+      "linkedBadge_other": "{{count}} linked",
+      "noUsersTitle": "No users linked",
+      "noUsersBody": "Use Edit linkage to add dashboard users to this project."
+    },
+    "edit": {
+      "titlePrefix": "Edit linkage",
+      "subtitle": "Add or remove the dashboard users linked to this project.",
+      "selectedMeta": "Selected",
+      "chooseUsersTitle": "Choose dashboard users linked to this project",
+      "selectedBadge_one": "{{count}} selected",
+      "selectedBadge_other": "{{count}} selected",
+      "searchPlaceholder": "Filter users by username, email, or role",
+      "noUsersTitle": "No dashboard users yet",
+      "noUsersBody": "Create dashboard users first, then link them to this project.",
+      "noMatchTitle": "No matching users",
+      "noMatchBody": "Try a different search term.",
+      "saving": "Saving...",
+      "saveLinkage": "Save linkage",
+      "genericError": "Failed to update linked users."
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "A small allowlist of tuning knobs that otherwise only live in the server's .env file. API keys and database credentials aren't here on purpose - they stay .env-only and require a restart.",
+    "loading": "Loading settings...",
+    "groups": {
+      "preferences": "Preferences",
+      "ai": "AI providers",
+      "performance": "Performance",
+      "relevanceScreening": "Relevance & evidence"
+    },
+    "language": {
+      "label": "Language",
+      "description": "Switch the dashboard's display language for this browser."
+    },
+    "keys": {
+      "LLM_PROVIDER": "LLM provider",
+      "COMPETITOR_ANALYSIS_LLM_PROVIDER": "Competitor analysis LLM provider",
+      "SENTIMENT_MARKET_REPORTS": "Market reports in sentiment",
+      "CLASSIFICATION_PROVIDER": "Classification provider",
+      "REGION_DETECTION_LLM_FALLBACK": "Region detection LLM fallback",
+      "DEMOGRAPHICS_LLM_FALLBACK": "Demographics detection LLM fallback",
+      "ANALYSIS_CONCURRENCY": "Analysis concurrency",
+      "COMPETITOR_ANALYSIS_CONCURRENCY": "Competitor analysis concurrency",
+      "LLM_REQUEST_TIMEOUT_SECONDS": "LLM request timeout (seconds)",
+      "BUSINESS_PROFILE_LLM_TIMEOUT_SECONDS": "Business profile timeout (seconds)",
+      "COMPETITOR_FINDING_TIMEOUT_SECONDS": "Competitor finding timeout (seconds)",
+      "ARTICLE_RELEVANCE_SCREENING_MODE": "Relevance screening mode",
+      "ARTICLE_RELEVANCE_ACCEPT_THRESHOLD": "Relevance accept threshold",
+      "ARTICLE_RELEVANCE_EXCLUDE_THRESHOLD": "Relevance exclude threshold",
+      "EVIDENCE_CLAIM_SIMILARITY_THRESHOLD": "Evidence claim similarity threshold"
+    },
+    "descriptions": {
+      "LLM_PROVIDER": "Which backend every AI feature (article analysis, Ask Insights, document splitting) talks to. Switching to a hosted provider sends uploaded document text to it, and only works if that provider's API key is already set in the server's .env.",
+      "COMPETITOR_ANALYSIS_LLM_PROVIDER": "Overrides the provider for just competitor-study document splitting, competitor naming, and finding generation. Same off-machine caveat as the LLM provider above.",
+      "SENTIMENT_MARKET_REPORTS": "Whether market and price reports (exchange rates, fuel price lists, index and commodity levels) count in the sentiment figures. \"Exclude\" leaves them out of every sentiment count and average, and the dashboard shows how many were left out; \"Include\" counts them under their own label like any other article. Applies to articles already analyzed - no re-analysis needed.",
+      "ANALYSIS_CONCURRENCY": "How many articles one analysis run analyzes in parallel.",
+      "COMPETITOR_ANALYSIS_CONCURRENCY": "How many competitors' finding generation runs in parallel during one competitor analysis.",
+      "CLASSIFICATION_PROVIDER": "Where the classification stage's model runs: in-process, or Hugging Face's hosted Inference API.",
+      "REGION_DETECTION_LLM_FALLBACK": "\"On\" skips the rule-based region scan entirely and asks the configured LLM provider directly instead, at the cost of one extra per-article round trip.",
+      "DEMOGRAPHICS_LLM_FALLBACK": "\"On\" skips the majority vote over quoted people's gender/age tags entirely and asks the configured LLM provider directly for the article's dominant gender/age range instead, at the cost of one extra per-article round trip.",
+      "LLM_REQUEST_TIMEOUT_SECONDS": "How long a single LLM call waits before giving up, for any call that doesn't set its own longer budget. Raise this before lowering concurrency if a slow/CPU-only local model legitimately needs longer.",
+      "BUSINESS_PROFILE_LLM_TIMEOUT_SECONDS": "LLM timeout budget for deriving a competitor study's business profile.",
+      "COMPETITOR_FINDING_TIMEOUT_SECONDS": "LLM timeout budget for competitor finding generation - the heaviest competitor-analysis call.",
+      "ARTICLE_RELEVANCE_SCREENING_MODE": "\"Off\" skips relevance screening entirely; \"Observe\" records a score without excluding anything; \"Enforce\" actually excludes articles scoring below the exclude threshold.",
+      "ARTICLE_RELEVANCE_ACCEPT_THRESHOLD": "Cosine-similarity score at or above which an article is confidently in-scope. Not a probability - tune it empirically. Must stay at or above the exclude threshold below.",
+      "ARTICLE_RELEVANCE_EXCLUDE_THRESHOLD": "Cosine-similarity score at or below which an article is excluded when the mode above is \"Enforce\". Must stay at or below the accept threshold above.",
+      "EVIDENCE_CLAIM_SIMILARITY_THRESHOLD": "Legacy compatibility knob: current Evidence rules don't use embedding similarity to merge assertions, so this has no effect unless an older ruleset reads it."
+    },
+    "choices": {
+      "SENTIMENT_MARKET_REPORTS": {
+        "exclude": "Exclude",
+        "include": "Include"
+      },
+      "CLASSIFICATION_PROVIDER": {
+        "local": "Local",
+        "hf_api": "Hugging Face API"
+      },
+      "ARTICLE_RELEVANCE_SCREENING_MODE": {
+        "off": "Off",
+        "observe": "Observe",
+        "enforce": "Enforce"
+      },
+      "REGION_DETECTION_LLM_FALLBACK": {
+        "off": "Off",
+        "on": "On"
+      },
+      "DEMOGRAPHICS_LLM_FALLBACK": {
+        "off": "Off",
+        "on": "On"
+      }
+    },
+    "status": {
+      "default": "Default",
+      "overridden": "Overridden",
+      "overriddenByTitle": "Overridden by {{name}}"
+    },
+    "resetToDefault": "Reset to default",
+    "pov": {
+      "title": "Sentiment point of view",
+      "description": "Each project can judge sentiment from one point of view - a country, government, organization or company. Every article then gets a second reading: is what it reports good or bad for them? The general sentiment stays as it is, and the dashboard can switch between the two.",
+      "project": "Project",
+      "nameEn": "Name (English)",
+      "nameAr": "Name (Arabic)",
+      "nameEnPlaceholder": "e.g. Lebanon",
+      "nameArPlaceholder": "مثال: لبنان",
+      "country": "Country code (optional)",
+      "aliases": "Also known as (optional, comma-separated)",
+      "aliasesPlaceholder": "e.g. Lebanese state, Beirut",
+      "whoseInterests": "Whose interests count (optional)",
+      "whoseInterestsPlaceholder": "e.g. Lebanon's people, state and economy",
+      "reanalysisNote": "Applies to articles analyzed from now on. Re-run analysis on the project to judge articles already analyzed; until then the dashboard counts them as not assessed from this view.",
+      "clear": "Clear"
+    }
+  },
+  "eventTypes": {
+    "title": "Event types",
+    "subtitle": "The kinds of events analysis sorts news into. The built-in types are fixed; add your own for subjects they don't cover. Custom types apply to every project.",
+    "loading": "Loading event types…",
+    "customTitle": "Custom types ({{count}})",
+    "archivedTitle": "Archived ({{count}})",
+    "builtinTitle": "Built-in types ({{count}})",
+    "empty": "No custom event types yet. Add one above for a subject the built-in types don't cover.",
+    "noDescription": "No description",
+    "created": "Event type added. It applies to articles analyzed from now on.",
+    "saved": "Event type saved.",
+    "archived": "Event type archived.",
+    "restored": "Event type restored.",
+    "confirmArchive": "Archive \"{{label}}\"? Analysis will stop using it.",
+    "confirmArchiveUsed": "Archive \"{{label}}\"? Analysis will stop using it. The {{count}} articles already labelled with it keep it until they are re-analyzed.",
+    "form": {
+      "addTitle": "Add an event type",
+      "editTitle": "Edit {{key}}",
+      "editTitleShort": "Edit event type",
+      "addSubtitle": "Teach analysis a new kind of event. It is offered to the AI for every article analyzed from now on, in every project.",
+      "editSubtitle": "Changes apply to articles analyzed from now on. The key stays the same, so articles already labelled keep it.",
+      "required": "Required",
+      "optional": "optional",
+      "sections": {
+        "name": "Name",
+        "meaning": "What it means"
+      }
+    },
+    "fields": {
+      "labelEn": "Name (English)",
+      "labelAr": "Name (Arabic)",
+      "color": "Color",
+      "description": "What it covers",
+      "aliases": "Other words for it",
+      "key": "Key"
+    },
+    "placeholders": {
+      "labelEn": "e.g. Cyber attack",
+      "labelAr": "مثال: هجوم إلكتروني",
+      "description": "e.g. a hack, data breach or ransomware attack on systems",
+      "aliases": "e.g. hack, data breach, ransomware"
+    },
+    "hints": {
+      "description": "The AI reads this to decide when an event belongs here. Be specific, and say what it does not cover if it overlaps a built-in type.",
+      "aliases": "Press Enter or comma to add one. If the AI answers one of these words, it is counted as this type.",
+      "reanalyze": "New and edited types apply to articles analyzed from now on. To re-classify articles already analyzed, run analysis on the project with scope \"all\".",
+      "archived": "No longer offered to analysis. Articles already labelled with them keep them and can still be filtered by them.",
+      "builtin": "These ship with the app and can't be changed or removed.",
+      "keyAuto": "Made from the English name. It can't be changed later.",
+      "keyFixed": "Fixed - articles already labelled use it.",
+      "custom": "Types you have added on top of the built-in ones. They apply to every project."
+    },
+    "columns": {
+      "name": "Name",
+      "key": "Key",
+      "description": "What it covers",
+      "articles": "Articles",
+      "actions": "Actions"
+    },
+    "actions": {
+      "add": "Add type",
+      "edit": "Edit",
+      "archive": "Archive",
+      "restore": "Restore",
+      "clear": "Clear",
+      "clearFilters": "Clear filters"
+    },
+    "color": {
+      "auto": "Auto",
+      "autoHint": "Pick an unused color from the palette automatically",
+      "pick": "Use color {{color}}",
+      "custom": "Choose a custom color"
+    },
+    "aliases": {
+      "remove": "Remove {{alias}}",
+      "more": "Add another…",
+      "full": "Alias limit reached"
+    },
+    "preview": {
+      "title": "Live preview",
+      "placeholderName": "New event type",
+      "chip": "In filters and chips",
+      "chart": "In charts",
+      "names": "Name in each language",
+      "prompt": "What the AI is shown",
+      "noDescription": "Without a description the AI only has the key to go on."
+    },
+    "builtinSearch": "Search built-in types…",
+    "builtinNoMatch": "No built-in type matches \"{{query}}\".",
+    "articleCount_one": "{{formatted}} article",
+    "articleCount_other": "{{formatted}} articles",
+    "groups": {
+      "label": "Filter by family",
+      "all": "All",
+      "violence": "Conflict & security",
+      "peace": "Peace & aid",
+      "governance": "Politics & economy",
+      "society": "Society & everyday"
+    },
+    "pagination": {
+      "range": "Showing {{from}}–{{to}} of {{total}}",
+      "page": "Page {{page}}",
+      "builtinLabel": "Built-in types pages",
+      "customLabel": "Custom types pages",
+      "archivedLabel": "Archived types pages"
+    },
+    "builtinInfo": {
+      "airstrike_shelling": "An air, drone, missile or artillery strike, or shelling.",
+      "armed_clash": "Fighting between armed forces or groups.",
+      "explosion_ied": "A bombing, IED, landmine or other explosion not from an air strike or shelling.",
+      "protest": "A demonstration, strike, sit-in or riot.",
+      "arrest_detention": "Arrests, detentions, raids that detain people, kidnappings.",
+      "displacement": "People forced from their homes, evacuation orders, refugee movements.",
+      "ceasefire_negotiation": "A ceasefire, truce, peace talks, mediation or prisoner exchange.",
+      "humanitarian_aid": "Aid deliveries, relief operations, access for aid.",
+      "economic_measure": "Prices, sanctions, currency, subsidies, salaries, trade, budgets.",
+      "political_decision": "A domestic government decision, law, decree, appointment or resignation.",
+      "diplomacy": "Relations between countries: visits, summits, agreements, envoys.",
+      "election": "An election, referendum, vote count, campaign or its results.",
+      "legal_court": "A trial, ruling, verdict, sentence, lawsuit or indictment.",
+      "crime": "Murder, robbery, fraud, smuggling, trafficking, corruption - not conflict violence.",
+      "health": "A disease outbreak, epidemic, vaccination campaign, or the health system.",
+      "natural_disaster": "An earthquake, flood, storm, wildfire, drought, landslide or heatwave.",
+      "infrastructure_accident": "A collapse, fire, crash, industrial accident or outage not caused by an attack.",
+      "other": "Anything the types above don't describe."
+    }
+  },
+  "scheduledReports": {
+    "title": "Scheduled reports",
+    "subtitle": "Incidents and Events PDFs generated on a timetable and kept here to download.",
+    "timezone": "Times in {{timezone}}",
+    "timezoneHint": "Schedule times and the days each report covers follow the server's REPORT_TIMEZONE setting.",
+    "loading": "Loading…",
+    "enabled": "On",
+    "disabled": "Off",
+    "enable": "Turn this schedule on",
+    "disable": "Turn this schedule off",
+    "edit": "Edit",
+    "choose": "Choose projects",
+    "stats": {
+      "active": "Active schedules",
+      "activeValue": "{{active}} of {{total}}",
+      "next": "Next report",
+      "nothingScheduled": "Nothing scheduled",
+      "ready": "Reports ready",
+      "failed": "Failed",
+      "last7": "Last 7 days"
+    },
+    "sections": {
+      "incidents": "Incidents",
+      "incidentsHint": "Every incident the Incidents page lists for the period, with its places, actors and articles.",
+      "events": "Events",
+      "eventsHint": "The Events page's map and article list for one event type over the period.",
+      "newspaper": "Newspaper",
+      "newspaperHint": "The day's or week's newspaper edition, written by the local model when it isn't saved yet, as a PDF.",
+      "sunday_report": "Sunday Report",
+      "sunday_reportHint": "The weekly assessment of the previous Monday–Sunday week, as a PDF. Missing daily editions are written first, so it can hold the local model for a long time."
+    },
+    "titles": {
+      "incidents": {
+        "daily": "Daily incidents report",
+        "weekly": "Weekly incidents report"
+      },
+      "events": {
+        "daily": "Daily events report",
+        "weekly": "Weekly events report"
+      },
+      "newspaper": {
+        "daily": "Daily newspaper",
+        "weekly": "Weekly newspaper"
+      },
+      "sunday_report": {
+        "weekly": "Sunday Report"
+      }
+    },
+    "cadence": {
+      "daily": "Every day at {{time}}",
+      "weekly": "Every {{weekday}} at {{time}}"
+    },
+    "period": {
+      "same_day": "Covers that day",
+      "previous_day": "Covers the previous day",
+      "previous_week": "Covers the previous week (Mon–Sun)"
+    },
+    "fields": {
+      "language": "Language",
+      "nextRun": "Next report",
+      "lastRun": "Last report",
+      "projects_one": "Projects · {{count}}",
+      "projects_other": "Projects · {{count}}"
+    },
+    "covers": "covers {{period}}",
+    "nextRun": {
+      "off": "Paused",
+      "noProjects": "Waiting for projects"
+    },
+    "never": "No report generated yet.",
+    "noEligibleProjects": "There are no opinion-monitor projects yet.",
+    "pickProjects": "Choose at least one project — until then this schedule produces nothing.",
+    "history": "History",
+    "runNow": "Run now",
+    "runNowHint": "Generate the most recent report again now, for each selected project",
+    "generating": "Generating…",
+    "recent": {
+      "open": "Show the report history"
+    },
+    "notices": {
+      "saved": "Schedule saved.",
+      "enabled": "Schedule turned on.",
+      "disabled": "Schedule turned off.",
+      "started": "Generating the report — it will appear in History when ready."
+    },
+    "picker": {
+      "label": "Projects",
+      "search": "Search projects",
+      "all": "Select all",
+      "none": "Clear",
+      "noMatch": "No project matches.",
+      "count_one": "{{count}} selected",
+      "count_other": "{{count}} selected",
+      "cancel": "Cancel",
+      "save": "Save"
+    },
+    "status": {
+      "running": "Generating",
+      "done": "Ready",
+      "failed": "Failed"
+    },
+    "runs": {
+      "empty": "No reports generated yet.",
+      "download": "PDF",
+      "manual": "Manual",
+      "manualHint": "Started with Run now",
+      "itemCount_one": "{{formatted}} item",
+      "itemCount_other": "{{formatted}} items",
+      "took": "took {{seconds}}s",
+      "newer": "Newer",
+      "older": "Older",
+      "page": "{{page}} / {{pages}}"
+    },
+    "errors": {
+      "generation_failed": "The PDF could not be generated. The backend log has the details.",
+      "project_missing": "The project no longer exists.",
+      "interrupted": "Stopped before it finished.",
+      "restarted": "Interrupted by a backend restart."
+    }
+  }
+}

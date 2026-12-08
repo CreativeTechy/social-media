@@ -1,0 +1,95 @@
+/* Page-specific responsive/overflow fixes for the Reports screen
+   (src/components/StatsOverview.jsx). Shared layout primitives
+   (.stats-grid, .stat-card, .report-section, .mini-list-row, etc.) live in
+   src/styles/index.css - this file only patches gaps found during the
+   responsive pass below. Everything here is scoped under .stats-overview
+   (also present on the root <section>, alongside .report-body) so it can't
+   leak into other screens that happen to reuse similarly-named classes. */
+
+/* Stat cards: .stat-info has no min-width in index.css, so inside the flex
+   .stat-card row a long, unbreakable string (e.g. a big "1,234,567" count)
+   can force the card - and the whole grid - wider than the viewport. */
+.stats-overview .stat-info {
+  min-width: 0;
+}
+
+.stats-overview .stat-info h4,
+.stats-overview .stat-info p {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* Article-category bar chart: the Y axis reserves a fixed pixel width for
+   category labels, which can squash the bars illegibly on narrow phones.
+   Rather than truncate the labels, let this one chart scroll horizontally
+   within its own card so labels and bars stay legible - the page itself
+   never scrolls (JSX wraps the chart in .sentiment-chart-bars-inner). */
+.stats-overview .sentiment-chart-bars {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.stats-overview .sentiment-chart-bars-inner {
+  height: 100%;
+}
+
+@media (max-width: 640px) {
+  .stats-overview .sentiment-chart-bars-inner {
+    min-width: 320px;
+  }
+}
+
+/* Insight-category tab bar (Praised features / Complaints / ...): six tabs
+   wrapping onto multiple rows reads as a tall, busy block on phone widths.
+   Scroll it horizontally as a single row instead - every panel is still
+   reachable (via swipe or the arrow-key roving-tabindex handler), nothing
+   is hidden, it just collapses vertically. */
+@media (max-width: 640px) {
+  .stats-overview .report-insight-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .stats-overview .report-insight-tabs .source-type-tab {
+    flex-shrink: 0;
+  }
+}
+
+/* Audience Insights hero + cards: the hero's desktop padding/title size and
+   the card's side-by-side text/count layout are generous by design, but
+   need to shrink on phones so they don't eat the whole viewport height or
+   force the count column into an awkwardly narrow strip. */
+@media (max-width: 640px) {
+  .stats-overview .report-insights-hero {
+    padding: 24px 20px;
+  }
+
+  .stats-overview .report-insights-hero-title {
+    font-size: 1.4rem;
+  }
+
+  .stats-overview .report-insight-card {
+    padding: 18px;
+  }
+
+  .stats-overview .report-insight-card-top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .stats-overview .report-insight-card-count {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .stats-overview .report-insight-card-count span {
+    margin-top: 0;
+  }
+
+  .stats-overview .report-insight-card-cta {
+    max-width: 100%;
+  }
+}

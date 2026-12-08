@@ -1,0 +1,808 @@
+/* Scoped layout/responsiveness fixes for the Articles screen.
+   Everything here is namespaced under .articles-page-shell so it only
+   ever touches this page - the shared index.css / App.css rules for
+   .articles-toolbar, .articles-grid, .article-card, etc. are untouched. */
+
+/* --- Filters row: two side-by-side panels (sources+dates, search+sentiment+sort) ---
+   Each panel is its own glass-card so the filters read as two related
+   groups instead of one long row of unrelated controls. Flex-wrap lets
+   controls reflow instead of overflowing at in-between widths. */
+.articles-page-shell .articles-filters-row {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.articles-page-shell .articles-filter-panel {
+  flex: 1 1 320px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Long option text (a project's linked source name, etc.) truncates
+   instead of forcing the flex item - and the panel - wider. */
+.articles-page-shell .articles-filter-panel .filter-select {
+  flex: 1 1 160px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.articles-page-shell .articles-filter-panel input[type='date'] {
+  flex: 1 1 130px;
+  min-width: 0;
+}
+
+.articles-page-shell .articles-filter-panel .articles-search {
+  flex: 2 1 220px;
+  min-width: 200px;
+}
+
+/* --- Search bar: focus ring, inline clear button, in-flight spinner ---
+   The base .articles-search rule (index.css) has no focus state and no
+   way to clear a query except backspacing it out. */
+.articles-page-shell .articles-search {
+  border: 1px solid transparent;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+
+.articles-page-shell .articles-search:focus-within {
+  border-color: rgb(var(--blue-rgb) / 0.35);
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.08);
+  background: rgb(var(--surface-rgb) / 0.85);
+}
+
+.articles-page-shell .articles-search-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: none;
+  background: rgb(var(--ink-rgb) / 0.08);
+  color: var(--text-light);
+  cursor: pointer;
+  flex-shrink: 0;
+  padding: 0;
+  transition: background 0.2s, color 0.2s;
+}
+
+.articles-page-shell .articles-search-clear:hover {
+  background: rgb(var(--negative-rgb) / 0.14);
+  color: var(--negative);
+}
+
+/* Reuses the .loading-spinner keyframes (index.css) at a smaller size
+   that fits inside the search bar instead of the full-size variant. */
+.articles-page-shell .articles-search-spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid rgb(var(--ember-rgb) / 0.18);
+  border-top-color: var(--primary-color);
+  animation: spin 0.9s linear infinite;
+  flex-shrink: 0;
+}
+
+/* --- Scraped date range: labelled so it reads as "when the pipeline
+   fetched this article" rather than an unexplained bare date picker,
+   which is easy to mistake for the article's published date. */
+.articles-page-shell .articles-date-range {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex: 1 1 100%;
+}
+
+.articles-page-shell .articles-date-range-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-light);
+  white-space: nowrap;
+}
+
+.articles-page-shell .articles-date-range-sep {
+  font-size: 0.82rem;
+  color: var(--text-light);
+}
+
+@media (max-width: 900px) {
+  .articles-page-shell .articles-filter-panel {
+    flex-basis: 100%;
+  }
+}
+
+/* --- Summary row (left side of the toolbar-row) --- */
+.articles-page-shell .articles-toolbar-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-light);
+  flex-wrap: wrap;
+}
+
+/* --- Page size / Export / pagination actions ---
+   Wrap by default, and stack to full-width, comfortably tappable
+   controls below the 640px breakpoint (matching the .toolbar-button
+   full-width pattern used elsewhere). Only this row's own direct
+   children are stretched full-width - the pagination cluster manages
+   its own (compact) buttons instead of inheriting the same rule. */
+.articles-page-shell .articles-pager-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* --- Pagination cluster: Previous, numbered pages, Next --- */
+.articles-page-shell .articles-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+
+.articles-page-shell .articles-page-btn {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 8px;
+  border-radius: 10px;
+  border: 1px solid var(--border-soft);
+  background: rgb(var(--surface-rgb) / 0.6);
+  color: var(--text-dark);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.articles-page-shell .articles-page-btn:hover:not(:disabled) {
+  border-color: rgb(var(--blue-rgb) / 0.35);
+}
+
+.articles-page-shell .articles-page-btn.active {
+  background: var(--primary-action-gradient);
+  border-color: transparent;
+  color: #fff;
+  font-weight: 600;
+}
+
+.articles-page-shell .articles-page-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.articles-page-shell .articles-page-ellipsis {
+  color: var(--text-light);
+  padding: 0 4px;
+}
+
+@media (max-width: 640px) {
+  .articles-page-shell .articles-pager-actions {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .articles-page-shell .articles-pager-actions > button,
+  .articles-page-shell .articles-pager-actions > select {
+    width: 100%;
+    justify-content: center;
+    min-height: 44px;
+  }
+
+  .articles-page-shell .articles-pagination {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .articles-page-shell .articles-pagination button {
+    min-height: 44px;
+  }
+}
+
+/* --- Error banner --- */
+.articles-page-shell .articles-error-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--negative);
+  border-inline-start: 4px solid #be123c;
+  margin-bottom: 18px;
+}
+
+.articles-page-shell .articles-notice-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--positive);
+  border-inline-start: 4px solid #15803d;
+  margin-bottom: 18px;
+}
+
+.articles-page-shell .articles-import-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--positive);
+  border-inline-start: 4px solid #2fbf71;
+  margin-bottom: 18px;
+}
+
+.articles-page-shell .articles-import-banner-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.articles-page-shell .articles-import-banner.is-warning {
+  color: var(--warning);
+  border-inline-start-color: #f5a623;
+}
+
+.articles-page-shell .articles-import-banner.is-failed {
+  color: var(--negative);
+  border-inline-start-color: #be123c;
+}
+
+/* Evidence links (lib/evidenceLinks.js): the scope + chart bucket a
+   dashboard/report selection opened this list on, as removable chips. */
+.articles-page-shell .articles-evidence-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 12px 16px;
+  margin-bottom: 18px;
+  border-inline-start: 4px solid #2563eb;
+}
+
+.articles-page-shell .articles-evidence-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--blue);
+}
+
+.articles-page-shell .articles-evidence-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  /* A real basis, not 0: with flex: 1 the list stayed on the title's line at
+     narrow widths and shrank to a sliver instead of wrapping below it. */
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.articles-page-shell .articles-evidence-chip {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--blue);
+  background: rgb(var(--blue-rgb) / 0.1);
+  padding: 4px 6px 4px 10px;
+  max-width: 100%;
+}
+
+.articles-page-shell .articles-evidence-chip-label {
+  color: var(--ink-2);
+}
+
+.articles-page-shell .articles-evidence-chip strong {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.articles-page-shell .articles-evidence-chip button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.articles-page-shell .articles-evidence-chip button:hover,
+.articles-page-shell .articles-evidence-chip button:focus-visible {
+  background: rgb(var(--blue-rgb) / 0.18);
+}
+
+.articles-page-shell .articles-evidence-clear {
+  border: none;
+  background: none;
+  color: var(--blue);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 2px;
+}
+
+.articles-page-shell .articles-evidence-clear:hover {
+  text-decoration: underline;
+}
+
+.articles-page-shell .articles-evidence-note {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--ink-2);
+}
+
+.articles-page-shell .articles-import-batch-label {
+  margin: 0 0 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  opacity: 0.65;
+}
+
+/* --- Import options modal: file vs. folder pick --- */
+.import-options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.import-option-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid rgb(var(--ink-rgb) / 0.08);
+  background: rgb(var(--surface-rgb) / 0.6);
+  cursor: pointer;
+  text-align: start;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.import-option-card:hover:not(:disabled) {
+  border-color: rgba(255, 107, 53, 0.35);
+  background: rgba(255, 107, 53, 0.06);
+}
+
+.import-option-card:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.import-option-icon {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--primary-action-gradient);
+  color: #fff;
+}
+
+.import-option-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.import-option-copy strong {
+  font-size: 0.95rem;
+}
+
+.import-option-copy span {
+  color: var(--text-light);
+  font-size: 0.85rem;
+}
+
+/* --- Import modal: "Write an article" form --- */
+.confirm-modal.manual-article-dialog {
+  width: min(100%, 640px);
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+}
+
+.manual-article-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+[dir='rtl'] .manual-article-heading .flip-rtl {
+  transform: scaleX(-1);
+}
+
+.manual-article-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.manual-article-form .confirm-modal-message {
+  margin-bottom: 4px;
+}
+
+.manual-article-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.manual-article-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.manual-article-field label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.manual-article-optional {
+  font-weight: 400;
+  color: var(--text-light);
+  font-size: 0.8rem;
+}
+
+.manual-article-field input,
+.manual-article-field textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgb(var(--ink-rgb) / 0.2);
+  background: var(--surface);
+  color: var(--text-dark);
+  font: inherit;
+  box-sizing: border-box;
+}
+
+.manual-article-field textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.manual-article-field input:focus-visible,
+.manual-article-field textarea:focus-visible {
+  outline: 2px solid #0e7490;
+  outline-offset: 2px;
+}
+
+@media (max-width: 560px) {
+  .manual-article-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.articles-page-shell .articles-import-headline {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.articles-page-shell .articles-import-rate {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+.articles-page-shell .articles-import-progress {
+  margin-top: 8px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgb(var(--ink-rgb) / 0.1);
+  overflow: hidden;
+}
+
+.articles-page-shell .articles-import-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: currentColor;
+  transition: width 240ms ease-out;
+}
+
+/* No line count means no honest percentage - slide instead of pretending. */
+.articles-page-shell .articles-import-progress-fill.is-indeterminate {
+  width: 35%;
+  animation: articles-import-slide 1.1s ease-in-out infinite;
+}
+
+@keyframes articles-import-slide {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(285%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .articles-page-shell .articles-import-progress-fill.is-indeterminate {
+    animation: none;
+    width: 100%;
+    opacity: 0.5;
+  }
+  .articles-page-shell .articles-import-progress-fill {
+    transition: none;
+  }
+}
+
+.articles-page-shell .articles-import-counts {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+}
+
+.articles-page-shell .articles-import-note,
+.articles-page-shell .articles-import-log {
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+
+.articles-page-shell .articles-import-errors {
+  margin: 8px 0 0;
+  padding-inline-start: 18px;
+  font-size: 0.85rem;
+  opacity: 0.85;
+}
+
+.articles-page-shell .articles-import-banner-close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: inherit;
+  padding: 2px;
+  line-height: 0;
+}
+
+/* --- Article card text overflow guards ---
+   Long unbroken titles/summaries (URLs, long compound words) should
+   wrap inside the card instead of pushing the grid item wider than
+   its column. */
+.articles-page-shell .article-title,
+.articles-page-shell .article-summary {
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* Highlights the active search term (e.g. arrived at via a keyword link from
+   the dashboard) inline within a title/summary, rather than just implying
+   the match through the filtered list. */
+.article-search-highlight {
+  background: #fef08a;
+  color: #713f12;
+  border-radius: 3px;
+  padding: 0 2px;
+  font-weight: 700;
+}
+
+/* Footer: keep the date from shrinking, let the source name truncate
+   gracefully instead of clipping or forcing the card wider. */
+.articles-page-shell .article-footer > span {
+  min-width: 0;
+}
+
+.articles-page-shell .article-footer > span:first-child {
+  flex-shrink: 0;
+}
+
+.articles-page-shell .article-footer > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --- Breathing room on phones ---
+   .glass-card's default 32px padding is fine down to tablet, but eats
+   too much of the available 320-375px width. Scoped to this page only. */
+@media (max-width: 480px) {
+  .articles-page-shell .glass-card {
+    padding: 20px;
+  }
+}
+
+/* --- Filter layout: the main filters always shown, the rest behind "More
+   filters" (with a count of what is set there). --- */
+.articles-page-shell .articles-filter-primary,
+.articles-page-shell .articles-more-filters {
+  margin-bottom: 16px;
+}
+
+.articles-page-shell .articles-search-group {
+  flex: 3 1 320px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 260px;
+}
+
+.articles-page-shell .articles-search-group .articles-search {
+  flex: 1 1 auto;
+}
+
+.articles-page-shell .articles-filter-panel .articles-search-in {
+  flex: 0 0 auto;
+  width: auto;
+}
+
+.articles-page-shell .articles-more-filters-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.articles-page-shell .articles-more-filters-toggle.active {
+  border-color: var(--primary-color);
+  color: var(--ember-ink);
+}
+
+.articles-page-shell .articles-more-filters-count {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--primary-color);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+
+.articles-page-shell .articles-filter-note {
+  flex: 1 1 100%;
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-light);
+}
+
+.articles-page-shell .articles-date-range .articles-filter-note {
+  flex: 1 1 auto;
+}
+
+/* Place picker */
+.articles-page-shell .articles-place-filter {
+  position: relative;
+  flex: 1 1 200px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--text-light);
+}
+
+.articles-page-shell .articles-place-filter input {
+  flex: 1 1 auto;
+}
+
+.articles-page-shell .articles-place-results {
+  position: absolute;
+  top: calc(100% + 4px);
+  inset-inline: 0;
+  z-index: 30;
+  max-height: 280px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+}
+
+.articles-page-shell .articles-place-results button {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-dark);
+  font: inherit;
+  font-size: 0.88rem;
+  text-align: start;
+  cursor: pointer;
+}
+
+.articles-page-shell .articles-place-results button:hover,
+.articles-page-shell .articles-place-results button:focus-visible {
+  background: rgb(var(--blue-rgb) / 0.08);
+}
+
+.articles-page-shell .articles-place-results small {
+  color: var(--text-light);
+  white-space: nowrap;
+}
+
+.articles-page-shell .articles-place-empty {
+  padding: 7px 10px;
+  font-size: 0.85rem;
+  color: var(--text-light);
+}
+
+.articles-page-shell .articles-place-picked {
+  flex: 1 1 200px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 6px 8px 6px 10px;
+  border-radius: 8px;
+  background: rgb(var(--blue-rgb) / 0.1);
+  color: var(--blue);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.articles-page-shell .articles-place-picked span {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.articles-page-shell .articles-place-picked button {
+  display: inline-flex;
+  padding: 2px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* Has / doesn't have toggles */
+.articles-page-shell .articles-has-filters {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.articles-page-shell .articles-has-filter {
+  flex: 1 1 180px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-light);
+}
+
+.articles-page-shell .articles-has-filter span {
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .articles-page-shell .articles-search-group {
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+}

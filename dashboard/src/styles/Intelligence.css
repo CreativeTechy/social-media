@@ -1,0 +1,567 @@
+.intelligence-layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr) 320px;
+  min-height: 100vh;
+  max-width: 100vw;
+  overflow-x: hidden;
+  transition: grid-template-columns 0.25s ease;
+}
+
+/* Horizontal collapse for the Matches column, mirroring the app Sidebar's
+   rail collapse: the column shrinks to a slim strip instead of hiding its
+   content in place. */
+.intelligence-layout.matches-collapsed {
+  grid-template-columns: 280px minmax(0, 1fr) 64px;
+}
+
+.intell-sidebar {
+  padding: 24px;
+  border-inline-end: 1px solid rgb(var(--ink-rgb) / 0.06);
+  background: rgb(var(--surface-rgb) / 0.55);
+  overflow-y: auto;
+}
+
+.intell-chat {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: rgb(var(--surface-rgb) / 0.35);
+}
+
+.intell-chat-header {
+  padding: 20px 40px;
+  border-bottom: 1px solid rgb(var(--ink-rgb) / 0.05);
+  background: rgb(var(--surface-rgb) / 0.4);
+  backdrop-filter: blur(10px);
+}
+
+/* Drawer toggles for the filters/matches panels; only shown once those
+   panels stop being permanent grid columns (see the 960px breakpoint below). */
+.intell-mobile-toggle-row {
+  display: none;
+  gap: 10px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.intell-mobile-close {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid rgb(var(--ink-rgb) / 0.08);
+  background: rgb(var(--surface-rgb) / 0.7);
+  border-radius: 10px;
+  padding: 6px 12px;
+  margin-bottom: 12px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  color: var(--text-dark);
+}
+
+.intell-mobile-backdrop {
+  display: none;
+}
+
+.chat-history {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px 32px;
+}
+
+.chat-bubble {
+  margin-bottom: 16px;
+}
+
+.chat-bubble.bot .md-content {
+  background: rgb(var(--surface-rgb) / 0.8);
+  border-radius: 16px;
+  padding: 14px 16px;
+}
+
+.chat-bubble.user {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.chat-bubble.user > div {
+  max-width: 80%;
+  background: rgb(var(--blue-rgb) / 0.1);
+  border-radius: 16px;
+  padding: 14px 16px;
+}
+
+.chat-input-container {
+  padding: 20px 32px 28px;
+  border-top: 1px solid rgb(var(--ink-rgb) / 0.06);
+}
+
+.chat-quick-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.chat-input-box {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  background: rgb(var(--surface-rgb) / 0.75);
+  border: 1px solid rgb(var(--ink-rgb) / 0.08);
+  border-radius: 16px;
+  padding: 10px 12px;
+}
+
+.chat-input-box input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.95rem;
+}
+
+.chat-send-btn {
+  border: none;
+  background: var(--primary-color);
+  color: #fff;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.intell-preview {
+  padding: 24px;
+  border-inline-start: 1px solid rgb(var(--ink-rgb) / 0.06);
+  background: rgb(var(--surface-rgb) / 0.55);
+  overflow-y: auto;
+  transition: padding 0.25s ease;
+}
+
+.intell-preview.intell-preview-collapsed {
+  padding: 24px 10px;
+  overflow: hidden;
+}
+
+.preview-card {
+  cursor: pointer;
+  background: rgb(var(--surface-rgb) / 0.7);
+  border: 1px solid rgb(var(--ink-rgb) / 0.06);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+
+.preview-empty {
+  background: rgb(var(--surface-rgb) / 0.68);
+  border: 1px dashed rgb(var(--ink-rgb) / 0.1);
+  border-radius: 14px;
+  padding: 18px 16px;
+  color: var(--text-light);
+  font-size: 0.9rem;
+  margin-bottom: 12px;
+}
+
+.preview-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.preview-title {
+  font-weight: 600;
+  font-size: 0.95rem;
+  margin-bottom: 8px;
+}
+
+.article-detail-overlay {
+  position: fixed;
+  top: 0;
+  inset-inline-end: 0;
+  width: 100%;
+  height: 100vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: rgb(var(--surface-rgb) / 0.96);
+  box-shadow: -20px 0 40px rgba(0,0,0,0.12);
+  padding: 32px 28px 40px;
+  z-index: 1000;
+}
+
+.article-meta-badges {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 15px;
+  flex-wrap: wrap;
+}
+
+.article-byline {
+  color: var(--text-light);
+  margin-bottom: 30px;
+  display: flex;
+  gap: 8px 15px;
+  flex-wrap: wrap;
+}
+
+.intell-sidebar .filter-group {
+  margin-top: 16px;
+}
+
+.filter-group h4 {
+  margin-bottom: 0;
+  font-size: 0.9rem;
+}
+
+/* Collapsible header shared by each sidebar filter section (By Site,
+   By Sentiment, By Topic, By Date). */
+.filter-group-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  border: none;
+  background: none;
+  padding: 4px 0;
+  cursor: pointer;
+  color: inherit;
+  font-family: inherit;
+  text-align: start;
+}
+
+.filter-group-chevron {
+  flex-shrink: 0;
+  color: var(--text-light);
+  transition: transform 0.2s ease;
+}
+
+.filter-group-chevron.open {
+  transform: rotate(180deg);
+}
+
+.filter-group-content {
+  margin-top: 4px;
+}
+
+.filter-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  font-size: 0.85rem;
+}
+
+.date-filter-presets {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.date-filter-presets .btn-secondary {
+  padding: 6px 12px;
+  font-size: 0.8rem;
+}
+
+.date-filter-presets .btn-secondary.active {
+  background: var(--primary-color);
+  color: #fff;
+  border-color: var(--primary-color);
+}
+
+.date-filter-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.date-filter-inputs label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.8rem;
+  color: var(--text-light);
+}
+
+.date-filter-inputs .date-input {
+  width: 100%;
+  padding: 8px 10px;
+  font-size: 0.85rem;
+}
+
+/* Single control that collapses/expands the whole Matches panel horizontally
+   (same rail pattern as the app Sidebar: the column shrinks to a strip that
+   holds only the toggle button and a count badge). */
+.matches-panel-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 10px;
+}
+
+.intell-preview-collapsed .matches-panel-header {
+  justify-content: center;
+  padding-bottom: 16px;
+}
+
+.matches-collapse-btn {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  border: 1px solid rgb(var(--ink-rgb) / 0.08);
+  background: rgb(var(--surface-rgb) / 0.6);
+  color: var(--text-dark);
+  cursor: pointer;
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.matches-collapse-btn:hover {
+  background: rgb(var(--surface-rgb) / 0.95);
+  box-shadow: 0 6px 14px rgba(15,23,42,0.08);
+}
+
+.matches-collapsed-count {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgb(var(--blue-rgb) / 0.12);
+  color: var(--secondary-color);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.matches-pagination {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 6px;
+  border-top: 1px solid rgb(var(--ink-rgb) / 0.06);
+}
+
+.matches-pagination-meta {
+  font-size: 0.84rem;
+  color: var(--text-light);
+}
+
+.matches-pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.matches-pagination-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: rgb(var(--surface-rgb) / 0.72);
+  border: 1px solid rgb(var(--ink-rgb) / 0.06);
+  color: var(--text-light);
+  font-size: 0.8rem;
+}
+
+/* ==========================================================================
+   Responsive breakpoints
+   Chat is the primary surface: it always keeps full width once the filters
+   and matches panels stop being fixed grid columns. Breakpoints match the
+   values used by the rest of the app (see AppShell/Sidebar).
+   ========================================================================== */
+
+/* Tablet: keep the 3-column layout, just narrow the fixed side columns so
+   the chat column keeps most of the width. */
+@media (max-width: 1180px) {
+  .intelligence-layout {
+    grid-template-columns: 240px minmax(0, 1fr) 280px;
+  }
+
+  .intelligence-layout.matches-collapsed {
+    grid-template-columns: 240px minmax(0, 1fr) 64px;
+  }
+
+  .intell-chat-header {
+    padding: 18px 28px;
+  }
+
+  .chat-history {
+    padding: 20px 24px;
+  }
+
+  .chat-input-container {
+    padding: 16px 24px 22px;
+  }
+}
+
+/* Small tablet / mobile: this is the same breakpoint where the app sidebar
+   becomes an overlay drawer, so the filters and matches panels follow the
+   same pattern here for consistency. The chat becomes the only grid column
+   (full width, no overflow); the filters sidebar and matches preview turn
+   into off-canvas drawers toggled from the buttons in the chat header and
+   dismissed via their own close button or the backdrop. */
+@media (max-width: 960px) {
+  .intelligence-layout,
+  .intelligence-layout.matches-collapsed {
+    grid-template-columns: 1fr;
+  }
+
+  .intell-sidebar,
+  .intell-preview {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    width: min(320px, 86vw);
+    max-width: 86vw;
+    z-index: 1200;
+    transition: transform 0.25s ease;
+  }
+
+  .intell-sidebar {
+    inset-inline-start: 0;
+    transform: translateX(-100%);
+    box-shadow: 20px 0 40px rgba(0,0,0,0.15);
+  }
+
+  .intell-preview {
+    inset-inline-end: 0;
+    transform: translateX(100%);
+    box-shadow: -20px 0 40px rgba(0,0,0,0.15);
+  }
+
+  /* translateX's sign is physical (page-left/page-right), not
+     writing-mode-aware, so the anchor swap above isn't enough on its own -
+     under RTL both drawers now sit on their mirrored edge but would still
+     slide off toward the LTR-relative side without this override. */
+  [dir="rtl"] .intell-sidebar {
+    transform: translateX(100%);
+  }
+
+  [dir="rtl"] .intell-preview {
+    transform: translateX(-100%);
+  }
+
+  .intell-sidebar.mobile-open,
+  .intell-preview.mobile-open {
+    transform: translateX(0);
+  }
+
+  .intell-mobile-toggle-row,
+  .intell-mobile-close {
+    display: flex;
+  }
+
+  .intell-mobile-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.35);
+    z-index: 1100;
+  }
+}
+
+@media (max-width: 720px) {
+  .intell-chat-header {
+    padding: 16px 20px;
+  }
+
+  .chat-history {
+    padding: 18px 20px;
+  }
+
+  .chat-input-container {
+    padding: 14px 20px 20px;
+  }
+
+  .article-detail-overlay {
+    padding: 20px;
+  }
+}
+
+@media (max-width: 640px) {
+  .chat-bubble.user > div {
+    max-width: 90%;
+  }
+
+  .intell-sidebar,
+  .intell-preview {
+    width: min(300px, 88vw);
+    max-width: 88vw;
+  }
+}
+
+@media (max-width: 480px) {
+  .intell-chat-header {
+    padding: 14px 16px;
+  }
+
+  .intell-chat-header .title {
+    font-size: 1.25rem;
+  }
+
+  .chat-history {
+    padding: 14px 16px;
+  }
+
+  .chat-bubble.bot .md-content {
+    padding: 12px 14px;
+  }
+
+  .chat-bubble.user > div {
+    max-width: 100%;
+    padding: 12px 14px;
+  }
+
+  .chat-input-container {
+    padding: 12px 16px 16px;
+  }
+
+  .chat-input-box {
+    padding: 8px 10px;
+  }
+
+  .chat-send-btn {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+  }
+
+  .chat-quick-actions {
+    gap: 8px;
+  }
+
+  .chat-quick-actions .btn-secondary {
+    flex: 1 1 auto;
+  }
+
+  .intell-sidebar,
+  .intell-preview {
+    width: 90vw;
+    max-width: 90vw;
+    padding: 20px;
+  }
+
+  .date-filter-inputs {
+    grid-template-columns: 1fr;
+  }
+
+  .article-detail-overlay {
+    padding: 16px;
+  }
+
+  .article-detail-overlay h1 {
+    font-size: 1.5rem;
+  }
+}

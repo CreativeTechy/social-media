@@ -1,0 +1,596 @@
+{
+  "list": {
+    "kicker": "مكتبة المقالات",
+    "title": "المقالات",
+    "subtitle": "بحث وتصفية حسب المشاعر والمشروع والترتيب والصفحات من جانب الخادم عبر واجهة البرمجة.",
+    "subtitleProjectSuffix": " مشروع لوحة التحكم: {{name}}.",
+    "subtitleAllProjects": " عرض جميع المشاريع.",
+    "projectScopeLabel": "نطاق المشروع",
+    "projectScopeAriaLabel": "نطاق المشروع للمقالات",
+    "allProjectsOption": "جميع المشاريع",
+    "draftStatus": "مسودة",
+    "backToDashboard": "العودة إلى لوحة التحكم",
+    "exportModal": {
+      "title": "تصدير المقالات؟",
+      "message_zero": "لن يتم تصدير أي مقالة تطابق عوامل التصفية الحالية كملف JSONL.",
+      "message_one": "سيتم تصدير مقالة واحدة تطابق عوامل التصفية الحالية كملف JSONL.",
+      "message_two": "سيتم تصدير مقالتين تطابقان عوامل التصفية الحالية كملف JSONL.",
+      "message_few": "سيتم تصدير {{formatted}} مقالات تطابق عوامل التصفية الحالية كملف JSONL.",
+      "message_many": "سيتم تصدير {{formatted}} مقالةً تطابق عوامل التصفية الحالية كملف JSONL.",
+      "message_other": "سيتم تصدير {{formatted}} مقالة تطابق عوامل التصفية الحالية كملف JSONL.",
+      "confirmLabel": "تصدير",
+      "confirmLabelBusy": "جارٍ التصدير..."
+    }
+  },
+  "filters": {
+    "allDocuments": "جميع المستندات",
+    "selectProjectForDocuments": "اختر مشروعًا لعرض المستندات",
+    "allRealSources": "جميع المصادر الفعلية",
+    "selectProjectForSources": "اختر مشروعًا لعرض المصادر",
+    "addedBetween": "أُضيفت بين",
+    "addedFromTitle": "إظهار المقالات المُضافة في هذا التاريخ أو بعده فقط",
+    "addedFromAriaLabel": "تاريخ الإضافة من",
+    "addedToTitle": "إظهار المقالات المُضافة في هذا التاريخ أو قبله فقط",
+    "addedToAriaLabel": "تاريخ الإضافة إلى",
+    "dateRangeSeparator": "إلى",
+    "searchPlaceholder": "ابحث في العنوان أو الملخص أو المصدر...",
+    "searchAriaLabel": "البحث في المقالات",
+    "clearSearchAriaLabel": "مسح البحث",
+    "allSentiments": "جميع المشاعر",
+    "allStatuses": "جميع الحالات",
+    "statusAriaLabel": "تصفية المقالات حسب حالة التقييم",
+    "needsProject": "اختر مشروعًا لاستخدام هذا المرشّح",
+    "sentimentAriaLabel": "التصفية حسب المشاعر",
+    "sortAriaLabel": "ترتيب المقالات",
+    "documentAriaLabel": "التصفية حسب المستند المرفوع",
+    "sourceAriaLabel": "التصفية حسب المصدر الفعلي",
+    "searchIn": {
+      "ariaLabel": "مكان البحث",
+      "hint": "\"كل شيء\" يجد أيضًا المقالات ذات المعنى القريب؛ \"العنوان\" أو \"نص المقال\" يطابق الكلمات في ذلك الحقل فقط. البحث بالعربية يتجاهل التشكيل واختلاف الحروف (أ/إ/ا، ى/ي، ة/ه).",
+      "options": {
+        "all": "كل شيء",
+        "title": "العنوان فقط",
+        "body": "نص المقال فقط"
+      },
+      "chip": {
+        "title": "العنوان يحتوي",
+        "body": "النص يحتوي"
+      }
+    },
+    "published": {
+      "ariaLabel": "التصفية حسب تاريخ النشر",
+      "any": "النشر: أي وقت",
+      "lastDays_zero": "نُشر خلال آخر {{count}} يوم",
+      "lastDays_one": "نُشر خلال آخر يوم",
+      "lastDays_two": "نُشر خلال آخر يومين",
+      "lastDays_few": "نُشر خلال آخر {{count}} أيام",
+      "lastDays_many": "نُشر خلال آخر {{count}} يومًا",
+      "lastDays_other": "نُشر خلال آخر {{count}} يوم",
+      "custom": "النشر: نطاق مخصص",
+      "between": "نُشر بين",
+      "fromAriaLabel": "تاريخ النشر من",
+      "toAriaLabel": "تاريخ النشر إلى",
+      "undatedNote": "تُستبعد المقالات التي لا يُعرف تاريخ نشرها."
+    },
+    "eventType": {
+      "ariaLabel": "التصفية حسب نوع الحدث",
+      "all": "كل أنواع الأحداث"
+    },
+    "more": {
+      "button": "مرشّحات إضافية",
+      "needsProject": "اختر مشروعًا للتصفية حسب اللغة والمنطقة والموثوقية والمكان والجهة الفاعلة والموضوع وغيرها."
+    },
+    "language": {
+      "ariaLabel": "التصفية حسب اللغة",
+      "all": "كل اللغات"
+    },
+    "region": {
+      "ariaLabel": "التصفية حسب المنطقة",
+      "all": "كل المناطق"
+    },
+    "trust": {
+      "ariaLabel": "التصفية حسب موثوقية المصدر",
+      "all": "أي مستوى موثوقية"
+    },
+    "alignment": {
+      "ariaLabel": "التصفية حسب توجّه الوسيلة",
+      "all": "أي توجّه"
+    },
+    "actor": {
+      "ariaLabel": "التصفية حسب الجهة الفاعلة",
+      "all": "كل الجهات الفاعلة"
+    },
+    "theme": {
+      "ariaLabel": "التصفية حسب الموضوع",
+      "all": "كل المواضيع"
+    },
+    "place": {
+      "placeholder": "المكان (يشمل كل ما بداخله)...",
+      "ariaLabel": "التصفية حسب المكان",
+      "clear": "إزالة مرشّح المكان",
+      "searching": "جارٍ البحث...",
+      "noMatches": "لا توجد أماكن مطابقة",
+      "levels": {
+        "country": "دولة",
+        "governorate": "محافظة",
+        "district": "مديرية",
+        "city": "مدينة",
+        "village": "قرية",
+        "neighborhood": "حي"
+      }
+    },
+    "has": {
+      "groupLabel": "يحتوي / لا يحتوي",
+      "any": "الكل",
+      "yes": "نعم",
+      "no": "لا",
+      "flags": {
+        "event": "يذكر حدثًا",
+        "casualties": "أرقام ضحايا",
+        "incident": "ضمن واقعة",
+        "located": "على الخريطة",
+        "market_report": "تقرير أسواق"
+      }
+    }
+  },
+  "sort": {
+    "publishedDesc": "الأحدث أولاً",
+    "publishedAsc": "الأقدم أولاً",
+    "relevanceDesc": "الأعلى صلة",
+    "relevanceAsc": "الأدنى صلة",
+    "createdDesc": "الأحدث حفظًا"
+  },
+  "viewMode": {
+    "cards": "بطاقات",
+    "list": "قائمة",
+    "ariaLabel": "تبديل طريقة عرض المقالات"
+  },
+  "perPage": {
+    "option_zero": "لا عناصر لكل صفحة",
+    "option_one": "عنصر واحد لكل صفحة",
+    "option_two": "عنصران لكل صفحة",
+    "option_few": "{{count}} عناصر لكل صفحة",
+    "option_many": "{{count}} عنصرًا لكل صفحة",
+    "option_other": "{{count}} عنصر لكل صفحة",
+    "ariaLabel": "عدد المقالات في الصفحة"
+  },
+  "toolbar": {
+    "loading": "جارٍ تحميل المقالات...",
+    "totalShowing": "{{total}} مقالة إجمالاً، يتم عرض {{range}}",
+    "allProjectsScope": "جميع المشاريع",
+    "selectedProjectScope": "المشروع المحدد",
+    "addedRange": "أُضيفت {{from}} إلى {{to}}",
+    "any": "أي وقت"
+  },
+  "refreshing": {
+    "title": "جارٍ تحديث النتائج",
+    "body": "يتم إبقاء القائمة الحالية ظاهرة أثناء تحميل مجموعة عوامل التصفية الجديدة."
+  },
+  "emptyState": {
+    "title": "لم يتم العثور على مقالات",
+    "body": "حاول تعديل البحث أو المشاعر أو المصدر أو النطاق الزمني أو عوامل تصفية المشروع."
+  },
+  "pagination": {
+    "ariaLabel": "التنقل بين صفحات المقالات"
+  },
+  "import": {
+    "uploadingFiles_zero": "لا توجد ملفات لرفعها...",
+    "uploadingFiles_one": "جارٍ رفع ملف واحد...",
+    "uploadingFiles_two": "جارٍ رفع ملفين...",
+    "uploadingFiles_few": "جارٍ رفع {{count}} ملفات...",
+    "uploadingFiles_many": "جارٍ رفع {{count}} ملفًا...",
+    "uploadingFiles_other": "جارٍ رفع {{count}} ملف...",
+    "extractingText": "جارٍ استخراج النص...",
+    "splittingIntoArticles": "جارٍ التقسيم إلى مقالات...",
+    "addingArticles": "جارٍ إضافة المقالات...",
+    "addedCount_zero": "لم تتم إضافة أي مقالة",
+    "addedCount_one": "تمت إضافة مقالة واحدة",
+    "addedCount_two": "تمت إضافة مقالتين",
+    "addedCount_few": "تمت إضافة {{count}} مقالات",
+    "addedCount_many": "تمت إضافة {{count}} مقالةً",
+    "addedCount_other": "تمت إضافة {{count}} مقالة",
+    "fromFileCount_zero": "من دون ملفات.",
+    "fromFileCount_one": "من ملف واحد.",
+    "fromFileCount_two": "من ملفين.",
+    "fromFileCount_few": "من {{count}} ملفات.",
+    "fromFileCount_many": "من {{count}} ملفًا.",
+    "fromFileCount_other": "من {{count}} ملف.",
+    "documentNote": "{{name}}: {{error}}",
+    "selectProjectToImport": "اختر مشروعًا لاستيراد المستندات (PDF، Word، Excel، CSV، صور، JSON، JSONL). تم تخطي: {{names}}",
+    "noSupportedFiles": "لم يتم العثور على ملفات مدعومة في التحديد.",
+    "filesFailedToProcess_zero": "لم يفشل أي ملف في المعالجة: {{names}}",
+    "filesFailedToProcess_one": "فشل ملف واحد في المعالجة: {{names}}",
+    "filesFailedToProcess_two": "فشل ملفان في المعالجة: {{names}}",
+    "filesFailedToProcess_few": "فشلت {{count}} ملفات في المعالجة: {{names}}",
+    "filesFailedToProcess_many": "فشل {{count}} ملفًا في المعالجة: {{names}}",
+    "filesFailedToProcess_other": "فشل {{count}} ملف في المعالجة: {{names}}",
+    "genericFailure": "فشل الاستيراد.",
+    "importingButton": "جارٍ الاستيراد...",
+    "manualAdded_zero": "تم حفظ مقالتك لكن تعذّرت إضافتها كمقالة.",
+    "manualAdded_one": "تمت إضافة مقالتك. ابدأ «تشغيل التحليل» لتحليلها.",
+    "manualAdded_other": "تم حفظ مقالتك لكن تعذّرت إضافتها كمقالة.",
+    "manualFailed": "تعذّرت إضافة مقالتك. {{error}}"
+  },
+  "errors": {
+    "loadFailed": "فشل تحميل المقالات.",
+    "exportFailed": "فشل تصدير المقالات."
+  },
+  "sentiment": {
+    "positive": "إيجابي",
+    "negative": "سلبي",
+    "neutral": "محايد",
+    "mixed": "متباين",
+    "pending": "قيد الانتظار",
+    "failed": "فشل",
+    "notAssessed": "لم يُقيَّم"
+  },
+  "status": {
+    "assessed": "تم التقييم",
+    "pending": "قيد الانتظار",
+    "failed": "فشل",
+    "notAssessed": "لم يُقيَّم"
+  },
+  "common": {
+    "byAuthor": "بقلم {{author}}",
+    "authorTitle": "الكاتب",
+    "regionTitle": "المنطقة",
+    "regionLabel": "المنطقة: {{region}}",
+    "languageTitle": "لغة المصدر المكتشفة",
+    "languageLabel": "اللغة: {{language}}",
+    "collectedTitle": "تم الجمع بواسطة تشغيلة scraper-app رقم {{runId}}",
+    "collectedLabel": "تاريخ الجمع: {{date}}",
+    "addedTitle": "وقت دخول هذه المقالة إلى النظام",
+    "addedLabel": "أُضيفت: {{date}}",
+    "scoreLabel": "الدرجة: {{score}}/10",
+    "projectMatchLabel": "توافق المشروع: {{score}}",
+    "untitledArticle": "مقالة بلا عنوان",
+    "noSummaryAvailable": "لا يوجد ملخص متاح.",
+    "unknownDate": "تاريخ غير معروف"
+  },
+  "card": {
+    "detailsButton": "التفاصيل",
+    "viewAnalysisDetailsTitle": "عرض تفاصيل التحليل"
+  },
+  "row": {
+    "openOriginal": "فتح الأصلي",
+    "analysisDetailsButton": "تفاصيل التحليل"
+  },
+  "importBanner": {
+    "dismissAriaLabel": "إغلاق ملخص الاستيراد"
+  },
+  "importModal": {
+    "title": "استيراد المقالات",
+    "messageWithProject": "يتم استخراج ملفات PDF وWord وExcel وCSV والصور وJSON وJSONL/NDJSON وتقسيمها إلى مقالات وإضافتها إلى المشروع الموجود حاليًا ضمن النطاق - كل مقالة مرتبطة بالمستند الذي جاءت منه.",
+    "messageNoProject": "اختر نطاق مشروع أعلاه لاستيراد الملفات - يتم استخراج كل صيغة وتقسيمها إلى مقالات وربطها بالمشروع الموجود حاليًا ضمن النطاق.",
+    "uploadFiles": "رفع ملف (ملفات)",
+    "uploadFilesHint": "اختر ملفًا واحدًا أو أكثر من جهازك.",
+    "uploadFolder": "رفع مجلد",
+    "uploadFolderHint": "استيراد كل ملف مدعوم موجود داخل مجلد.",
+    "writeArticle": "كتابة مقالة",
+    "writeArticleHint": "اكتب نص المقالة أو الصقه مع مصدرها."
+  },
+  "detail": {
+    "kicker": "مكتبة المقالات",
+    "titleFallback": "تفاصيل المقالة",
+    "backToArticles": "العودة إلى المقالات",
+    "sourceUrlLabel": "رابط المصدر:",
+    "sourceUrlTitle": "فتح المقالة الأصلية في علامة تبويب جديدة",
+    "reprocessButton": "إعادة المعالجة",
+    "reprocessingButton": "جارٍ إعادة المعالجة...",
+    "reprocessSuccess": "بدأت إعادة المعالجة - أعد تحميل هذه الصفحة بعد لحظة لرؤية النتيجة المحدثة.",
+    "reprocessFailed": "فشلت إعادة معالجة المقالة.",
+    "deleteButton": "إزالة من المشروع",
+    "deleteDisabledTitle": "فشل تحميل تفاصيل التحليل - لا يمكن تأكيد ما سيتم إزالته.",
+    "deleteDisabledNoProject": "هذه المقالة غير مرتبطة بأي مشروع، فلا يوجد ما تتم إزالتها منه.",
+    "deleteProjectLabel": "المشروع",
+    "deleteModal": {
+      "title": "إزالة هذه المقالة من مشروع؟",
+      "messageSingleProject": "ستتم إزالة \"{{title}}\" من {{project}}. تبقى المقالة في النظام ويعيدها التراجع إلى المشروع، لكن مخرجات التحليل المبنية عليها (الأدلة والمجموعات والملخصات المخزنة) تُمسح ولا يعاد بناؤها إلا في التشغيل الكامل التالي للتحليل.",
+      "messageMultiProject": "\"{{title}}\" مرتبطة بأكثر من مشروع. اختر المشروع الذي تريد إزالتها منه أدناه - تبقى المقالة في النظام ويعيدها التراجع إلى المشروع، لكن مخرجات التحليل المبنية عليها (الأدلة والمجموعات والملخصات المخزنة) تُمسح ولا يعاد بناؤها إلا في التشغيل الكامل التالي للتحليل.",
+      "confirmLabel": "إزالة من المشروع",
+      "confirmLabelBusy": "جارٍ الإزالة...",
+      "cancelLabel": "الإبقاء على المقالة"
+    },
+    "deleteFailed": "فشلت إزالة المقالة من المشروع.",
+    "removedBanner": "تمت إزالة \"{{title}}\" من {{project}}.",
+    "undoButton": "تراجع",
+    "undoingButton": "جارٍ التراجع...",
+    "undoFailed": "فشلت استعادة المقالة.",
+    "restoredBanner": "تمت استعادة \"{{title}}\" إلى {{project}}.",
+    "loading": "جارٍ تحميل تفاصيل التحليل...",
+    "loadFailed": "فشل تحميل تفاصيل التحليل.",
+    "noData": "لا تتوفر بيانات تحليل لهذه المقالة.",
+    "sentimentLabel": "المشاعر:",
+    "categoryLabel": "الفئة:",
+    "writerToneLabel": "نبرة الكاتب:",
+    "articleToneLabel": "نبرة المقالة:",
+    "overallToneLabel": "النبرة العامة:",
+    "regionLabel": "المنطقة:",
+    "sourceLanguageLabel": "لغة المصدر:",
+    "confidence": "(الثقة {{pct}})",
+    "confidenceLowConfidence": "(الثقة {{pct}}، ثقة منخفضة)",
+    "llmFallbackTag": "LLM",
+    "llmFallbackHint": "حدّده نموذج التحليل بعد قراءة المقال كاملاً.",
+    "modelsLine": "النماذج - المشاعر: {{sentiment}}، التصنيف: {{classification}}، الاستخراج: {{extraction}}",
+    "notApplicable": "غير متاح",
+    "attemptsLine": "المحاولات: {{count}} - آخر تشغيل: {{lastRun}}",
+    "notYet": "لم يحدث بعد",
+    "fullArticleHeading": "المقالة كاملة",
+    "stanceLabel": "الموقف:",
+    "stanceToward": "تجاه {{target}}",
+    "marketReport": "تقرير أسواق",
+    "marketReportHint": "تقرير عن بيانات الأسواق أو الأسعار - لا يُحتسب في أرقام المشاعر على لوحة المعلومات.",
+    "povSentimentLabel": "من وجهة نظر {{name}}:",
+    "marketReportCountedHint": "تقرير عن بيانات الأسواق أو الأسعار - يُحتسب في أرقام المشاعر على لوحة المعلومات بتصنيفه الخاص (الإعدادات: احتساب تقارير الأسواق)."
+  },
+  "topic": {
+    "kicker": "رؤى الموضوع",
+    "noTopicSelected": "لم يتم اختيار موضوع",
+    "noTopicHint": "افتح هذه الصفحة بالنقر على موضوع من لوحة التحكم أو التقارير أو الأفكار المتكررة لأحد المشاريع.",
+    "backToDashboard": "العودة إلى لوحة التحكم",
+    "topicEvidence": "أدلة الموضوع",
+    "mentions": "الإشارات",
+    "firstSeen": "أول ظهور",
+    "lastSeen": "آخر ظهور",
+    "analysisRuns": "تشغيلات التحليل",
+    "extractedBy": "استُخرج بواسطة",
+    "noAnalysisRun": "لا توجد تشغيلة تحليل مسجلة لهذه المقالات.",
+    "loadingAnalysisRun": "جارٍ تحميل تشغيلة التحليل…",
+    "pipelineDetailsUnavailable": "تفاصيل خط الأنابيب غير متاحة.",
+    "analysisNumber": "التحليل رقم {{number}}",
+    "analysisRun": "تشغيلة تحليل",
+    "unattributedCount_zero": "لا توجد مقالات بلا تشغيلة خط أنابيب مسجلة (استيراد يدوي أو إعادة تحليل).",
+    "unattributedCount_one": "مقالة واحدة بلا تشغيلة خط أنابيب مسجلة (استيراد يدوي أو إعادة تحليل).",
+    "unattributedCount_two": "مقالتان بلا تشغيلة خط أنابيب مسجلة (استيراد يدوي أو إعادة تحليل).",
+    "unattributedCount_few": "{{count}} مقالات بلا تشغيلة خط أنابيب مسجلة (استيراد يدوي أو إعادة تحليل).",
+    "unattributedCount_many": "{{count}} مقالةً بلا تشغيلة خط أنابيب مسجلة (استيراد يدوي أو إعادة تحليل).",
+    "unattributedCount_other": "{{count}} مقالة بلا تشغيلة خط أنابيب مسجلة (استيراد يدوي أو إعادة تحليل).",
+    "mentionsOverTime": "الإشارات عبر الزمن",
+    "noDatedArticles": "لا توجد مقالات مؤرَّخة لعرضها بعد.",
+    "mentionsTooltipLabel": "الإشارات",
+    "undatedCount_zero": "لا توجد مقالات بلا تاريخ غير معروضة أعلاه.",
+    "undatedCount_one": "مقالة واحدة بلا تاريخ غير معروضة أعلاه.",
+    "undatedCount_two": "مقالتان بلا تاريخ غير معروضتين أعلاه.",
+    "undatedCount_few": "{{count}} مقالات بلا تاريخ غير معروضة أعلاه.",
+    "undatedCount_many": "{{count}} مقالةً بلا تاريخ غير معروضة أعلاه.",
+    "undatedCount_other": "{{count}} مقالة بلا تاريخ غير معروضة أعلاه.",
+    "articlesHeading": "المقالات ({{count}})",
+    "noRepresentativeArticles": "لم يتم العثور على مقالات تمثيلية.",
+    "loadingSummary": "جارٍ تحميل الملخص…",
+    "failedToLoadArticle": "فشل تحميل المقالة.",
+    "noSummaryAvailable": "لا يوجد ملخص متاح لهذه المقالة.",
+    "viewOriginalArticle": "عرض المقالة الأصلية",
+    "showingOfArticles": "عرض {{shown}} من {{total}} مقالة.",
+    "badgeType": {
+      "praise": "إشادة",
+      "complaint": "شكوى",
+      "issue": "مشكلة",
+      "suggestion": "اقتراح"
+    }
+  },
+  "removeProject": {
+    "openButton": "إزالة مقالات هذا المشروع…",
+    "title": "إزالة جميع المقالات من {{name}}؟",
+    "intro": "تُحذف نهائيًا المقالات الموجودة في هذا المشروع فقط، مع تحليلها. أما المقالات الموجودة أيضًا في مشاريع أخرى فتبقى فيها. يُحتفظ بالمستندات المرفوعة وسجل عمليات التحليل، وتُمسح الملخصات والأدلة ومقارنات الأفكار المُنشأة لهذا المشروع.",
+    "loading": "جارٍ التحقق مما سيتأثر…",
+    "previewFailed": "تعذّر التحقق مما سيتأثر. أغلق هذه النافذة وحاول مرة أخرى.",
+    "countLinked": "المقالات في هذا المشروع",
+    "countDeleted": "ستُحذف نهائيًا",
+    "countKept": "ستبقى في مشاريع أخرى",
+    "empty": "لا توجد مقالات لإزالتها في هذا المشروع.",
+    "activeRun": "توجد عملية تحليل قيد التنفيذ لهذا المشروع (تم تحليل {{analyzed}} من {{selected}}). أوقفها قبل إزالة المقالات.",
+    "activeRunLink": "فتح العملية",
+    "confirmLabel": "اكتب اسم المشروع للتأكيد:",
+    "submit": "إزالة المقالات",
+    "submitting": "جارٍ الإزالة…",
+    "success": "تمت إزالة المقالات من {{name}} (الإجمالي: {{removed}}).",
+    "dismiss": "إغلاق",
+    "dangerZoneTitle": "منطقة الخطر",
+    "dangerZoneAction": "إزالة جميع المقالات",
+    "dangerZoneBody": "يزيل كل المقالات من هذا المشروع. تبقى المقالات المشتركة مع مشاريع أخرى فيها، ويُحتفظ بالمستندات وسجل العمليات.",
+    "errors": {
+      "mismatch": "الاسم غير مطابق. اكتب اسم المشروع كما هو معروض تمامًا.",
+      "activeRun": "بدأت عملية تحليل لهذا المشروع. أوقفها قبل إزالة المقالات.",
+      "notFound": "لم يعد هذا المشروع موجودًا.",
+      "failed": "تعذّرت إزالة المقالات ولم يتغير أي شيء. حاول مرة أخرى."
+    }
+  },
+  "evidence": {
+    "title": "التصفية حسب",
+    "ariaLabel": "المرشّحات النشطة",
+    "scope": "النطاق",
+    "runFallback": "تشغيل التحليل",
+    "remove": "إزالة عامل التصفية: {{label}}",
+    "clear": "مسح كل المرشّحات",
+    "runNote": "تُعرض المشاعر والملخصات والبيانات الديموغرافية لهذه المقالات كما خلص إليها {{run}}.",
+    "dimensions": {
+      "sentiment": "المشاعر",
+      "category": "الفئة",
+      "platform": "المنصة",
+      "language": "اللغة",
+      "region": "المنطقة",
+      "gender": "الجنس",
+      "age_range": "الفئة العمرية",
+      "segment": "الشريحة",
+      "trust": "موثوقية المصدر",
+      "emotion": "العاطفة",
+      "date": "تاريخ النشر",
+      "place": "الموقع",
+      "event_type": "نوع الحدث",
+      "alignment": "توجّه المصدر",
+      "wording": "الصياغة",
+      "wording_term": "المصطلح",
+      "incident": "الحادثة",
+      "actor": "الجهة الفاعلة",
+      "theme": "الموضوع",
+      "has": "المحتوى",
+      "search": "بحث",
+      "status": "الحالة",
+      "certainty": "درجة التأكد",
+      "document": "المستند",
+      "source": "المصدر",
+      "added": "الإضافة"
+    },
+    "alignmentUnassigned": "بلا توجّه محدّد",
+    "dateFrom": "من {{date}}",
+    "dateUntil": "حتى {{date}}",
+    "has": {
+      "event": {
+        "yes": "يذكر حدثًا",
+        "no": "لا يذكر حدثًا"
+      },
+      "casualties": {
+        "yes": "فيه أرقام ضحايا",
+        "no": "بلا أرقام ضحايا"
+      },
+      "incident": {
+        "yes": "ضمن واقعة",
+        "no": "ليس ضمن واقعة"
+      },
+      "located": {
+        "yes": "على الخريطة",
+        "no": "ليس على الخريطة"
+      },
+      "market_report": {
+        "yes": "تقارير الأسواق",
+        "no": "ليس تقرير أسواق"
+      }
+    },
+    "sentimentViewPov": "من وجهة نظر {{name}}",
+    "sentimentViewGeneral": "المشاعر العامة"
+  },
+  "categoryLabels": {
+    "review": "مراجعة",
+    "comparison": "مقارنة",
+    "complaint": "شكوى",
+    "news": "خبر",
+    "ownership_experience": "تجربة امتلاك",
+    "buying_guide": "دليل شراء",
+    "general_article": "مقالة عامة",
+    "event_report": "تقرير حدث",
+    "analysis": "تحليل",
+    "opinion": "رأي",
+    "official_statement": "بيان رسمي",
+    "interview": "مقابلة",
+    "social_post": "منشور على وسائل التواصل"
+  },
+  "certainty": {
+    "heading": "درجة اليقين",
+    "levels": {
+      "confirmed": "مؤكد",
+      "likely": "مرجّح",
+      "unverified": "غير مؤكد",
+      "disputed": "متنازع عليه",
+      "not_checkable": "غير قابل للتحقق"
+    },
+    "levelHints": {
+      "confirmed": "مصادر مستقلة تتفق، أحدها على الأقل موثوق.",
+      "likely": "يدعمه مصدر موثوق، أو عدة مصادر مستقلة.",
+      "unverified": "يذكره مصدر واحد غير موثوق فقط.",
+      "disputed": "المصادر تذكر معلومات مختلفة للفكرة نفسها.",
+      "not_checkable": "رأي أو توقع، لا يمكن للمصادر تأكيده."
+    },
+    "filterAll": "كل درجات اليقين",
+    "filterAriaLabel": "تصفية المقالات حسب درجة اليقين",
+    "filterNeedsProject": "اختر مشروعاً للتصفية حسب درجة اليقين",
+    "badgeTitle": "درجة اليقين: {{hint}}",
+    "disclaimer": "تعتمد فقط على مقالات هذا المشروع: عدد المصادر المستقلة التي تذكر الفكرة نفسها ومدى موثوقيتها. وليست تدقيقاً للحقائق.",
+    "notComputed": "لم تُحسب بعد.",
+    "reasons": {
+      "no_ideas_source_only": "لم تُستخرج أفكار، لذا يُحكم عليه من مصدره فقط.",
+      "hedged_wording": "يستخدم صياغة غير مؤكدة مثل \"أفادت مصادر\".",
+      "only_opinion_or_forecast": "آراء أو توقعات فقط، لا يمكن للمصادر تأكيدها."
+    },
+    "recompute": "إعادة الحساب",
+    "recomputing": "جارٍ إعادة الحساب...",
+    "recomputeFailed": "تعذّرت إعادة حساب درجة اليقين.",
+    "reportedBy": "المصادر التي تذكر هذه الفكرة",
+    "thisSource": "مصدر هذا المقال"
+  },
+  "stance": {
+    "supportive": "مؤيد",
+    "critical": "منتقد",
+    "neutral": "محايد",
+    "mixed": "متباين",
+    "not_applicable": "لا ينطبق"
+  },
+  "news": {
+    "heading": "تفاصيل الخبر",
+    "event": "الحدث",
+    "eventDate": "وقع في {{date}}",
+    "figures": "أرقام رئيسية",
+    "actors": "الأطراف المعنية",
+    "upcoming": "ما هو مرتقب",
+    "claims": "ما قالته المصادر",
+    "actorTypes": {
+      "government": "حكومة",
+      "military": "جيش",
+      "armed_group": "جماعة مسلحة",
+      "political_party": "حزب سياسي",
+      "organization": "منظمة",
+      "company": "شركة",
+      "media": "وسيلة إعلام",
+      "person": "شخص",
+      "civilians": "مدنيون",
+      "other": "أخرى"
+    },
+    "eventType": "النوع",
+    "attributedTo": "بحسب {{source}}",
+    "figureKinds": {
+      "killed": "قتلى",
+      "injured": "جرحى",
+      "displaced": "نازحون",
+      "arrested": "معتقلون",
+      "exchange_rate": "سعر الصرف",
+      "gold_price": "سعر الذهب",
+      "fuel_price": "سعر المحروقات",
+      "commodity_price": "سعر سلعة",
+      "market_index": "مؤشر سوق",
+      "bond_yield": "عائد سندات",
+      "crypto_price": "سعر عملة مشفّرة",
+      "freight_rate": "سعر الشحن"
+    }
+  },
+  "translate": {
+    "label": "ترجمة",
+    "ariaLabel": "عرض المقالات مترجمة",
+    "off": "النص الأصلي فقط",
+    "to": "الترجمة إلى {{language}}",
+    "needsProject": "اختر مشروعًا لترجمة مقالاته",
+    "translating": "جارٍ الترجمة...",
+    "heading": "الترجمة إلى {{language}}",
+    "partial": "تعذّرت ترجمة جزء من هذا النص فظهر كما كُتب.",
+    "failed": "تعذّرت ترجمة هذا النص.",
+    "retry": "إعادة المحاولة",
+    "original": "الأصل",
+    "sameLanguage": "هذه المقالة مكتوبة أصلًا باللغة {{language}}.",
+    "run": "ترجمة",
+    "runTitle": "ترجمة عنوان هذه المقالة وملخّصها ونصّها الكامل",
+    "runListTitle": "ترجمة عناوين المقالات المعروضة في هذه الصفحة وملخّصاتها"
+  },
+  "manualArticle": {
+    "title": "كتابة مقالة",
+    "message": "تُضاف المقالة إلى المشروع الموجود حاليًا ضمن النطاق، بالطريقة نفسها التي تُضاف بها المقالات المستوردة. النص وحده مطلوب.",
+    "optional": "(اختياري)",
+    "back": "العودة إلى خيارات الاستيراد",
+    "submit": "إضافة المقالة",
+    "saving": "جارٍ الإضافة...",
+    "saveFailed": "تعذّرت إضافة المقالة.",
+    "fields": {
+      "title": "العنوان",
+      "text": "نص المقالة",
+      "summary": "الملخص",
+      "publisher": "المصدر / الوسيلة الإعلامية",
+      "author": "الكاتب",
+      "url": "رابط المصدر",
+      "published": "تاريخ النشر"
+    },
+    "errors": {
+      "manual_article_invalid_payload": "تعذّرت قراءة المقالة. أعد تحميل الصفحة وحاول مرة أخرى.",
+      "manual_article_text_required": "اكتب نص المقالة.",
+      "manual_article_field_not_text": "يجب أن يكون «{{field}}» نصًا.",
+      "manual_article_field_too_long": "يتجاوز «{{field}}» الحد الأقصى لعدد الأحرف ({{limit}}).",
+      "manual_article_invalid_url": "يجب أن يكون «{{field}}» عنوانًا كاملًا يبدأ بـ http:// أو https://."
+    }
+  }
+}

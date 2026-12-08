@@ -1,0 +1,26 @@
+requests>=2.31   # LLM/HF HTTP calls (llm_client.py); no crawling in this product
+tldextract>=5.1,<6  # bundled public suffix data; network updates disabled
+psycopg[binary]>=3.2
+psycopg-pool>=3.2  # pooled connections behind db.py's connect()/fetch_*/execute()
+fastapi>=0.110
+python-multipart>=0.0.9  # required by FastAPI for UploadFile/File(...) parsing
+uvicorn[standard]>=0.29  # ~73.2 kB, plus platform-dependent standard extras 10-20 MB
+sentence-transformers>=3.0.0  # ~596.4 kB, plus large ML transitive deps: torch 540-560 MB
+bcrypt>=4.1
+transformers>=4.40.0  # ~11.6 MB; runs the local classification models (CLASSIFICATION_PROVIDER=local)
+# SentencePiece-based tokenizers (the default classification model,
+# MoritzLaurer/mDeBERTa-v3-base-mnli-xnli, is one) need both of these to be
+# built; without them the pipeline fails to load and the stage falls back.
+sentencepiece>=0.2.0  # ~1-2 MB wheel
+protobuf>=4.25  # ~0.5 MB; transformers reads the sentencepiece model proto with it
+huggingface_hub>=0.27.0  # ~5.9 MB, pure Python; powers hf_api mode (CLASSIFICATION_PROVIDER=hf_api) via hf_inference_client.py
+
+# Document extraction - the only way content enters this product.
+pymupdf>=1.24     # PDF text + page rendering for the OCR fallback, ~15-40 MB
+python-docx>=1.1  # .docx, pure python
+openpyxl>=3.1     # .xlsx, pure python
+xlrd>=2.0         # legacy .xls only - xlrd 2.x dropped .xlsx support, hence openpyxl above
+Pillow>=10.0      # image decoding for OCR
+pytesseract>=0.3.10
+
+osmium>=4.3.1,<5

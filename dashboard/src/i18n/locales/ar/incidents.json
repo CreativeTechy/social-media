@@ -1,0 +1,192 @@
+{
+  "page": {
+    "kicker": "الحوادث",
+    "title": "الحوادث",
+    "subtitle": "أحداث فعلية، مع كل وسيلة إعلامية نقلتها",
+    "backToDashboard": "العودة إلى لوحة المعلومات",
+    "backToIncidents": "كل الحوادث"
+  },
+  "toolbar": {
+    "projectLabel": "المشروع",
+    "noProjectsYet": "لا توجد مشاريع بعد",
+    "searchPlaceholder": "ابحث في الحوادث",
+    "conflictsOnly": "الأرقام المتضاربة فقط",
+    "recompute": "إعادة التجميع",
+    "recomputing": "جارٍ إعادة التجميع…",
+    "recomputeFailed": "تعذّرت إعادة تجميع الحوادث.",
+    "recomputeHint": "أعد تجميع المقالات الآن، مثلاً بعد دمج أطراف أو تصحيح مكان. دون استدعاء الذكاء الاصطناعي.",
+    "export": "تصدير PDF",
+    "exporting": "جارٍ التصدير…",
+    "exportFailed": "تعذّر تصدير الحوادث.",
+    "exportHint": "نزّل الحوادث المعروضة في هذه القائمة - بهذه المرشّحات - كملف PDF: تاريخ كل حادثة ودرجة اليقين والأماكن والأطراف والأشخاص والمقالات."
+  },
+  "export": {
+    "stages": {
+      "collecting": "جارٍ جمع الحوادث…",
+      "translating_incidents": "جارٍ الترجمة",
+      "rendering": "جارٍ إنشاء ملف PDF…"
+    }
+  },
+  "period": {
+    "label": "الفترة الزمنية",
+    "options": {
+      "all": "كل الأوقات",
+      "week": "أسبوع",
+      "month": "شهر",
+      "custom": "نطاق مخصّص"
+    },
+    "previous": {
+      "week": "الأسبوع السابق",
+      "month": "الشهر السابق"
+    },
+    "next": {
+      "week": "الأسبوع التالي",
+      "month": "الشهر التالي"
+    },
+    "from": "من",
+    "to": "إلى"
+  },
+  "empty": {
+    "pickProjectTitle": "اختر مشروعاً لعرض حوادثه",
+    "loading": "جارٍ تحميل الحوادث…",
+    "loadErrorTitle": "تعذّر تحميل الحوادث",
+    "loadError": "تعذّر تحميل الحوادث.",
+    "noIncidentsTitle": "لا توجد حوادث بعد",
+    "noIncidentsBody": "تحتاج الحادثة إلى عدة مقالات محلّلة عن الحدث نفسه في مكان محدّد. شغّل التحليل وحدّد مواقع المقالات على خريطة الأخبار أولاً.",
+    "noMatches": "لا توجد حوادث مطابقة.",
+    "notFoundTitle": "الحادثة غير موجودة",
+    "notFoundBody": "ربما أُعيد تجميعها منذ إنشاء هذا الرابط."
+  },
+  "summary": {
+    "count_zero": "{{formatted}} حادثة",
+    "count_one": "حادثة واحدة",
+    "count_two": "حادثتان",
+    "count_few": "{{formatted}} حوادث",
+    "count_many": "{{formatted}} حادثة",
+    "count_other": "{{formatted}} حادثة",
+    "range_zero": "{{first}}–{{last}} من {{formatted}} حادثة",
+    "range_one": "{{first}}–{{last}} من حادثة واحدة",
+    "range_two": "{{first}}–{{last}} من حادثتين",
+    "range_few": "{{first}}–{{last}} من {{formatted}} حوادث",
+    "range_many": "{{first}}–{{last}} من {{formatted}} حادثة",
+    "range_other": "{{first}}–{{last}} من {{formatted}} حادثة"
+  },
+  "pagination": {
+    "ariaLabel": "صفحات الحوادث"
+  },
+  "row": {
+    "articles_zero": "{{formatted}} مقالة",
+    "articles_one": "مقالة واحدة",
+    "articles_two": "مقالتان",
+    "articles_few": "{{formatted}} مقالات",
+    "articles_many": "{{formatted}} مقالة",
+    "articles_other": "{{formatted}} مقالة",
+    "sources_zero": "{{formatted}} مصدر مستقل",
+    "sources_one": "مصدر مستقل واحد",
+    "sources_two": "مصدران مستقلان",
+    "sources_few": "{{formatted}} مصادر مستقلة",
+    "sources_many": "{{formatted}} مصدراً مستقلاً",
+    "sources_other": "{{formatted}} مصدر مستقل",
+    "conflicts": "أرقام متضاربة",
+    "conflictsHint": "مصادر مستقلة تذكر أرقاماً مختلفة في الوقت نفسه تقريباً.",
+    "untitled": "حدث بلا عنوان",
+    "noPlace": "المكان غير معروف",
+    "lastReport": "آخر خبر {{date}}"
+  },
+  "certaintyReasons": {
+    "corroboration_confirmed": "مصادر مستقلة متفقة، أحدها على الأقل موثوق.",
+    "corroboration_likely": "يدعمه مصدر موثوق، أو عدة مصادر مستقلة.",
+    "corroboration_unverified": "ينقله مصدر واحد غير موثوق فقط.",
+    "figures_disagree": "تذكر المصادر أرقاماً مختلفة للحدث نفسه.",
+    "hedged_wording": "كل الأخبار تستخدم صياغة غير مؤكدة مثل \"أفادت مصادر\"."
+  },
+  "detail": {
+    "firstReport": "أول خبر",
+    "firstReportBy": "{{source}} · {{date}}",
+    "where": "المكان",
+    "actors": "الأطراف",
+    "figures": "الأرقام",
+    "figuresEmpty": "لا توجد أرقام منقولة.",
+    "figuresDisclaimer": "أرقام مقروءة من صياغة كل خبر. تُعرض عبارات مثل \"عشرات\" لكنها لا تُقارن أبداً.",
+    "outlets": "رواية كل وسيلة إعلامية",
+    "outletArticles_zero": "{{count}} مقالة",
+    "outletArticles_one": "مقالة واحدة",
+    "outletArticles_two": "مقالتان",
+    "outletArticles_few": "{{count}} مقالات",
+    "outletArticles_many": "{{count}} مقالة",
+    "outletArticles_other": "{{count}} مقالة",
+    "hedged": "صياغة غير مؤكدة",
+    "timeline": "التغطية عبر الزمن",
+    "timelineArticles": "المقالات",
+    "timelineNewSources": "مصادر جديدة",
+    "undated_zero": "لا توجد مقالات بلا تاريخ نشر.",
+    "undated_one": "مقالة واحدة بلا تاريخ نشر وليست على الخط الزمني.",
+    "undated_two": "مقالتان بلا تاريخ نشر وليستا على الخط الزمني.",
+    "undated_few": "{{count}} مقالات بلا تاريخ نشر وليست على الخط الزمني.",
+    "undated_many": "{{count}} مقالة بلا تاريخ نشر وليست على الخط الزمني.",
+    "undated_other": "{{count}} مقالة بلا تاريخ نشر وليست على الخط الزمني.",
+    "computedAt": "جُمّعت {{date}}",
+    "disclaimer": "مجمّعة من مقالات هذا المشروع حسب المكان واليوم والأطراف. ليست تحققاً من الحقائق.",
+    "reportsCount_zero": "{{count}} مصدر",
+    "reportsCount_one": "مصدر واحد",
+    "reportsCount_two": "مصدران",
+    "reportsCount_few": "{{count}} مصادر",
+    "reportsCount_many": "{{count}} مصدراً",
+    "reportsCount_other": "{{count}} مصدر",
+    "viewAll_zero": "عرض {{formatted}} مقالة",
+    "viewAll_one": "عرض المقالة",
+    "viewAll_two": "عرض المقالتين",
+    "viewAll_few": "عرض كل المقالات الـ{{formatted}}",
+    "viewAll_many": "عرض كل المقالات الـ{{formatted}}",
+    "viewAll_other": "عرض كل المقالات الـ{{formatted}}"
+  },
+  "figureStatus": {
+    "disagree": "متضاربة",
+    "changed_over_time": "تغيّرت مع الوقت",
+    "consistent": "متسقة"
+  },
+  "figureStatusHints": {
+    "disagree": "مصادر مستقلة تذكر أرقاماً لا يمكن أن تكون كلها صحيحة، خلال يوم واحد.",
+    "changed_over_time": "الأرقام مختلفة، لكن الفارق الزمني بينها يفسّره تحديث الحصيلة.",
+    "consistent": "أرقام كل المصادر متوافقة."
+  },
+  "figureKinds": {
+    "killed": "قتلى",
+    "injured": "جرحى",
+    "missing": "مفقودون",
+    "displaced": "نازحون",
+    "detained": "معتقلون"
+  },
+  "panel": {
+    "heading": "الحادثة",
+    "partOf": "هذه المقالة خبر واحد عن:",
+    "open": "فتح الحادثة",
+    "otherReports_zero": "{{formatted}} خبر إجمالاً، من {{sources}}",
+    "otherReports_one": "خبر واحد إجمالاً، من {{sources}}",
+    "otherReports_two": "خبران إجمالاً، من {{sources}}",
+    "otherReports_few": "{{formatted}} أخبار إجمالاً، من {{sources}}",
+    "otherReports_many": "{{formatted}} خبراً إجمالاً، من {{sources}}",
+    "otherReports_other": "{{formatted}} خبر إجمالاً، من {{sources}}"
+  },
+  "map": {
+    "heading": "الحوادث هنا",
+    "articlesHere": "{{here}} من {{total}} مقالة هنا"
+  },
+  "dashboardTile": {
+    "title": "الحوادث",
+    "total_zero": "{{formatted}} حادثة",
+    "total_one": "حادثة واحدة",
+    "total_two": "حادثتان",
+    "total_few": "{{formatted}} حوادث",
+    "total_many": "{{formatted}} حادثة",
+    "total_other": "{{formatted}} حادثة",
+    "conflicts_zero": "{{formatted}} بأرقام متضاربة",
+    "conflicts_one": "واحدة بأرقام متضاربة",
+    "conflicts_two": "اثنتان بأرقام متضاربة",
+    "conflicts_few": "{{formatted}} بأرقام متضاربة",
+    "conflicts_many": "{{formatted}} بأرقام متضاربة",
+    "conflicts_other": "{{formatted}} بأرقام متضاربة",
+    "none": "لم تُجمّع أي حوادث بعد",
+    "open": "عرض الحوادث"
+  }
+}

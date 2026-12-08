@@ -1,0 +1,53 @@
+# Local env files
+backend/.env
+dashboard/.env
+dashboard/.env.local
+dashboard/.env.development
+dashboard/.env.production.local
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+
+# Node / frontend
+node_modules/
+dist/
+dashboard/dist/
+
+# Generated pipeline artifacts
+backend/articles.json
+backend/enriched_articles.json
+
+# Runtime storage volume: scratch run dirs and user-uploaded documents.
+# storage/prompts/ is source content and stays tracked.
+storage/runs/
+storage/logs/
+storage/competitor_documents/
+storage/project_documents/
+# Offline map tiles (.pmtiles + glyphs) - large, operator-supplied.
+storage/map-tiles/*
+# ...but keep the empty directory: compose.yaml bind-mounts it into nginx, and
+# Podman (unlike Docker) refuses a bind source that does not exist.
+!storage/map-tiles/.gitkeep
+# Gazetteer downloads cached by backend/scripts/setup_geo_data.py.
+storage/geo-downloads/
+
+# Database dumps written by scripts/upgrade-postgres-18.sh
+backups/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*

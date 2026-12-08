@@ -1,0 +1,52 @@
+FROM docker.io/library/python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+WORKDIR /app/backend
+
+# Build deps cover psycopg and the document-extraction stack's native
+# dependencies. tesseract-ocr(-eng, -ara) backs pytesseract for the OCR
+# extraction path (scanned PDFs, images) - pytesseract itself is just a
+# subprocess wrapper around it. Both language packs are installed so the
+# default config.OCR_LANGUAGES ("eng+ara") actually resolves at runtime -
+# without tesseract-ocr-ara, an Arabic scan would silently OCR through the
+# English model alone and come out as garbage.
+#
+# Acquire::Retries covers the flaky-CDN case: a dropped connection to a Debian
+# mirror mid-download otherwise fails the whole layer, and this layer is the
+# expensive one to redo. deb.debian.org's CDN was found genuinely desynced for
+# one specific package (pool object didn't match its own Packages index hash,
+# reproduced outside a container build too) - swapping to ftp.us.debian.org, a single
+# non-CDN mirror, avoids that desync.
+RUN sed -i \
+    -e 's#deb\.debian\.org/debian-security#security.debian.org/debian-security#' \
+    -e 's#deb\.debian\.org/debian$#ftp.us.debian.org/debian#' \
+    /etc/apt/sources.list.d/debian.sources && \
+    apt-get -o Acquire::Retries=5 update && \
+    apt-get -o Acquire::Retries=5 install -y --no-install-recommends \
+    build-essential \
+    curl \
+    libffi-dev \
+    libssl-dev \
+    libxml2-dev \
+    libxslt1-dev \
+    zlib1g-dev \
+    tesseract-ocr \
+    tesseract-ocr-eng \
+    tesseract-ocr-ara \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements.txt ./requirements.txt
+
+RUN --mount=type=cache,target=/root/.cache/pip \
+    python -m pip install --upgrade pip setuptools wheel && \
+    python -m pip install -r requirements.txt
+
+COPY . .
+
+RUN mkdir -p /app/storage
+
+EXPOSE 8000
+
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]

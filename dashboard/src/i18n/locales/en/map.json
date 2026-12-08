@@ -1,0 +1,254 @@
+{
+  "page": {
+    "kicker": "News map",
+    "title": "News map",
+    "subtitle": "where this project's articles say events happened, down to the neighborhood when the article names one.",
+    "backToDashboard": "Back to Dashboard",
+    "mapLabel": "Map of where this project's news happened"
+  },
+
+  "toolbar": {
+    "projectLabel": "Project",
+    "noProjectsYet": "No projects yet",
+    "periodLabel": "Period",
+    "rolesLabel": "Show",
+    "modeLabel": "View",
+    "fullscreen": "Fullscreen",
+    "exitFullscreen": "Exit fullscreen",
+    "eventTypeLabel": "Event type",
+    "eventTypeAll": "All event types",
+    "searchLabel": "Search places on the map",
+    "searchPlaceholder": "Search places…",
+    "searchNoMatch": "No place on the map matches",
+    "searchPlaceholderPick": "Search any place…",
+    "searchGazetteer": "In the gazetteer",
+    "searchingGazetteer": "Searching the gazetteer…",
+    "searchNoMatchAnywhere": "No place on the map or in the gazetteer matches",
+    "searchGazetteerError": "Couldn't search the gazetteer."
+  },
+
+  "filters": {
+    "ariaLabel": "Filters",
+    "sentiment": "Sentiment",
+    "category": "Category",
+    "remove": "Remove this filter",
+    "precision": "Precision",
+    "clear": "Clear filters"
+  },
+
+  "roles": {
+    "event_site": "Event sites",
+    "all": "All places mentioned"
+  },
+
+  "precision": {
+    "all": "Include approximate",
+    "exact": "Only exact matches"
+  },
+
+  "approximate": {
+    "placedAt": "{{list}} - not in the gazetteer, so placed at {{place}}",
+    "names_one": "{{formatted}} article names {{name}}",
+    "names_other": "{{formatted}} articles name {{name}}",
+    "more_one": "{{formatted}} more place",
+    "more_other": "{{formatted}} more places",
+    "unnamed_one": "{{formatted}} article names a place the gazetteer doesn't know, so it is placed at {{place}}",
+    "unnamed_other": "{{formatted}} articles name places the gazetteer doesn't know, so they are placed at {{place}}"
+  },
+
+  "modes": {
+    "points": "Points",
+    "heatmap": "Heatmap"
+  },
+
+  "roleLabels": {
+    "event_site": "Event site",
+    "mentioned": "Mentioned",
+    "source_origin": "Reported from"
+  },
+
+  "legend": {
+    "title": "Legend",
+    "sentiment": "Color: the sentiment most of the place's articles carry",
+    "eventType": "Icon: the event type most of the place's articles report",
+    "size": "Size: number of articles",
+    "approximate": "Hollow ring and soft halo: placed at the city - the exact neighborhood isn't in the gazetteer. Hover for the names",
+    "cluster": "Nearby places grouped together - click to zoom in",
+    "density": "Article density",
+    "fewer": "Fewer",
+    "more": "More",
+    "jumped": "Pulse: new or jumped since the day before"
+  },
+
+  "places": {
+    "title": "Places",
+    "empty": "No located articles in this view.",
+    "emptyFiltered": "No located articles match these filters.",
+    "approximate": "Approximate",
+    "articles_one": "{{formatted}} article",
+    "articles_other": "{{formatted}} articles",
+    "placeCount_one": "{{formatted}} place",
+    "placeCount_other": "{{formatted}} places",
+    "noCountry": "Other places",
+    "fit": "Zoom to {{name}}",
+    "expand": "Show places in {{name}}",
+    "collapse": "Hide places in {{name}}"
+  },
+
+  "selected": {
+    "close": "Back to all places",
+    "viewAll_one": "View the article",
+    "viewAll_other": "View all {{formatted}} articles",
+    "latest": "Latest articles",
+    "sentiment": "Sentiment",
+    "approximateNote_one": "{{count}} article only names a place inside this city that the gazetteer doesn't know, so it is placed at the city itself.",
+    "approximateNote_other": "{{count}} articles only name places inside this city that the gazetteer doesn't know, so they are placed at the city itself.",
+    "untitled": "Untitled article"
+  },
+
+  "tooltip_one": "{{label}} · {{formatted}} article",
+  "tooltip_other": "{{label}} · {{formatted}} articles",
+  "clusterTooltip_one": "{{formatted}} article here - click to zoom in",
+  "clusterTooltip_other": "{{formatted}} articles here - click to zoom in",
+
+  "unplaced": {
+    "title": "Not on the map",
+    "body": "Places the articles name that couldn't be matched to one location.",
+    "bodyCorrect": "Places the articles name that couldn't be matched to one location. Pick where one is on the map, or mark it as not a place - the fix applies to every article that names it.",
+    "articles_one": "{{formatted}} article",
+    "articles_other": "{{formatted}} articles",
+    "inParent": "in {{parent}}",
+    "namedIn": "Articles that name it",
+    "moreArticles_one": "and {{formatted}} more article",
+    "moreArticles_other": "and {{formatted}} more articles",
+    "searchLabel": "Search the places not on the map",
+    "searchPlaceholder": "Search these places…",
+    "reasonFilter": "Why they aren't on the map",
+    "kinds": {
+      "all": "All",
+      "missing": "Not in the gazetteer",
+      "ambiguous": "Several matches",
+      "other": "Other"
+    },
+    "noMatch": "No place here matches.",
+    "showAll_one": "Show all {{formatted}}",
+    "showAll_other": "Show all {{formatted}}",
+    "showFewer": "Show fewer",
+    "capped": "Showing the {{shown}} most-named of {{total}} places.",
+    "reasons": {
+      "no_match": "Not in the gazetteer",
+      "ambiguous": "Several places share this name",
+      "fuzzy_ambiguous": "Several places share this name",
+      "other": "Couldn't be placed"
+    }
+  },
+
+  "correct": {
+    "pick": "Pick location",
+    "picking": "Picking… click the map",
+    "notAPlaceButton": "Not a place",
+    "pickTitle": "Where is {{name}}?",
+    "pickHint": "Click the map where it is. The nearest gazetteer places are offered.",
+    "clickAgain": "Choose one, or click somewhere else on the map.",
+    "searching": "Finding places near there…",
+    "nothingNear": "No gazetteer place near there. Place it exactly here, or click closer to a town.",
+    "customOpen": "Not in the list? Place it exactly here",
+    "customTitle": "Place it exactly here",
+    "customHint": "Adds a place of your own at the spot you clicked. It's used for every article that names it.",
+    "customName": "Name",
+    "customLevel": "Kind of place",
+    "customSave": "Place it here",
+    "searchError": "Couldn't look up places near there.",
+    "sameName": "Same name",
+    "distance": "{{formatted}} km away",
+    "cancel": "Cancel",
+    "placed_one": "{{name}} is now placed at {{place}} ({{formatted}} article updated).",
+    "placed_other": "{{name}} is now placed at {{place}} ({{formatted}} articles updated).",
+    "notAPlace": "{{name}} is marked as not a place and won't be listed again.",
+    "undone": "Correction for {{name}} undone.",
+    "undo": "Undo",
+    "dismiss": "Dismiss",
+    "saveError": "Couldn't save the correction.",
+    "undoError": "Couldn't undo the correction.",
+    "levels": {
+      "governorate": "Governorate",
+      "district": "District",
+      "city": "City",
+      "village": "Village",
+      "neighborhood": "Neighborhood",
+      "landmark": "Landmark"
+    }
+  },
+
+  "summary": {
+    "placed": "{{withPoints}} of {{inScope}} articles placed on the map"
+  },
+
+  "backfill": {
+    "notLocatedTitle_one": "{{formatted}} article hasn't been located yet",
+    "notLocatedTitle_other": "{{formatted}} articles haven't been located yet",
+    "notLocatedBody": "They were analyzed before the map existed, or locating them failed. Locating takes one short AI call per article and doesn't re-run the rest of the analysis.",
+    "start": "Locate articles",
+    "running": "Locating {{done}} of {{total}}…",
+    "cancel": "Stop",
+    "stopping": "Stopping after the articles in progress ({{done}} of {{total}} done)…",
+    "cancelError": "Couldn't stop locating articles.",
+    "done": "Located {{located}} articles ({{failed}} failed).",
+    "failed": "Locating stopped: {{error}}",
+    "cancelled": "Locating stopped.",
+    "startError": "Couldn't start locating articles."
+  },
+
+  "gazetteer": {
+    "notReadyTitle": "No place-name gazetteer installed",
+    "notReadyBody": "The map matches place names against an offline gazetteer. An operator imports one with backend/scripts/import_geo_gazetteer.py."
+  },
+
+  "timeline": {
+    "label": "Time slider",
+    "slider": "Day shown on the map",
+    "allDates": "All dates",
+    "hint": "Press play or drag to step through the days",
+    "undatedShort_one": "{{formatted}} undated article not shown",
+    "undatedShort_other": "{{formatted}} undated articles not shown",
+    "play": "Play day by day",
+    "pause": "Pause",
+    "previousDay": "Previous day",
+    "nextDay": "Next day",
+    "window": "Window",
+    "windowDays_one": "1 day",
+    "windowDays_other": "{{formatted}} days",
+    "speed": "Speed",
+    "showAll": "All dates",
+    "windowArticles_one": "{{formatted}} placed article",
+    "windowArticles_other": "{{formatted}} placed articles",
+    "dayArticles_one": "{{formatted}} placed article",
+    "dayArticles_other": "{{formatted}} placed articles",
+    "undated_one": "{{formatted}} placed article has no date and isn't on the timeline.",
+    "undated_other": "{{formatted}} placed articles have no date and aren't on the timeline.",
+    "nothingHere": "Nothing reported here on these dates."
+  },
+
+  "jumps": {
+    "toggle": "Highlight what's new",
+    "toggleHint": "Pulse places that are new, or whose article count jumped, compared with the day before",
+    "summary_one": "{{formatted}} place new or up on {{day}} vs {{previous}}",
+    "summary_other": "{{formatted}} places new or up on {{day}} vs {{previous}}",
+    "badgeNew": "New",
+    "badgeUp": "+{{formatted}}",
+    "title_new": "{{today}} today, none the day before",
+    "title_jump": "{{today}} today, {{yesterday}} the day before"
+  },
+
+  "basemap": {
+    "outlineNote": "Showing country outlines only. Install offline map tiles in storage/map-tiles for roads and terrain."
+  },
+
+  "emptyState": {
+    "pickProjectTitle": "Pick a project",
+    "pickProjectBody": "The map shows one opinion-monitor project at a time.",
+    "loading": "Loading the map…",
+    "loadErrorTitle": "Couldn't load the map",
+    "loadErrorFallback": "Failed to load the map."
+  }
+}

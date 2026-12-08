@@ -1,0 +1,539 @@
+{
+  "periods": {
+    "last7d": "آخر 7 أيام",
+    "last30d": "آخر 30 يومًا",
+    "allTime": "كل الوقت"
+  },
+  "change": {
+    "firstRun": "أول عملية تشغيل مكتملة",
+    "vsPrevious": "{{value}}% مقارنة بالفترة السابقة"
+  },
+  "runLabel": {
+    "fallback": "التشغيل",
+    "title": "التحليل رقم {{number}}: {{label}}",
+    "short": "التحليل رقم {{number}}",
+    "showing": "عرض {{run}}."
+  },
+  "ideaType": {
+    "issue": "مشكلة",
+    "complaint": "شكوى",
+    "praise": "إشادة",
+    "suggestion": "اقتراح"
+  },
+  "sentiment": {
+    "positive": "إيجابي",
+    "neutral": "محايد",
+    "negative": "سلبي",
+    "mixed": "متباين"
+  },
+  "emotionAxis": {
+    "joy": "فرح",
+    "trust": "ثقة",
+    "anticipation": "ترقب",
+    "anger": "غضب",
+    "disgust": "اشمئزاز",
+    "fear": "خوف"
+  },
+  "series": {
+    "total": "الإجمالي",
+    "positive": "إيجابي",
+    "negative": "سلبي",
+    "neutral": "محايد"
+  },
+  "counts": {
+    "articlesCount_zero": "لا توجد مقالات",
+    "articlesCount_one": "مقالة واحدة",
+    "articlesCount_two": "مقالتان",
+    "articlesCount_few": "{{count}} مقالات",
+    "articlesCount_many": "{{count}} مقالة",
+    "articlesCount_other": "{{count}} مقالة",
+    "articleUnit_zero": "مقالات",
+    "articleUnit_one": "مقالة",
+    "articleUnit_two": "مقالتان",
+    "articleUnit_few": "مقالات",
+    "articleUnit_many": "مقالة",
+    "articleUnit_other": "مقالة",
+    "recordsCount_zero": "لا توجد سجلات محلَّلة",
+    "recordsCount_one": "سجل محلَّل واحد",
+    "recordsCount_two": "سجلان محلَّلان",
+    "recordsCount_few": "{{count}} سجلات محلَّلة",
+    "recordsCount_many": "{{count}} سجلاً محلَّلاً",
+    "recordsCount_other": "{{count}} سجل محلَّل",
+    "moreValues_zero": "لا توجد قيم إضافية غير معروضة",
+    "moreValues_one": "+قيمة إضافية واحدة غير معروضة",
+    "moreValues_two": "+قيمتان إضافيتان غير معروضتين",
+    "moreValues_few": "+{{count}} قيم إضافية غير معروضة",
+    "moreValues_many": "+{{count}} قيمة إضافية غير معروضة",
+    "moreValues_other": "+{{count}} قيمة إضافية غير معروضة"
+  },
+  "overview": {
+    "eyebrow": "لوحة الذكاء",
+    "title": "ذكاء المشروع",
+    "subtitle": "إشارات مستخلصة من المستندات والمقالات التي تم تحليلها بالفعل لهذا المشروع.",
+    "filterTypeAria": "نوع التصفية",
+    "dateRangeTab": "النطاق الزمني",
+    "analysisRunTab": "عملية تحليل",
+    "filterByRunAria": "التصفية حسب عملية التحليل",
+    "dateRangeAria": "النطاق الزمني للوحة المعلومات",
+    "projectSelectAria": "مشروع لوحة المعلومات",
+    "noProjectTitle": "لم يتم اختيار مشروع",
+    "noProjectBody": "أنشئ مشروعًا لبدء تتبع الذكاء.",
+    "loadErrorTitle": "تعذّر تحميل ذكاء المشروع",
+    "loadingIntelligence": "جارٍ تحميل الذكاء…",
+    "emptyTitle": "لا توجد مقالات محلَّلة في هذه الفترة",
+    "emptyBody": "شغّل تحليلًا أو اختر نطاقًا زمنيًا أوسع لملء هذه اللوحة.",
+    "competitorBackLabel": "العودة إلى لوحة المعلومات"
+  },
+  "metrics": {
+    "analysisHealth": {
+      "label": "سلامة التحليل",
+      "noRuns": "لا توجد عمليات تشغيل",
+      "lastCompleted": "آخر إكمال {{date}}",
+      "noCompletedRuns": "لا توجد عمليات تشغيل مكتملة بعد"
+    },
+    "analyzedArticles": {
+      "label": "المقالات المحلَّلة"
+    },
+    "netSentiment": {
+      "label": "صافي المشاعر",
+      "detail": "الإيجابي ناقص السلبي"
+    },
+    "documents": {
+      "label": "المستندات",
+      "detail": "مرفوعة إلى هذا المشروع"
+    }
+  },
+  "sentimentBreakdown": {
+    "title": "توزيع المشاعر",
+    "netSentimentCaption": "صافي المشاعر",
+    "denominator": "المشاعر من {{assessed}} من أصل {{total}} مقالة · {{notAssessed}} لم تُقيَّم",
+    "marketReports_zero": "لا تقارير أسواق مستبعدة",
+    "marketReports_one": "تقرير أسواق واحد غير محتسب",
+    "marketReports_two": "تقريرا أسواق غير محتسبين",
+    "marketReports_few": "{{formattedCount}} تقارير أسواق غير محتسبة",
+    "marketReports_many": "{{formattedCount}} تقريرًا للأسواق غير محتسب",
+    "marketReports_other": "{{formattedCount}} تقرير أسواق غير محتسب"
+  },
+  "sentimentTrend": {
+    "title": "اتجاه المشاعر"
+  },
+  "volumeOverTime": {
+    "title": "حجم المقالات والمشاعر عبر الزمن"
+  },
+  "emotionalSignature": {
+    "title": "البصمة العاطفية",
+    "description": "مُستخلصة من النبرة العاطفية للمقالات المحلَّلة."
+  },
+  "distributions": {
+    "language": {
+      "title": "توزيع اللغات",
+      "empty": "لم يتم اكتشاف أي لغة في المقالات المحلَّلة بعد.",
+      "unknown": "غير معروف",
+      "other": "أخرى"
+    },
+    "region": {
+      "title": "توزيع المناطق",
+      "empty": "لم يتم اكتشاف أي منطقة في المقالات المحلَّلة بعد."
+    },
+    "gender": {
+      "title": "توزيع الجنس",
+      "empty": "لم يتم اكتشاف الجنس في المقالات المحلَّلة بعد."
+    },
+    "ageRange": {
+      "title": "توزيع الفئات العمرية",
+      "empty": "لم يتم اكتشاف الفئة العمرية في المقالات المحلَّلة بعد."
+    },
+    "segment": {
+      "title": "توزيع الشرائح",
+      "empty": "لم يتم اكتشاف شريحة الوضع المعيشي/المهنة في المقالات المحلَّلة بعد."
+    },
+    "bucket": {
+      "other": "أخرى",
+      "unknown": "غير معروف"
+    }
+  },
+  "demographics": {
+    "gender": {
+      "male": "ذكر",
+      "female": "أنثى"
+    },
+    "ageRange": {
+      "under_18": "أقل من 18",
+      "18-24": "18-24",
+      "25-34": "25-34",
+      "35-44": "35-44",
+      "45-54": "45-54",
+      "55-64": "55-64",
+      "65_plus": "65 فأكثر"
+    }
+  },
+  "platforms": {
+    "Documents": "المستندات",
+    "Web": "الويب",
+    "X": "إكس",
+    "Reddit": "ريديت",
+    "Telegram": "تيليجرام",
+    "LinkedIn": "لينكد إن",
+    "Threads": "ثريدز",
+    "Facebook": "فيسبوك",
+    "Instagram": "إنستغرام"
+  },
+  "detailedBreakdowns": {
+    "title": "التوزيعات التفصيلية",
+    "summary": "اللغة والمنطقة والجنس والفئة العمرية والشريحة وموثوقية المصادر",
+    "show": "عرض التوزيعات",
+    "hide": "إخفاء التوزيعات"
+  },
+  "wherePosted": {
+    "title": "أين يُقال ذلك",
+    "prev": "السابق",
+    "next": "التالي"
+  },
+  "ideas": {
+    "title": "أكثر الأفكار تداولًا",
+    "subtitle": "مجمّعة حسب الموضوع",
+    "empty": "لم يتم اكتشاف أفكار متكررة بعد.",
+    "backLabel": "العودة إلى لوحة المعلومات",
+    "outputLanguage": {
+      "label": "لغة الأفكار",
+      "hint": "مستقلة عن لغة الواجهة - اعرض هذه الأفكار بلغة محددة.",
+      "translating": "جارٍ الترجمة..."
+    }
+  },
+  "topConcerns": {
+    "title": "أبرز المخاوف",
+    "subtitle": "الشكاوى والمشكلات المتكررة",
+    "empty": "لم يتم اكتشاف مخاوف متكررة بعد.",
+    "filterAria": "عرض المخاوف أو جميع الأفكار",
+    "concernsTab": "المخاوف",
+    "allTab": "جميع الأفكار"
+  },
+  "sentimentByPlatform": {
+    "title": "المشاعر حسب المنصة",
+    "tooltipTitle": "{{tone}}: {{count}}"
+  },
+  "ideaComparisons": {
+    "title": "مقارنات الأفكار عبر المصادر",
+    "outputLanguage": {
+      "label": "لغة المقارنات",
+      "hint": "مستقلة عن لغة الواجهة - اعرض هذه المقارنات بلغة محددة.",
+      "translating": "جارٍ الترجمة..."
+    },
+    "subtitle": "حيث يتناول مصدران أو أكثر الفكرة نفسها، جنبًا إلى جنب",
+    "loadError": "تعذّر تحميل مقارنات الأفكار.",
+    "loading": "جارٍ تحميل مقارنات الأفكار…",
+    "regenerating": "جارٍ إعادة إنشاء مقارنات الأفكار…",
+    "regeneratingElapsed": "جارٍ إعادة الإنشاء… {{seconds}} ث",
+    "timeoutError": "استغرقت إعادة إنشاء مقارنات الأفكار وقتًا طويلاً وتم إيقافها. يُرجى المحاولة مرة أخرى.",
+    "timedOutPartial": "توقفت بعد إعادة إنشاء {{written}} من أصل {{total}} فكرة (تم بلوغ الحد الزمني). انقر على «إعادة الإنشاء» لمتابعة الباقي.",
+    "emptyBody": "لا توجد مقارنات بين المصادر بعد. شغّل خط المعالجة بمجرد أن يتناول مصدران مختلفان الفكرة نفسها، أو انقر على «إعادة الإنشاء».",
+    "agrees": "المصادر متفقة",
+    "diverges": "المصادر مختلفة",
+    "noValue": "لا رقم مذكور",
+    "sourcesCount": "المصادر ({{count}})",
+    "viewDetails": "عرض تفاصيل {{idea}}",
+    "prev": "السابق",
+    "next": "التالي",
+    "viewDetailsTitle": "عرض تفاصيل المقارنة"
+  },
+  "ideaComparisonDetail": {
+    "kicker": "مقارنة الأفكار",
+    "statusDiverges": "الأدلة مختلفة",
+    "statusAgrees": "الأدلة متفقة",
+    "regenerateSummary": "إعادة إنشاء الملخص",
+    "regeneratingElapsed": "جارٍ إعادة الإنشاء… {{seconds}} ث",
+    "backToDashboard": "العودة إلى لوحة المعلومات",
+    "loading": "جارٍ تحميل المقارنة…",
+    "notFound": "مقارنة الأفكار غير موجودة.",
+    "loadFailed": "تعذّر تحميل هذه المقارنة.",
+    "regenerateSuccess": "تمت إعادة إنشاء الملخص التنفيذي بأحدث الأدلة.",
+    "regenerateFailedDefault": "فشلت إعادة إنشاء الملخص.",
+    "regenerateTimedOut": "استغرقت إعادة إنشاء الملخص وقتًا طويلاً وتم إيقافها.",
+    "regenerateFailedRetryHint": "تم حفظ تعديلاتك على الحقائق؛ أعد المحاولة عند توفر النموذج.",
+    "deleteFactConfirm": "هل تريد حذف هذه الحقيقة المقدَّمة من المستخدم؟ سيُعتبر الملخص الحالي قديمًا.",
+    "factDeleted": "تم حذف الحقيقة. أعد إنشاء الملخص لتطبيق التغيير.",
+    "deleteFactFailed": "تعذّر حذف الحقيقة.",
+    "saveFactFailed": "تعذّر حفظ الحقيقة.",
+    "summary": {
+      "title": "الملخص التنفيذي",
+      "subtitle": "مُولَّد من ادعاءات المستندات والحقائق المقدَّمة من المستخدمين",
+      "needsRegeneration": "بحاجة إلى إعادة إنشاء",
+      "empty": "لم يتم إنشاء ملخص بعد."
+    },
+    "evidence": {
+      "title": "أدلة المستندات",
+      "sourceCount_one": "مصدر واحد ({{count}})",
+      "sourceCount_other": "{{count}} مصادر",
+      "untitledSource": "مصدر بلا عنوان",
+      "statedFigure": "الرقم المذكور",
+      "notStated": "غير مذكور",
+      "openSourceAria": "فتح {{label}}"
+    },
+    "facts": {
+      "title": "الحقائق المقدَّمة من المستخدمين",
+      "subtitle": "سياق إضافي قدَّمه فريقك",
+      "addFact": "إضافة حقيقة",
+      "empty": "لا توجد حقائق مقدَّمة من المستخدمين بعد.",
+      "userProvidedFactLabel": "حقيقة مقدَّمة من المستخدم",
+      "addedBy": "أضافها {{name}}",
+      "openReference": "فتح المرجع",
+      "editFactAria": "تعديل الحقيقة",
+      "deleteFactAria": "حذف الحقيقة"
+    },
+    "form": {
+      "factLabel": "الحقيقة",
+      "factPlaceholder": "اذكر الحقيقة والسياق الكافي لمقارنتها بالادعاءات.",
+      "referenceLabelLabel": "تسمية المرجع",
+      "referenceLabelPlaceholder": "بحث داخلي، تقرير سنوي…",
+      "referenceUrlLabel": "رابط المرجع",
+      "dateLabel": "التاريخ",
+      "includeNumbers": "تضمين الأرقام",
+      "includeNumbersHint": "أضف قيمًا منظَّمة عندما تحتوي هذه الحقيقة على رقم قابل للقياس.",
+      "metricLabel": "المقياس",
+      "metricPlaceholder": "إنتاج النفط",
+      "valueLabel": "القيمة",
+      "valuePlaceholder": "1.10",
+      "unitLabel": "الوحدة",
+      "unitPlaceholder": "مليون برميل يوميًا",
+      "periodLabel": "الفترة",
+      "periodPlaceholder": "الربع الرابع 2026",
+      "typeLabel": "النوع",
+      "typeUnspecified": "غير محدد",
+      "typeActual": "فعلي",
+      "typeEstimate": "تقديري",
+      "typeForecast": "توقّع",
+      "typeTarget": "هدف",
+      "removeNumberAria": "إزالة الرقم",
+      "addAnotherNumber": "إضافة رقم آخر",
+      "cancel": "إلغاء",
+      "saveAndRegenerate": "حفظ وإعادة الإنشاء"
+    },
+    "numericEvidence": {
+      "title": "الأرقام في لمحة",
+      "subtitle": "تُعرض فقط للأرقام القابلة للمقارنة الموجودة في هذه الفكرة",
+      "lowest": "الأدنى",
+      "highest": "الأعلى",
+      "average": "المتوسط",
+      "range": "النطاق",
+      "trendChartAria": "مخطط اتجاه {{metric}}",
+      "tooltipValue": "القيمة",
+      "directionLine": "الاتجاه",
+      "directionActual": "فعلي",
+      "directionEstimate": "تقديري",
+      "directionForecast": "توقّع / هدف",
+      "periodNotSpecified": "الفترة غير محددة",
+      "previousValue": "القيمة السابقة"
+    },
+    "benchmarkChart": {
+      "yourFactBaseline": "حقيقتك · خط الأساس للمقارنة",
+      "evidenceAverageBaseline": "متوسط الأدلة · خط الأساس للمقارنة",
+      "evidenceAverage": "متوسط الأدلة",
+      "userFactSuffix": "{{label}} (حقيقة من المستخدم)",
+      "valuesComparedWithAria": "القيم مقارنةً بـ {{label}}",
+      "lower": "أدنى",
+      "higher": "أعلى",
+      "yourFactShort": "حقيقتك",
+      "averageShort": "المتوسط",
+      "yourComparisonBaseline": "خط أساس مقارنتك",
+      "yourFactMatchesSource": "حقيقتك تطابق هذا المصدر",
+      "matchesAverage": "يطابق المتوسط",
+      "yourFactIsPrefix": "حقيقتك",
+      "thisSourceIsPrefix": "هذا المصدر",
+      "directionHigher": "أعلى",
+      "directionLower": "أدنى",
+      "directionAbove": "أعلى من",
+      "directionBelow": "أدنى من",
+      "theAverage": "المتوسط",
+      "matchesLabel": "يطابق {{label}}"
+    },
+    "pagination": {
+      "documentEvidenceLabel": "أدلة المستندات",
+      "userProvidedFactsLabel": "الحقائق المقدَّمة من المستخدمين",
+      "showingRange": "عرض {{first}}–{{last}} من {{total}}",
+      "prev": "السابق",
+      "next": "التالي",
+      "prevPageAria": "الصفحة السابقة لـ {{label}}",
+      "nextPageAria": "الصفحة التالية لـ {{label}}",
+      "pageStatus": "صفحة {{page}} من {{count}}",
+      "ariaLabel": "تنقّل {{label}}"
+    }
+  },
+  "trending": {
+    "title": "الكلمات المفتاحية والوسوم الرائجة",
+    "linkTitle": "عرض المقالات التي تذكر {{term}}",
+    "empty": "لم يُذكر أي من المصطلحات المُهيَّأة لهذا المشروع خلال هذه الفترة."
+  },
+  "articlesByRun": {
+    "title": "المقالات المحلَّلة حسب عملية التشغيل",
+    "tooltipLabel": "المكتشفة",
+    "empty": "أكمل عملية تحليل ناجحة لمقارنة حجم المقالات."
+  },
+  "sentimentAcrossRuns": {
+    "title": "تفاوت المشاعر عبر عمليات التحليل",
+    "tooltipLabel": "صافي المشاعر",
+    "empty": "أكمل عملية تحليل تتضمن مقالات محلَّلة لمقارنة المشاعر عبر عمليات التشغيل."
+  },
+  "report": {
+    "backLabel": "العودة إلى التقارير",
+    "loading": "جارٍ تحميل الموجز التحليلي المباشر…",
+    "errorTitle": "تعذّر تحميل هذا التقرير",
+    "tryAgain": "حاول مرة أخرى",
+    "noArticlesTitle": "لا توجد مقالات محلَّلة بعد",
+    "noArticlesBody": "شغّل تحليلًا لـ {{scope}} أو وسّع النطاق الزمني لإنشاء تقرير.",
+    "defaultScope": "هذا المشروع",
+    "goToRuns": "الانتقال إلى عمليات التحليل",
+    "headlineWithIdea": "أنتج {{scope}} {{total}} مقالة محلَّلة. الموضوع الأبرز في النقاش هو {{idea}}.",
+    "headlineWithIdeaConcern": "أنتج {{scope}} {{total}} مقالة محلَّلة. الموضوع الأبرز في النقاش هو {{idea}}، بينما يمثّل {{concern}} الشاغل الرئيسي.",
+    "headlineWithoutIdea": "أنتج {{scope}} {{total}} مقالة محلَّلة بصافي مشاعر قدره {{netSentiment}}.",
+    "sections": {
+      "executiveSummary": "الملخص التنفيذي",
+      "sentimentAnalysis": "تحليل المشاعر",
+      "keywordExistence": "وجود الكلمات المفتاحية",
+      "volumeTrend": "اتجاه الحجم",
+      "categorizedFeedback": "الملاحظات المصنَّفة",
+      "sentimentByDemographics": "المشاعر حسب البيانات الديموغرافية"
+    },
+    "regenerateAria": "إعادة إنشاء ملخص الاتجاهات بالذكاء الاصطناعي",
+    "generating": "جارٍ إنشاء ملخص الاتجاهات بالذكاء الاصطناعي…",
+    "generateError": "تعذّر إنشاء ملخص اتجاهات بالذكاء الاصطناعي الآن — يُعرض بدلًا منه ملخص سريع.",
+    "trendSummaryErrorFallback": "تعذّر إنشاء ملخص الاتجاهات",
+    "aiGeneratedLabel": "مُنشأ بالذكاء الاصطناعي",
+    "sentimentNote": "تُحسب المشاعر من محتوى المقالات المحلَّلة المخزَّنة بالفعل لهذا المشروع.",
+    "sentimentScoreAria": "درجة صافي المشاعر: {{score}} من 100",
+    "sentimentScoreHelp": "يتراوح صافي المشاعر من -100 (سلبي بالكامل) إلى +100 (إيجابي بالكامل).",
+    "findings": {
+      "keyFinding": "أهم استنتاج",
+      "mainConcern": "أبرز مصدر قلق",
+      "changeSincePrevious": "التغيّر منذ عملية التحليل السابقة",
+      "viewChanges": "عرض الدليل",
+      "noneYet": "لم يظهر شيء بعد",
+      "changeAvailable": "طالع مقارنة هذه العملية بالعملية التي سبقتها",
+      "changeNeedsRun": "اختر عملية تحليل لمعرفة ما تغيّر"
+    },
+    "keyword": {
+      "noKeywordsTitle": "لم يتم تهيئة كلمات مفتاحية",
+      "noKeywordsBody": "أضف كلمات مفتاحية إلى {{scope}} لتتبّع مدى تكرار ظهورها في المقالات المحلَّلة عبر الزمن.",
+      "manageLink": "إدارة الكلمات المفتاحية للمشروع",
+      "sectionScopeNote": "تنطبق مرشِّحات المستند والكلمة المفتاحية أدناه على قسم وجود الكلمات المفتاحية هذا فقط - ولا تغيّر بقية التقرير.",
+      "documentLabel": "المستند",
+      "documentPlaceholder": "البحث في المستندات…",
+      "allDocuments": "كل المستندات",
+      "keywordLabel": "الكلمة المفتاحية",
+      "keywordPlaceholder": "البحث في الكلمات المفتاحية…",
+      "allKeywords": "كل الكلمات المفتاحية",
+      "loading": "جارٍ تحميل وجود الكلمات المفتاحية…",
+      "errorTitle": "تعذّر تحميل وجود الكلمات المفتاحية",
+      "noMatchesTitle": "لا توجد نتائج مطابقة لهذا الفلتر",
+      "noMatchesBody": "لم تُطابق أي مقالات محلَّلة مزيج المصدر والكلمة المفتاحية المحدَّد ضمن هذا النطاق الزمني.",
+      "loadErrorFallback": "تعذّر تحميل وجود الكلمات المفتاحية",
+      "documentFallback": "المستند رقم {{id}}"
+    },
+    "feedback": {
+      "positiveDrivers": "الدوافع الإيجابية",
+      "negativeDrivers": "الدوافع السلبية",
+      "neutralMixed": "محايد / متباين",
+      "noSignals": "لا توجد إشارات في هذه الفئة بعد."
+    },
+    "demographics": {
+      "intro": "كيف تتوزّع المشاعر بين الأشخاص المقتبَس منهم أو المذكورين في المقالات المحلَّلة - استنادًا فقط إلى إشارات صريحة في النص، لا إلى استنتاج أو تخمين.",
+      "gender": "الجنس",
+      "region": "المنطقة",
+      "ageRange": "الفئة العمرية",
+      "segment": "الشريحة"
+    }
+  },
+  "demographicChart": {
+    "notEnoughSignalTitle": "لا توجد إشارة كافية بعد",
+    "notEnoughSignalBody": "يحتاج {{title}} إلى قيمتين مختلفتين على الأقل عبر المقالات المحلَّلة قبل أن يصبح مخطط المقارنة ذا معنى.",
+    "coverageNote": "نسبة تصنيفات المشاعر بين السجلات المحلَّلة. التغطية الديموغرافية المعروفة: {{pct}} ({{known}} من {{total}} سجل)."
+  },
+  "carousel": {
+    "emptyDefault": "لم يتم اكتشاف بيانات في المقالات المحلَّلة بعد.",
+    "prevAria": "القيمة السابقة",
+    "nextAria": "القيمة التالية",
+    "showValueAria": "عرض {{value}}"
+  },
+  "survey": {
+    "allAdults": "جميع البالغين",
+    "publishedResults": "نتائج استطلاع منشورة",
+    "populationFallback": "عيّنة الاستطلاع",
+    "note": "هذه النسب هي ملاحظات استطلاع منشورة. وهي منفصلة عن المشاعر المُستنتَجة من السجلات المحلَّلة."
+  },
+  "states": {
+    "noDocuments": {
+      "title": "لم يتم رفع أي مستندات بعد",
+      "body": "لا يوجد في هذا المشروع ما يمكن تحليله بعد. ارفع المستندات أو ملفات JSONL التي يجب أن يتتبعها — يبدأ التحليل تلقائيًا بمجرد تقسيمها إلى مقالات.",
+      "noArticlesTitle": "لم تُستخرج أي مقالات بعد",
+      "noArticlesBody": "عدد المستندات المرفوعة: {{formattedCount}}، لكن لم تُستخرج منها أي مقالات. تحقّق من حالتها أو ارفع ملفًا آخر.",
+      "upload": "رفع المستندات",
+      "reviewDocuments": "عرض المستندات",
+      "noPermission": "اطلب من مدير المشروع رفع المستندات لهذا المشروع."
+    },
+    "analysisPending": {
+      "extractingTitle": "لا تزال المستندات قيد المعالجة",
+      "extractingBody": "مستندات قيد الاستخراج والتقسيم إلى مقالات: {{formattedCount}}. يبدأ التحليل تلقائيًا عند جاهزيتها.",
+      "runningTitle": "التحليل قيد التنفيذ",
+      "runningBody": "تعمل عملية تحليل على مقالات هذا المشروع. تظهر النتائج هنا فور انتهائها.",
+      "queuedTitle": "التحليل معلّق",
+      "queuedBody": "مقالات بانتظار التحليل: {{formattedCount}}. ابدأ عملية تحليل لملء هذا العرض.",
+      "failedTitle": "لم يكتمل التحليل",
+      "failedBody": "فشل التحليل لعدد {{formattedCount}} من المقالات. تأكّد من إمكانية الوصول إلى خادم النموذج، ثم أعد المحاولة.",
+      "viewRun": "عرض تقدّم العملية",
+      "start": "بدء التحليل",
+      "starting": "جارٍ البدء…",
+      "retry": "إعادة التحليل",
+      "viewLogs": "عرض سجلات الأداء",
+      "goToRuns": "الانتقال إلى عمليات التحليل",
+      "startFailed": "تعذّر بدء عملية التحليل.",
+      "noPermission": "اطلب من شخص لديه صلاحية تشغيل التحليلات أن يبدأ عملية."
+    },
+    "noResults": {
+      "periodTitle": "لا توجد نتائج في هذا النطاق",
+      "periodBody": "يحتوي هذا المشروع على {{formattedCount}} من المقالات المحلَّلة، لكن لا يقع أي منها ضمن النطاق المحدد ({{range}}).",
+      "runTitle": "لا توجد نتائج لهذه العملية",
+      "runBody": "لم تُنتج عملية التحليل المحددة أي نتائج لهذا المشروع.",
+      "showAllTime": "عرض كل الفترات"
+    },
+    "pendingNotice": {
+      "articles": "مقالات لا تزال بانتظار التحليل: {{formattedCount}} — ستتحدّث الأرقام أدناه عند اكتمالها.",
+      "documents": "مستندات لا تزال قيد التقسيم إلى مقالات: {{formattedCount}} — ستتحدّث الأرقام أدناه عند اكتمالها.",
+      "viewRun": "عرض التقدّم"
+    },
+    "noProjects": {
+      "title": "لا توجد مشاريع بعد",
+      "body": "أنشئ مشروعًا وارفع مستنداته لبدء تتبع الذكاء.",
+      "create": "إنشاء مشروع",
+      "noPermission": "اطلب من المسؤول إنشاء مشروع أو منحك صلاحية الوصول إلى مشروع."
+    }
+  },
+  "sourceTrust": {
+    "title": "موثوقية المصادر",
+    "empty": "لم يتم تقييم أي مصادر بعد."
+  },
+  "evidence": {
+    "openArticles": "فتح المقالات التي يستند إليها {{label}}",
+    "openScope": "فتح المقالات المحتسبة هنا",
+    "openRuns": "فتح عمليات تشغيل التحليل",
+    "openSources": "فتح مستندات هذا المشروع",
+    "chartHint": "حدّد نقطة أو شريحة لفتح مقالاتها."
+  },
+  "eventsByType": {
+    "title": "الأحداث حسب النوع عبر الزمن",
+    "subtitle": "عدد المقالات يوميًا حسب نوع الحدث الذي تتناوله",
+    "empty": "لا توجد بعد مقالات مصنّفة الحدث في هذا النطاق. المقالات التي حُلّلت قبل إضافة أنواع الأحداث تحتاج إلى إعادة تحليل لتظهر هنا.",
+    "hint": "انقر على عمود لفتح تلك المقالات، أو على نوع أدناه لكل مقالاته.",
+    "typesLabel": "أنواع الأحداث"
+  },
+  "sentimentView": {
+    "label": "المشاعر",
+    "general": "عامة",
+    "pov": "من وجهة نظر {{name}}",
+    "notAssessed_zero": "لا مقالات غير مقيَّمة من وجهة نظر {{name}}",
+    "notAssessed_one": "مقالة واحدة غير مقيَّمة من وجهة نظر {{name}}",
+    "notAssessed_two": "مقالتان غير مقيَّمتين من وجهة نظر {{name}}",
+    "notAssessed_few": "{{formattedCount}} مقالات غير مقيَّمة من وجهة نظر {{name}}",
+    "notAssessed_many": "{{formattedCount}} مقالة غير مقيَّمة من وجهة نظر {{name}}",
+    "notAssessed_other": "{{formattedCount}} مقالة غير مقيَّمة من وجهة نظر {{name}}",
+    "notAssessedHint": "حُلِّلت قبل تحديد وجهة النظر هذه أو وفق وجهة نظر أخرى. أعد تشغيل التحليل لإدراجها."
+  }
+}

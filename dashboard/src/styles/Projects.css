@@ -1,0 +1,433 @@
+/* Projects page — responsive layout rules for the project list, the create/edit
+   wizard, and the inline source-creation form. Reuses shared primitives already
+   defined in src/styles/index.css (glass-card, btn-primary/btn-secondary,
+   admin-page-*, admin-item-*, admin-stats-grid, assign-sources-*, panel-chip,
+   admin-empty-state, source-input, filter-select, etc.) — this file only adds
+   Projects-specific structure and the media queries needed to keep it responsive.
+
+   Breakpoints match the rest of the app: 1180 / 960 / 720 / 640 / 480. */
+
+/* ---------- Project creation/edit wizard shell ---------- */
+
+.project-wizard-shell {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.project-wizard-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+/* .btn-secondary is single-line (nowrap); a step card holds a label and a
+   detail line that must wrap inside its grid cell instead of running past it. */
+.project-wizard-step-btn {
+  justify-content: flex-start;
+  align-items: flex-start;
+  min-width: 0;
+  height: 100%;
+  padding: 14px 16px;
+  text-align: start;
+  white-space: normal;
+}
+
+/* The current step: a full-strength blue border plus an inner ring, a filled
+   number chip and a blue label, so it stands out in dark mode too, where the
+   tint alone is barely darker than the other cards. */
+.project-wizard-step-btn.is-active,
+.project-wizard-step-btn.is-active:hover:not(:disabled) {
+  border-color: var(--blue);
+  background: var(--blue-tint);
+  box-shadow: inset 0 0 0 1px var(--blue);
+}
+
+.project-wizard-step-btn.is-active .project-wizard-step-num {
+  background: var(--blue);
+  color: var(--surface);
+}
+
+.project-wizard-step-btn.is-active .project-wizard-step-label {
+  color: var(--blue);
+}
+
+.project-wizard-step-num {
+  flex-shrink: 0;
+  margin-inline-end: 2px;
+}
+
+.project-wizard-step-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+}
+
+.project-wizard-step-label,
+.project-wizard-step-detail {
+  overflow-wrap: anywhere;
+}
+
+.project-wizard-step-label {
+  color: var(--ink);
+  font-size: 0.92rem;
+}
+
+.project-wizard-step-detail {
+  color: var(--ink-2);
+  font-size: 0.74rem;
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+.project-wizard-panel {
+  padding: 24px;
+  box-shadow: none;
+  background: rgb(var(--surface-rgb) / 0.55);
+}
+
+/* Two-column form rows used across the wizard steps (location, dates, repeat interval) */
+.form-row-location,
+.form-row-even {
+  display: grid;
+  gap: 10px;
+}
+
+.form-row-location {
+  grid-template-columns: 1fr 2fr;
+}
+
+.form-row-even {
+  grid-template-columns: 1fr 1fr;
+}
+
+.wizard-term-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+}
+
+/* Back/Continue footer rows */
+.project-wizard-nav-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.project-wizard-nav-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.wizard-btn-back {
+  min-width: 120px;
+}
+
+.wizard-btn-continue {
+  min-width: 180px;
+}
+
+/* Final step's Back / Prefill with AI / Create / Cancel row */
+.project-wizard-final-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.wizard-btn-fixed {
+  flex-shrink: 0;
+}
+
+.wizard-btn-grow {
+  flex: 1 1 220px;
+  min-width: 220px;
+}
+
+.project-status-choice {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 16px;
+  margin-bottom: 18px;
+  border: 1px solid rgb(var(--blue-rgb) / 0.2);
+  border-radius: 14px;
+  background: rgb(var(--blue-rgb) / 0.06);
+}
+
+.project-status-choice-label {
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.project-status-choice-select {
+  width: 100%;
+}
+
+.project-status-choice-help {
+  color: var(--text-light);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+/* ---------- Data source mode cards (wizard step 1: online/offline) ---------- */
+
+.proj-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.proj-mode-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: start;
+  background: rgb(var(--surface-rgb) / 0.6);
+  border: 1px solid rgb(var(--ink-rgb) / 0.05);
+  border-radius: 16px;
+  padding: 18px 20px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.14s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+}
+
+.proj-mode-card:hover {
+  transform: translateY(-2px);
+  border-color: rgb(var(--ink-rgb) / 0.08);
+  box-shadow: 0 14px 26px -20px rgba(15, 23, 42, 0.35);
+}
+
+.proj-mode-card:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+.proj-mode-card-selected {
+  border-color: rgb(var(--blue-rgb) / 0.35);
+  background: rgb(var(--blue-rgb) / 0.06);
+}
+
+.proj-mode-card-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 12px;
+  background: var(--paper-sunken);
+  color: var(--ink-2);
+}
+
+.proj-mode-card-selected .proj-mode-card-icon {
+  background: var(--primary-action-gradient);
+  color: #fff;
+}
+
+.proj-mode-card-title { font-size: 0.94rem; font-weight: 640; color: var(--text-dark); margin-bottom: 6px; }
+.proj-mode-card-desc { margin: 0; font-size: 0.82rem; color: var(--text-light); line-height: 1.55; }
+
+/* ---------- Offline document upload (dropzone + uploaded/candidate rows) ---------- */
+
+.proj-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.proj-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  padding: 28px 20px;
+  border: 1.5px dashed rgb(var(--ink-rgb) / 0.14);
+  border-radius: 16px;
+  background: rgb(var(--surface-rgb) / 0.5);
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease, transform 0.14s ease;
+}
+
+.proj-dropzone:hover {
+  border-color: rgb(var(--ink-rgb) / 0.22);
+}
+
+.proj-dropzone:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+.proj-dropzone-active {
+  border-color: var(--primary-color);
+  background: rgb(var(--blue-rgb) / 0.06);
+  transform: scale(1.01);
+}
+
+.proj-dropzone-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 4px;
+  background: var(--paper-sunken);
+  color: var(--ink-2);
+}
+
+.proj-dropzone-active .proj-dropzone-icon {
+  background: var(--primary-action-gradient);
+  color: #fff;
+}
+
+.proj-dropzone-title { font-size: 0.92rem; font-weight: 600; color: var(--text-dark); }
+.proj-dropzone-hint { font-size: 0.8rem; color: var(--text-light); }
+.proj-dropzone-types { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 6px; }
+
+.proj-rows { display: flex; flex-direction: column; gap: 10px; }
+
+.proj-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 13px;
+  border: 1px solid rgb(var(--ink-rgb) / 0.08);
+  background: rgb(var(--surface-rgb) / 0.6);
+}
+
+.proj-row-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.proj-row-name { font-size: 0.88rem; font-weight: 600; color: var(--text-dark); overflow-wrap: anywhere; }
+.proj-row-desc { font-size: 0.8rem; color: var(--text-light); line-height: 1.5; overflow-wrap: anywhere; }
+.proj-row-side { display: flex; align-items: center; gap: 9px; flex-shrink: 0; }
+
+.proj-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+
+.proj-page-btn {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 8px;
+  border-radius: 10px;
+  border: 1px solid rgb(var(--ink-rgb) / 0.08);
+  background: rgb(var(--surface-rgb) / 0.6);
+  color: var(--text-dark);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.proj-page-btn:hover:not(:disabled) {
+  border-color: rgb(var(--blue-rgb) / 0.35);
+}
+
+.proj-page-btn.active {
+  background: var(--primary-action-gradient);
+  border-color: transparent;
+  color: #fff;
+  font-weight: 600;
+}
+
+.proj-page-ellipsis {
+  color: var(--text-light);
+  padding: 0 4px;
+}
+
+/* ---------- Card / list text overflow safety ---------- */
+
+.project-item-title,
+.project-term-name {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* ---------- Responsive breakpoints ---------- */
+
+@media (max-width: 1180px) {
+  .project-wizard-shell {
+    padding: 26px;
+  }
+}
+
+@media (max-width: 960px) {
+  .project-wizard-shell {
+    padding: 22px;
+  }
+}
+
+@media (max-width: 720px) {
+  .form-row-location,
+  .form-row-even {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .project-wizard-shell {
+    padding: 18px;
+    gap: 16px;
+  }
+
+  .project-wizard-panel {
+    padding: 18px;
+  }
+
+  .project-wizard-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .project-wizard-nav-row,
+  .project-wizard-nav-actions,
+  .project-wizard-final-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .wizard-btn-back,
+  .wizard-btn-continue,
+  .wizard-btn-fixed,
+  .wizard-btn-grow {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .wizard-term-fields {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .project-wizard-shell {
+    padding: 14px;
+  }
+
+  .project-wizard-panel {
+    padding: 14px;
+  }
+
+  .project-wizard-steps {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "page": {
+    "kicker": "Events",
+    "title": "Events",
+    "subtitle": "Where the reported events happened, and the articles that report them.",
+    "backToDashboard": "Back to dashboard"
+  },
+  "toolbar": {
+    "projectLabel": "Project",
+    "noProjectsYet": "No projects yet",
+    "eventTypeLabel": "Event type",
+    "eventTypeAll": "All event types",
+    "export": "Export PDF",
+    "exporting": "Exporting…",
+    "exportFailed": "Couldn't export the events.",
+    "exportHint": "Download what this page shows - with these filters - as a PDF: the map of event sites, then every listed article with its event type, what happened, place and date. Titles and place names are put in the interface language first."
+  },
+  "export": {
+    "stages": {
+      "drawing_maps": "Drawing the map…",
+      "collecting": "Collecting events…",
+      "translating_events": "Translating",
+      "rendering": "Building the PDF…"
+    }
+  },
+  "empty": {
+    "pickProjectTitle": "Pick a project to see its events"
+  },
+  "map": {
+    "label": "Map of reported events",
+    "loading": "Loading map…",
+    "loadErrorTitle": "Couldn't load the map",
+    "loadError": "Couldn't load the map.",
+    "empty": "No events with a known place for these filters.",
+    "summary_one": "{{places}} place on the map, {{onMap}} event articles placed.",
+    "summary_other": "{{places}} places on the map, {{onMap}} event articles placed.",
+    "notOnMap_one": "{{formatted}} more has no resolved place yet.",
+    "notOnMap_other": "{{formatted}} more have no resolved place yet."
+  },
+  "list": {
+    "title": "Event articles",
+    "clearPlace": "Show every place",
+    "count_one": "{{formatted}} article",
+    "count_other": "{{formatted}} articles",
+    "range_one": "{{first}}–{{last}} of {{formatted}} article",
+    "range_other": "{{first}}–{{last}} of {{formatted}} articles",
+    "loading": "Loading articles…",
+    "loadErrorTitle": "Couldn't load the articles",
+    "loadError": "Couldn't load the articles.",
+    "empty": "No articles report an event for these filters.",
+    "untitled": "Untitled article",
+    "searchPlaceholder": "Search events, places, actors…",
+    "noMatch": "No event articles match “{{query}}”.",
+    "noDate": "No date",
+    "paginationLabel": "Event articles pages",
+    "columns": {
+      "id": "ID",
+      "title": "Title",
+      "eventType": "Event type",
+      "date": "Date"
+    }
+  }
+}

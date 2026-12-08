@@ -1,0 +1,79 @@
+{
+  "page": {
+    "kicker": "الأحداث",
+    "title": "الأحداث",
+    "subtitle": "أين وقعت الأحداث المُبلَّغ عنها، والمقالات التي تناولتها.",
+    "backToDashboard": "العودة إلى لوحة المعلومات"
+  },
+  "toolbar": {
+    "projectLabel": "المشروع",
+    "noProjectsYet": "لا توجد مشاريع بعد",
+    "eventTypeLabel": "نوع الحدث",
+    "eventTypeAll": "كل أنواع الأحداث",
+    "export": "تصدير PDF",
+    "exporting": "جارٍ التصدير…",
+    "exportFailed": "تعذّر تصدير الأحداث.",
+    "exportHint": "نزّل ما تعرضه هذه الصفحة - بهذه المرشّحات - كملف PDF: خريطة أماكن الأحداث، ثم كل مقالة في القائمة مع نوع الحدث وما حدث والمكان والتاريخ. تُترجم العناوين وأسماء الأماكن إلى العربية أولًا."
+  },
+  "export": {
+    "stages": {
+      "drawing_maps": "جارٍ رسم الخريطة…",
+      "collecting": "جارٍ جمع الأحداث…",
+      "translating_events": "جارٍ الترجمة",
+      "rendering": "جارٍ إنشاء ملف PDF…"
+    }
+  },
+  "empty": {
+    "pickProjectTitle": "اختر مشروعًا لعرض أحداثه"
+  },
+  "map": {
+    "label": "خريطة الأحداث المُبلَّغ عنها",
+    "loading": "جارٍ تحميل الخريطة…",
+    "loadErrorTitle": "تعذّر تحميل الخريطة",
+    "loadError": "تعذّر تحميل الخريطة.",
+    "empty": "لا توجد أحداث بمكان معروف ضمن هذه المرشحات.",
+    "summary_zero": "لا أماكن على الخريطة، {{onMap}} مقالة أحداث محدَّدة المكان.",
+    "summary_one": "مكان واحد على الخريطة، {{onMap}} مقالة أحداث محدَّدة المكان.",
+    "summary_two": "مكانان على الخريطة، {{onMap}} مقالة أحداث محدَّدة المكان.",
+    "summary_few": "{{places}} أماكن على الخريطة، {{onMap}} مقالة أحداث محدَّدة المكان.",
+    "summary_many": "{{places}} مكانًا على الخريطة، {{onMap}} مقالة أحداث محدَّدة المكان.",
+    "summary_other": "{{places}} مكان على الخريطة، {{onMap}} مقالة أحداث محدَّدة المكان.",
+    "notOnMap_zero": "لا توجد مقالات أخرى بلا مكان.",
+    "notOnMap_one": "مقالة أخرى لم يُحدَّد مكانها بعد.",
+    "notOnMap_two": "مقالتان أخريان لم يُحدَّد مكانهما بعد.",
+    "notOnMap_few": "{{formatted}} مقالات أخرى لم يُحدَّد مكانها بعد.",
+    "notOnMap_many": "{{formatted}} مقالة أخرى لم يُحدَّد مكانها بعد.",
+    "notOnMap_other": "{{formatted}} مقالة أخرى لم يُحدَّد مكانها بعد."
+  },
+  "list": {
+    "title": "مقالات الأحداث",
+    "clearPlace": "عرض كل الأماكن",
+    "count_zero": "{{formatted}} مقالة",
+    "count_one": "مقالة واحدة",
+    "count_two": "مقالتان",
+    "count_few": "{{formatted}} مقالات",
+    "count_many": "{{formatted}} مقالة",
+    "count_other": "{{formatted}} مقالة",
+    "range_zero": "{{first}}–{{last}} من {{formatted}} مقالة",
+    "range_one": "{{first}}–{{last}} من مقالة واحدة",
+    "range_two": "{{first}}–{{last}} من مقالتين",
+    "range_few": "{{first}}–{{last}} من {{formatted}} مقالات",
+    "range_many": "{{first}}–{{last}} من {{formatted}} مقالة",
+    "range_other": "{{first}}–{{last}} من {{formatted}} مقالة",
+    "loading": "جارٍ تحميل المقالات…",
+    "loadErrorTitle": "تعذّر تحميل المقالات",
+    "loadError": "تعذّر تحميل المقالات.",
+    "empty": "لا توجد مقالات تتناول حدثًا ضمن هذه المرشحات.",
+    "untitled": "مقالة بلا عنوان",
+    "searchPlaceholder": "ابحث في الأحداث والأماكن والجهات…",
+    "noMatch": "لا توجد مقالات أحداث تطابق «{{query}}».",
+    "noDate": "بلا تاريخ",
+    "paginationLabel": "صفحات مقالات الأحداث",
+    "columns": {
+      "id": "المعرّف",
+      "title": "العنوان",
+      "eventType": "نوع الحدث",
+      "date": "التاريخ"
+    }
+  }
+}

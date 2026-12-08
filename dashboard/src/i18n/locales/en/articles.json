@@ -1,0 +1,559 @@
+{
+  "list": {
+    "kicker": "Article Library",
+    "title": "Articles",
+    "subtitle": "Server-side search, sentiment, project, sort, and pagination powered by the API.",
+    "subtitleProjectSuffix": " Dashboard project: {{name}}.",
+    "subtitleAllProjects": " Showing all projects.",
+    "projectScopeLabel": "Project scope",
+    "projectScopeAriaLabel": "Project scope for articles",
+    "allProjectsOption": "All projects",
+    "draftStatus": "draft",
+    "backToDashboard": "Back to Dashboard",
+    "exportModal": {
+      "title": "Export articles?",
+      "message_one": "This will export {{formatted}} article matching your current filters as a JSONL file.",
+      "message_other": "This will export {{formatted}} articles matching your current filters as a JSONL file.",
+      "confirmLabel": "Export",
+      "confirmLabelBusy": "Exporting..."
+    }
+  },
+  "filters": {
+    "allDocuments": "All documents",
+    "selectProjectForDocuments": "Select a project for documents",
+    "allRealSources": "All real sources",
+    "selectProjectForSources": "Select a project for sources",
+    "addedBetween": "Added between",
+    "addedFromTitle": "Only show articles added on or after this date",
+    "addedFromAriaLabel": "Added from date",
+    "addedToTitle": "Only show articles added on or before this date",
+    "addedToAriaLabel": "Added to date",
+    "dateRangeSeparator": "to",
+    "searchPlaceholder": "Search title, summary, source...",
+    "searchAriaLabel": "Search articles",
+    "clearSearchAriaLabel": "Clear search",
+    "allSentiments": "All sentiments",
+    "allStatuses": "All statuses",
+    "statusAriaLabel": "Filter articles by assessment status",
+    "needsProject": "Select a project to use this filter",
+    "sentimentAriaLabel": "Filter by sentiment",
+    "sortAriaLabel": "Sort articles",
+    "documentAriaLabel": "Filter by uploaded document",
+    "sourceAriaLabel": "Filter by real source",
+    "searchIn": {
+      "ariaLabel": "Where to search",
+      "hint": "Everything also finds articles with a similar meaning; Title or Body text matches the words only in that field. Arabic matches regardless of diacritics and letter variants (أ/إ/ا, ى/ي, ة/ه).",
+      "options": {
+        "all": "Everything",
+        "title": "Title only",
+        "body": "Body text only"
+      },
+      "chip": {
+        "title": "Title contains",
+        "body": "Body contains"
+      }
+    },
+    "published": {
+      "ariaLabel": "Filter by publication date",
+      "any": "Published: any time",
+      "lastDays_one": "Published in the last day",
+      "lastDays_other": "Published in the last {{count}} days",
+      "custom": "Published: custom range",
+      "between": "Published between",
+      "fromAriaLabel": "Published from date",
+      "toAriaLabel": "Published to date",
+      "undatedNote": "Articles with no known publication date are left out."
+    },
+    "eventType": {
+      "ariaLabel": "Filter by event type",
+      "all": "All event types"
+    },
+    "more": {
+      "button": "More filters",
+      "needsProject": "Select a project to filter by language, region, trust, place, actor, theme and more."
+    },
+    "language": {
+      "ariaLabel": "Filter by language",
+      "all": "All languages"
+    },
+    "region": {
+      "ariaLabel": "Filter by region",
+      "all": "All regions"
+    },
+    "trust": {
+      "ariaLabel": "Filter by source trust",
+      "all": "Any source trust"
+    },
+    "alignment": {
+      "ariaLabel": "Filter by outlet alignment",
+      "all": "Any outlet alignment"
+    },
+    "actor": {
+      "ariaLabel": "Filter by actor",
+      "all": "All actors"
+    },
+    "theme": {
+      "ariaLabel": "Filter by theme",
+      "all": "All themes"
+    },
+    "place": {
+      "placeholder": "Place (includes everywhere inside it)...",
+      "ariaLabel": "Filter by place",
+      "clear": "Remove place filter",
+      "searching": "Searching...",
+      "noMatches": "No matching places",
+      "levels": {
+        "country": "Country",
+        "governorate": "Governorate",
+        "district": "District",
+        "city": "City",
+        "village": "Village",
+        "neighborhood": "Neighborhood"
+      }
+    },
+    "has": {
+      "groupLabel": "Has / doesn't have",
+      "any": "Any",
+      "yes": "Yes",
+      "no": "No",
+      "flags": {
+        "event": "Reports an event",
+        "casualties": "Casualty figures",
+        "incident": "Part of an incident",
+        "located": "On the map",
+        "market_report": "Market report"
+      }
+    }
+  },
+  "sort": {
+    "publishedDesc": "Newest first",
+    "publishedAsc": "Oldest first",
+    "relevanceDesc": "Highest relevance",
+    "relevanceAsc": "Lowest relevance",
+    "createdDesc": "Recently saved"
+  },
+  "viewMode": {
+    "cards": "Cards",
+    "list": "List",
+    "ariaLabel": "Switch article view"
+  },
+  "perPage": {
+    "option_one": "{{count}} per page",
+    "option_other": "{{count}} per page",
+    "ariaLabel": "Articles per page"
+  },
+  "toolbar": {
+    "loading": "Loading articles...",
+    "totalShowing": "{{total}} articles total, showing {{range}}",
+    "allProjectsScope": "All projects",
+    "selectedProjectScope": "Selected project",
+    "addedRange": "Added {{from}} to {{to}}",
+    "any": "any"
+  },
+  "refreshing": {
+    "title": "Refreshing results",
+    "body": "Keeping the current list visible while the new filter set loads."
+  },
+  "emptyState": {
+    "title": "No articles found",
+    "body": "Try adjusting your search, sentiment, source, date range, or project filters."
+  },
+  "pagination": {
+    "ariaLabel": "Articles pagination"
+  },
+  "import": {
+    "uploadingFiles_one": "Uploading {{count}} file...",
+    "uploadingFiles_other": "Uploading {{count}} files...",
+    "extractingText": "Extracting text...",
+    "splittingIntoArticles": "Splitting into articles...",
+    "addingArticles": "Adding articles...",
+    "addedCount_one": "Added {{count}} article",
+    "addedCount_other": "Added {{count}} articles",
+    "fromFileCount_one": "from {{count}} file.",
+    "fromFileCount_other": "from {{count}} files.",
+    "documentNote": "{{name}}: {{error}}",
+    "selectProjectToImport": "Select a project to import documents (PDF, Word, Excel, CSV, images, JSON, JSONL). Skipped: {{names}}",
+    "noSupportedFiles": "No supported files found in the selection.",
+    "filesFailedToProcess_one": "{{count}} file failed to process: {{names}}",
+    "filesFailedToProcess_other": "{{count}} files failed to process: {{names}}",
+    "genericFailure": "Failed to import.",
+    "importingButton": "Importing...",
+    "manualAdded_one": "Added your article. Start Run analysis to analyze it.",
+    "manualAdded_other": "Your article was saved but could not be added as an article.",
+    "manualFailed": "Your article could not be added. {{error}}"
+  },
+  "errors": {
+    "loadFailed": "Failed to load articles.",
+    "exportFailed": "Failed to export articles."
+  },
+  "sentiment": {
+    "positive": "Positive",
+    "negative": "Negative",
+    "neutral": "Neutral",
+    "mixed": "Mixed",
+    "pending": "Pending",
+    "failed": "Failed",
+    "notAssessed": "Not assessed"
+  },
+  "status": {
+    "assessed": "Assessed",
+    "pending": "Pending",
+    "failed": "Failed",
+    "notAssessed": "Not assessed"
+  },
+  "common": {
+    "byAuthor": "By {{author}}",
+    "authorTitle": "Author",
+    "regionTitle": "Region",
+    "regionLabel": "Region: {{region}}",
+    "languageTitle": "Detected source language",
+    "languageLabel": "Language: {{language}}",
+    "collectedTitle": "Collected by scraper-app pipeline run {{runId}}",
+    "collectedLabel": "Collected: {{date}}",
+    "addedTitle": "When this article entered the system",
+    "addedLabel": "Added: {{date}}",
+    "scoreLabel": "Score: {{score}}/10",
+    "projectMatchLabel": "Project match: {{score}}",
+    "untitledArticle": "Untitled article",
+    "noSummaryAvailable": "No summary available.",
+    "unknownDate": "Unknown date"
+  },
+  "card": {
+    "detailsButton": "Details",
+    "viewAnalysisDetailsTitle": "View analysis details"
+  },
+  "row": {
+    "openOriginal": "Open original",
+    "analysisDetailsButton": "Analysis details"
+  },
+  "importBanner": {
+    "dismissAriaLabel": "Dismiss import summary"
+  },
+  "importModal": {
+    "title": "Import articles",
+    "messageWithProject": "PDF, Word, Excel, CSV, image, JSON, and JSONL/NDJSON files are extracted, split into articles, and added to the project currently in scope - each article is linked to the document it came from.",
+    "messageNoProject": "Select a project scope above to import files - every format is extracted, split into articles, and linked to the project currently in scope.",
+    "uploadFiles": "Upload file(s)",
+    "uploadFilesHint": "Pick one or more files from your computer.",
+    "uploadFolder": "Upload a folder",
+    "uploadFolderHint": "Import every supported file found inside a folder.",
+    "writeArticle": "Write an article",
+    "writeArticleHint": "Type or paste an article's text and its source."
+  },
+  "detail": {
+    "kicker": "Article Library",
+    "titleFallback": "Article details",
+    "backToArticles": "Back to Articles",
+    "sourceUrlLabel": "Source URL:",
+    "sourceUrlTitle": "Open the original article in a new tab",
+    "reprocessButton": "Reprocess",
+    "reprocessingButton": "Reprocessing...",
+    "reprocessSuccess": "Reprocessing started - refresh this page in a moment to see the updated result.",
+    "reprocessFailed": "Failed to reprocess article.",
+    "deleteButton": "Remove from project",
+    "deleteDisabledTitle": "Analysis details failed to load - cannot confirm what would be removed.",
+    "deleteDisabledNoProject": "This article isn't linked to any project, so there's nothing to remove it from.",
+    "deleteProjectLabel": "Project",
+    "deleteModal": {
+      "title": "Remove this article from a project?",
+      "messageSingleProject": "\"{{title}}\" will be removed from {{project}}. It stays in the system, and Undo puts it back in the project, but the analysis output built from it (evidence, clusters, cached summaries) is cleared and only rebuilt by the next full analysis run.",
+      "messageMultiProject": "\"{{title}}\" is linked to more than one project. Choose which project to remove it from below - it stays in the system, and Undo puts it back in the project, but the analysis output built from it (evidence, clusters, cached summaries) is cleared and only rebuilt by the next full analysis run.",
+      "confirmLabel": "Remove from project",
+      "confirmLabelBusy": "Removing...",
+      "cancelLabel": "Keep article"
+    },
+    "deleteFailed": "Failed to remove article from project.",
+    "removedBanner": "Removed \"{{title}}\" from {{project}}.",
+    "undoButton": "Undo",
+    "undoingButton": "Undoing...",
+    "undoFailed": "Failed to restore article.",
+    "restoredBanner": "Restored \"{{title}}\" to {{project}}.",
+    "loading": "Loading analysis details...",
+    "loadFailed": "Failed to load analysis details.",
+    "noData": "No analysis data available for this article.",
+    "sentimentLabel": "Sentiment:",
+    "categoryLabel": "Category:",
+    "writerToneLabel": "Writer tone:",
+    "articleToneLabel": "Article tone:",
+    "overallToneLabel": "Overall tone:",
+    "regionLabel": "Region:",
+    "sourceLanguageLabel": "Source language:",
+    "confidence": "(confidence {{pct}})",
+    "confidenceLowConfidence": "(confidence {{pct}}, low confidence)",
+    "llmFallbackTag": "LLM",
+    "llmFallbackHint": "Decided by the analysis model, which reads the whole article.",
+    "modelsLine": "Models - sentiment: {{sentiment}}, classification: {{classification}}, extraction: {{extraction}}",
+    "notApplicable": "n/a",
+    "attemptsLine": "Attempts: {{count}} - Last run: {{lastRun}}",
+    "notYet": "Not yet",
+    "fullArticleHeading": "Full article",
+    "stanceLabel": "Stance:",
+    "stanceToward": "toward {{target}}",
+    "marketReport": "Market report",
+    "marketReportHint": "A market or price data report - not counted in the dashboard's sentiment figures.",
+    "povSentimentLabel": "From {{name}}'s view:",
+    "marketReportCountedHint": "A market or price data report - counted in the dashboard's sentiment figures under its own label (Settings: market reports included)."
+  },
+  "topic": {
+    "kicker": "Topic insights",
+    "noTopicSelected": "No topic selected",
+    "noTopicHint": "Open this page by clicking a topic from the dashboard, reports, or a project's frequent ideas.",
+    "backToDashboard": "Back to Dashboard",
+    "topicEvidence": "Topic evidence",
+    "mentions": "Mentions",
+    "firstSeen": "First seen",
+    "lastSeen": "Last seen",
+    "analysisRuns": "Analysis runs",
+    "extractedBy": "Extracted by",
+    "noAnalysisRun": "No analysis run is recorded for these articles.",
+    "loadingAnalysisRun": "Loading analysis run…",
+    "pipelineDetailsUnavailable": "Pipeline details unavailable.",
+    "analysisNumber": "Analysis #{{number}}",
+    "analysisRun": "Analysis run",
+    "unattributedCount_one": "{{count}} article with no recorded pipeline run (manual import or reanalysis).",
+    "unattributedCount_other": "{{count}} articles with no recorded pipeline run (manual import or reanalysis).",
+    "mentionsOverTime": "Mentions over time",
+    "noDatedArticles": "No dated articles to plot yet.",
+    "mentionsTooltipLabel": "Mentions",
+    "undatedCount_one": "{{count}} article without a date not shown above.",
+    "undatedCount_other": "{{count}} articles without a date not shown above.",
+    "articlesHeading": "Articles ({{count}})",
+    "noRepresentativeArticles": "No representative articles found.",
+    "loadingSummary": "Loading summary…",
+    "failedToLoadArticle": "Failed to load article.",
+    "noSummaryAvailable": "No summary available for this article.",
+    "viewOriginalArticle": "View original article",
+    "showingOfArticles": "Showing {{shown}} of {{total}} articles.",
+    "badgeType": {
+      "praise": "praise",
+      "complaint": "complaint",
+      "issue": "issue",
+      "suggestion": "suggestion"
+    }
+  },
+  "removeProject": {
+    "openButton": "Remove this project's articles…",
+    "title": "Remove all articles from {{name}}?",
+    "intro": "Articles that exist only in this project are permanently deleted, with their analysis. Articles that are also in other projects stay there. Uploaded documents and the analysis run history are kept; this project's generated summaries, evidence and idea comparisons are cleared.",
+    "loading": "Checking what this would affect…",
+    "previewFailed": "Couldn't check what this would affect. Close this and try again.",
+    "countLinked": "Articles in this project",
+    "countDeleted": "Deleted permanently",
+    "countKept": "Kept in other projects",
+    "empty": "This project has no articles to remove.",
+    "activeRun": "An analysis run is in progress for this project ({{analyzed}} of {{selected}} analyzed). Stop it before removing articles.",
+    "activeRunLink": "Open the run",
+    "confirmLabel": "Type the project name to confirm:",
+    "submit": "Remove articles",
+    "submitting": "Removing…",
+    "success": "Removed the articles from {{name}} ({{removed}} in total).",
+    "dismiss": "Dismiss",
+    "dangerZoneTitle": "Danger zone",
+    "dangerZoneAction": "Remove all articles",
+    "dangerZoneBody": "Removes every article from this project. Articles shared with other projects stay there; documents and run history are kept.",
+    "errors": {
+      "mismatch": "The name doesn't match. Type the project name exactly as shown.",
+      "activeRun": "An analysis run started for this project. Stop it before removing articles.",
+      "notFound": "This project no longer exists.",
+      "failed": "The articles couldn't be removed, and nothing was changed. Try again."
+    }
+  },
+  "evidence": {
+    "title": "Filtered by",
+    "ariaLabel": "Active filters",
+    "scope": "Scope",
+    "runFallback": "Analysis run",
+    "remove": "Remove filter: {{label}}",
+    "clear": "Clear all filters",
+    "runNote": "Sentiment, summaries and demographics on these articles are shown as {{run}} concluded them.",
+    "dimensions": {
+      "sentiment": "Sentiment",
+      "category": "Category",
+      "platform": "Platform",
+      "language": "Language",
+      "region": "Region",
+      "gender": "Gender",
+      "age_range": "Age range",
+      "segment": "Segment",
+      "trust": "Source trust",
+      "emotion": "Emotion",
+      "date": "Published",
+      "place": "Location",
+      "event_type": "Event type",
+      "alignment": "Source alignment",
+      "wording": "Wording",
+      "wording_term": "Term",
+      "incident": "Incident",
+      "actor": "Actor",
+      "theme": "Theme",
+      "has": "Content",
+      "search": "Search",
+      "status": "Status",
+      "certainty": "Certainty",
+      "document": "Document",
+      "source": "Source",
+      "added": "Added"
+    },
+    "alignmentUnassigned": "No alignment set",
+    "dateFrom": "from {{date}}",
+    "dateUntil": "until {{date}}",
+    "has": {
+      "event": {
+        "yes": "Reports an event",
+        "no": "No event"
+      },
+      "casualties": {
+        "yes": "Has casualty figures",
+        "no": "No casualty figures"
+      },
+      "incident": {
+        "yes": "Part of an incident",
+        "no": "Not in an incident"
+      },
+      "located": {
+        "yes": "On the map",
+        "no": "Not on the map"
+      },
+      "market_report": {
+        "yes": "Market reports",
+        "no": "Not a market report"
+      }
+    },
+    "sentimentViewPov": "From {{name}}'s view",
+    "sentimentViewGeneral": "General sentiment"
+  },
+  "categoryLabels": {
+    "review": "Review",
+    "comparison": "Comparison",
+    "complaint": "Complaint",
+    "news": "News",
+    "ownership_experience": "Ownership Experience",
+    "buying_guide": "Buying Guide",
+    "general_article": "General Article",
+    "event_report": "Event report",
+    "analysis": "Analysis",
+    "opinion": "Opinion",
+    "official_statement": "Official statement",
+    "interview": "Interview",
+    "social_post": "Social post"
+  },
+  "certainty": {
+    "heading": "Certainty",
+    "levels": {
+      "confirmed": "Confirmed",
+      "likely": "Likely",
+      "unverified": "Unverified",
+      "disputed": "Disputed",
+      "not_checkable": "Not checkable"
+    },
+    "levelHints": {
+      "confirmed": "Independent sources agree, at least one of them trusted.",
+      "likely": "Backed by a trusted source, or by several independent ones.",
+      "unverified": "Only one non-trusted source reports this.",
+      "disputed": "Sources give different facts for the same idea.",
+      "not_checkable": "An opinion or forecast - sources can't confirm it."
+    },
+    "filterAll": "All certainty levels",
+    "filterAriaLabel": "Filter articles by certainty",
+    "filterNeedsProject": "Select a project to filter by certainty",
+    "badgeTitle": "Certainty: {{hint}}",
+    "disclaimer": "Based only on this project's articles: how many independent sources report the same idea and how trusted they are. Not a fact-check.",
+    "notComputed": "Not calculated yet.",
+    "reasons": {
+      "no_ideas_source_only": "No ideas found - judged by its source only.",
+      "hedged_wording": "Uses unconfirmed wording such as \"reportedly\".",
+      "only_opinion_or_forecast": "Only opinions or forecasts - sources can't confirm them."
+    },
+    "recompute": "Recalculate",
+    "recomputing": "Recalculating...",
+    "recomputeFailed": "Could not recalculate certainty.",
+    "reportedBy": "Sources reporting this idea",
+    "thisSource": "this article's source"
+  },
+  "stance": {
+    "supportive": "Supportive",
+    "critical": "Critical",
+    "neutral": "Neutral",
+    "mixed": "Mixed",
+    "not_applicable": "Not applicable"
+  },
+  "news": {
+    "heading": "News details",
+    "event": "Event",
+    "eventDate": "Happened {{date}}",
+    "figures": "Key figures",
+    "actors": "Who was involved",
+    "claims": "What sources said",
+    "upcoming": "Coming up",
+    "actorTypes": {
+      "government": "Government",
+      "military": "Military",
+      "armed_group": "Armed group",
+      "political_party": "Political party",
+      "organization": "Organization",
+      "company": "Company",
+      "media": "Media",
+      "person": "Person",
+      "civilians": "Civilians",
+      "other": "Other"
+    },
+    "eventType": "Type",
+    "attributedTo": "per {{source}}",
+    "figureKinds": {
+      "killed": "Killed",
+      "injured": "Injured",
+      "displaced": "Displaced",
+      "arrested": "Arrested",
+      "exchange_rate": "Exchange rate",
+      "gold_price": "Gold price",
+      "fuel_price": "Fuel price",
+      "commodity_price": "Commodity price",
+      "market_index": "Market index",
+      "bond_yield": "Bond yield",
+      "crypto_price": "Crypto price",
+      "freight_rate": "Freight rate"
+    }
+  },
+  "translate": {
+    "label": "Translate",
+    "ariaLabel": "Show articles translated",
+    "off": "Original only",
+    "to": "Translate to {{language}}",
+    "needsProject": "Pick a project to translate its articles",
+    "translating": "Translating...",
+    "heading": "{{language}} translation",
+    "partial": "Part of this text couldn't be translated and is shown as written.",
+    "failed": "Couldn't translate this text.",
+    "retry": "Try again",
+    "original": "Original",
+    "sameLanguage": "This article is already in {{language}}.",
+    "run": "Translate",
+    "runTitle": "Translate this article's title, summary and full text",
+    "runListTitle": "Translate the titles and summaries of the articles on this page"
+  },
+  "manualArticle": {
+    "title": "Write an article",
+    "message": "The article is added to the project currently in scope, the same way an imported one is. Only the text is required.",
+    "optional": "(optional)",
+    "back": "Back to import options",
+    "submit": "Add article",
+    "saving": "Adding...",
+    "saveFailed": "Could not add the article.",
+    "fields": {
+      "title": "Title",
+      "text": "Article text",
+      "summary": "Summary",
+      "publisher": "Source / outlet",
+      "author": "Author",
+      "url": "Source URL",
+      "published": "Published date"
+    },
+    "errors": {
+      "manual_article_invalid_payload": "The article could not be read. Reload the page and try again.",
+      "manual_article_text_required": "Write the article's text.",
+      "manual_article_field_not_text": "“{{field}}” must be text.",
+      "manual_article_field_too_long": "“{{field}}” is longer than {{limit}} characters.",
+      "manual_article_invalid_url": "“{{field}}” must be a full address starting with http:// or https://."
+    }
+  }
+}

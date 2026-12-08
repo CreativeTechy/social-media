@@ -1,0 +1,69 @@
+{
+  "page": {
+    "kicker": "Actors",
+    "title": "Actors",
+    "subtitle": "who the news is about, with spelling variants counted as one actor",
+    "backToDashboard": "Back to dashboard"
+  },
+  "toolbar": {
+    "projectLabel": "Project",
+    "noProjectsYet": "No projects yet",
+    "searchPlaceholder": "Search actors"
+  },
+  "empty": {
+    "pickProjectTitle": "Pick a project to see its actors",
+    "loading": "Loading actors…",
+    "loadErrorTitle": "Couldn't load actors",
+    "loadError": "Couldn't load actors.",
+    "noActorsTitle": "No actors yet",
+    "noActorsBody": "Actors appear once articles have been analyzed."
+  },
+  "chart": {
+    "title": "Most-reported actors",
+    "subtitle": "Articles naming each actor, under any spelling"
+  },
+  "summary": {
+    "count_one": "{{formatted}} actor",
+    "count_other": "{{formatted}} actors",
+    "range_one": "{{first}}–{{last}} of {{formatted}} actor",
+    "range_other": "{{first}}–{{last}} of {{formatted}} actors"
+  },
+  "pagination": {
+    "ariaLabel": "Actors pages"
+  },
+  "row": {
+    "articleCount_one": "{{formatted}} article",
+    "articleCount_other": "{{formatted}} articles",
+    "spellingCount_one": "{{count}} spelling",
+    "spellingCount_other": "{{count}} spellings",
+    "inRegistry": "Known actor",
+    "inRegistryHint": "In the actor registry: every known spelling and translation of its name counts as this actor.",
+    "unknown": "Not in registry",
+    "unknownHint": "Counted under the name the articles used. Merge it into another actor if it is the same one."
+  },
+  "match": {
+    "registry": "Registry name",
+    "registry_fuzzy": "Close spelling of a registry name",
+    "override": "Set by an operator",
+    "merged": "Merged in by an operator",
+    "unknown": "As written"
+  },
+  "variant": {
+    "mergedFrom": "Merged in: {{name}}"
+  },
+  "edit": {
+    "mergeInto": "Merge into…",
+    "mergeTargetLabel": "Count \"{{name}}\" as",
+    "chooseTarget": "Choose an actor",
+    "projectActors": "Actors in this project",
+    "registryActors": "Other registry actors",
+    "globalNote": "Applies wherever these names appear, in every project.",
+    "merge": "Merge",
+    "unmerge": "Unmerge",
+    "split": "Split off",
+    "splitHint": "Count this spelling as an actor of its own",
+    "restore": "Restore",
+    "restoreHint": "Undo the split: back to what the registry says",
+    "genericError": "Couldn't save that change."
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "brand": {
+    "subtitle": "تحليل البيانات"
+  },
+  "sections": {
+    "overview": "نظرة عامة",
+    "coverage": "التغطية",
+    "events": "الأحداث والأماكن",
+    "monitoring": "المراقبة",
+    "analysis": "التحليل",
+    "admin": "الإدارة"
+  },
+  "items": {
+    "dashboard": "لوحة المعلومات",
+    "reports": "التقارير",
+    "newspaper": "الصحيفة",
+    "sundayReport": "تقرير الأحد",
+    "articles": "المقالات",
+    "sources": "المصادر",
+    "map": "خريطة الأخبار",
+    "actors": "الأطراف",
+    "incidents": "الحوادث",
+    "events": "الأحداث",
+    "copilot": "المساعد الذكي",
+    "opinionMonitor": "مراقبة الرأي",
+    "competitorAnalysis": "تحليل المنافسين",
+    "analysisRuns": "عمليات التحليل",
+    "performanceLogs": "سجلات الأداء",
+    "users": "المستخدمون",
+    "roles": "الأدوار",
+    "projectAccess": "الوصول إلى المشاريع",
+    "settings": "الإعدادات",
+    "eventTypes": "أنواع الأحداث",
+    "scheduledReports": "التقارير المجدولة"
+  },
+  "toggle": {
+    "closeNavigation": "إغلاق التنقل",
+    "expandNavigation": "توسيع شريط التنقل",
+    "collapseNavigation": "طي شريط التنقل"
+  },
+  "profile": {
+    "logout": "تسجيل الخروج"
+  },
+  "theme": {
+    "label": "المظهر",
+    "system": "حسب النظام",
+    "light": "فاتح",
+    "dark": "داكن",
+    "current": "المظهر: {{theme}}"
+  }
+}

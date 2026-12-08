@@ -1,0 +1,135 @@
+services:
+  db:
+    image: docker.io/library/postgres:18.6
+    # POSTGRES_DB/POSTGRES_USER/POSTGRES_PASSWORD live in backend/.env, the same
+    # file the backend reads them from - backend/db.py builds its connection
+    # string out of them - so the credentials are defined in one place. Postgres
+    # ignores the rest of that file.
+    env_file:
+      - ./backend/.env
+    # The 18+ image keeps its data in a major-versioned subdirectory
+    # (/var/lib/postgresql/18/docker), so the volume mounts the parent - not
+    # /var/lib/postgresql/data as it did for 16. The volume is `pgdata18`, never
+    # the old `pgdata`: PG 18 can't open those 16 files (the db would never
+    # become healthy), and an existing deployment's data already lives in
+    # `pgdata18`. scripts/upgrade-postgres-18.sh copies a 16 database across.
+    # schema.sql seeds a brand-new volume through the image's initdb hook (the
+    # path is the image's own name for it). :Z relabels it for this container
+    # on SELinux hosts; it is a no-op where SELinux is off.
+    volumes:
+      - pgdata18:/var/lib/postgresql
+      - ./backend/schema.sql:/docker-entrypoint-initdb.d/001-schema.sql:ro,Z
+    # Over TCP on purpose: while initdb runs schema.sql on a fresh volume the
+    # image starts a temporary server that listens on the Unix socket only, so
+    # a socket check would report ready before init finishes and the real
+    # server restarts. 127.0.0.1 only answers once the final server is up.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+    restart: unless-stopped
+
+  adminer:
+    image: docker.io/library/adminer:4
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+    ports:
+      - "8084:8080"
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Containerfile
+    env_file:
+      - ./backend/.env
+    # Runs migrate.py on startup, so it must not start until db is healthy.
+    depends_on:
+      db:
+        condition: service_healthy
+    expose:
+      - "8000"
+    # storage/ is shared with nginx (storage/map-tiles below), so it takes the
+    # shared SELinux label :z - a private :Z here would relabel map-tiles for
+    # this container only and nginx could no longer read it. Writable as is in
+    # rootless Podman: the container's root maps to the host user who owns
+    # the checkout.
+    volumes:
+      - ./storage:/app/storage:z
+      - hf-cache:/root/.cache/huggingface
+    restart: unless-stopped
+
+  # The local LLM every AI feature runs against by default. Set
+  # OLLAMA_CHAT_BASE_URL=http://ollama:11434/v1/chat/completions in
+  # backend/.env to route the backend here - "ollama" is this service's name,
+  # resolvable from the backend container over the compose network, unlike
+  # backend/.env's own localhost default (which would resolve to the backend
+  # container itself). Point OLLAMA_CHAT_BASE_URL at a remote tunnel (e.g.
+  # ngrok in front of Ollama on another machine) to use that instead.
+  ollama:
+    image: docker.io/ollama/ollama:latest
+    volumes:
+      - ollama-data:/root/.ollama
+    expose:
+      - "11434"
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  # One-shot: pulls OLLAMA_CHAT_MODEL (backend/.env, default llama3.1) into
+  # the `ollama-data` volume once the server is healthy, then exits. Re-run
+  # via `podman compose up ollama-pull` after changing the model -
+  # already-pulled models are a no-op.
+  ollama-pull:
+    image: docker.io/ollama/ollama:latest
+    env_file:
+      - ./backend/.env
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+    depends_on:
+      ollama:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["ollama pull \"$${OLLAMA_CHAT_MODEL:-llama3.1}\""]
+    restart: "no"
+
+  frontend:
+    build:
+      context: ./dashboard
+      dockerfile: Containerfile
+      args:
+        VITE_API_TARGET: ${VITE_API_TARGET:-}
+    expose:
+      - "80"
+    restart: unless-stopped
+
+  nginx:
+    build:
+      context: ./nginx
+      dockerfile: Containerfile
+    depends_on:
+      - backend
+      - frontend
+    ports:
+      - "8213:80"
+    # Offline basemap tiles for the news map (dashboard /map) - see
+    # nginx/default.conf's /map-tiles/ location. Optional: without a
+    # .pmtiles file here the map falls back to the bundled country outlines.
+    # The directory itself must exist (Podman does not create a missing bind
+    # source); it ships in the repo with a .gitkeep. Shared :z, see backend.
+    volumes:
+      - ./storage/map-tiles:/srv/map-tiles:ro,z
+    restart: unless-stopped
+
+volumes:
+  pgdata18:
+  hf-cache:
+  ollama-data:

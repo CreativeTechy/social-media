@@ -1,0 +1,332 @@
+{
+  "page": {
+    "kicker": "خريطة الأخبار",
+    "title": "خريطة الأخبار",
+    "subtitle": "أين وقعت الأحداث بحسب مقالات هذا المشروع، حتى مستوى الحي حين تذكره المقالة.",
+    "backToDashboard": "العودة إلى لوحة التحكم",
+    "mapLabel": "خريطة أماكن أخبار هذا المشروع"
+  },
+
+  "toolbar": {
+    "projectLabel": "المشروع",
+    "noProjectsYet": "لا توجد مشاريع بعد",
+    "periodLabel": "الفترة",
+    "rolesLabel": "عرض",
+    "modeLabel": "طريقة العرض",
+    "fullscreen": "ملء الشاشة",
+    "exitFullscreen": "الخروج من ملء الشاشة",
+    "eventTypeLabel": "نوع الحدث",
+    "eventTypeAll": "كل أنواع الأحداث",
+    "searchLabel": "البحث عن مكان على الخريطة",
+    "searchPlaceholder": "ابحث عن مكان…",
+    "searchNoMatch": "لا يوجد مكان مطابق على الخريطة",
+    "searchPlaceholderPick": "ابحث عن أي مكان…",
+    "searchGazetteer": "في دليل الأماكن",
+    "searchingGazetteer": "جارٍ البحث في دليل الأماكن…",
+    "searchNoMatchAnywhere": "لا يوجد مكان مطابق على الخريطة أو في دليل الأماكن",
+    "searchGazetteerError": "تعذّر البحث في دليل الأماكن."
+  },
+  "filters": {
+    "precision": "الدقة",
+    "ariaLabel": "عوامل التصفية",
+    "sentiment": "المشاعر",
+    "category": "الفئة",
+    "remove": "إزالة هذا الفلتر",
+    "clear": "مسح الفلاتر"
+  },
+
+  "roles": {
+    "event_site": "أماكن الأحداث",
+    "all": "كل الأماكن المذكورة"
+  },
+
+  "precision": {
+    "all": "مع المواقع التقريبية",
+    "exact": "المطابقات الدقيقة فقط"
+  },
+
+  "approximate": {
+    "placedAt": "{{list}} - غير موجود في دليل الأماكن، لذا وُضع على {{place}}",
+    "names_zero": "لا مقالات تذكر {{name}}",
+    "names_one": "مقالة واحدة تذكر {{name}}",
+    "names_two": "مقالتان تذكران {{name}}",
+    "names_few": "{{formatted}} مقالات تذكر {{name}}",
+    "names_many": "{{formatted}} مقالةً تذكر {{name}}",
+    "names_other": "{{formatted}} مقالة تذكر {{name}}",
+    "more_zero": "لا أماكن أخرى",
+    "more_one": "مكان آخر",
+    "more_two": "مكانان آخران",
+    "more_few": "{{formatted}} أماكن أخرى",
+    "more_many": "{{formatted}} مكانًا آخر",
+    "more_other": "{{formatted}} مكان آخر",
+    "unnamed_zero": "",
+    "unnamed_one": "مقالة واحدة تذكر مكانًا غير موجود في دليل الأماكن، لذا وُضعت على {{place}}",
+    "unnamed_two": "مقالتان تذكران أماكن غير موجودة في دليل الأماكن، لذا وُضعتا على {{place}}",
+    "unnamed_few": "{{formatted}} مقالات تذكر أماكن غير موجودة في دليل الأماكن، لذا وُضعت على {{place}}",
+    "unnamed_many": "{{formatted}} مقالةً تذكر أماكن غير موجودة في دليل الأماكن، لذا وُضعت على {{place}}",
+    "unnamed_other": "{{formatted}} مقالة تذكر أماكن غير موجودة في دليل الأماكن، لذا وُضعت على {{place}}"
+  },
+
+  "modes": {
+    "points": "نقاط",
+    "heatmap": "خريطة حرارية"
+  },
+
+  "roleLabels": {
+    "event_site": "مكان الحدث",
+    "mentioned": "مذكور",
+    "source_origin": "مكان الإعلان"
+  },
+
+  "legend": {
+    "title": "دليل الخريطة",
+    "sentiment": "اللون: المشاعر الغالبة على مقالات المكان",
+    "eventType": "الرمز: نوع الحدث الغالب على مقالات المكان",
+    "size": "الحجم: عدد المقالات",
+    "approximate": "حلقة مفرغة وهالة خفيفة: وُضع المكان على المدينة لأن الحي المحدد غير موجود في دليل الأماكن. مرّر المؤشر لرؤية الأسماء",
+    "cluster": "أماكن متقاربة مجمّعة - انقر للتكبير",
+    "density": "كثافة المقالات",
+    "fewer": "أقل",
+    "more": "أكثر",
+    "jumped": "نبض: جديد أو ارتفع منذ اليوم السابق"
+  },
+
+  "places": {
+    "title": "الأماكن",
+    "empty": "لا توجد مقالات محددة المكان في هذا العرض.",
+    "approximate": "تقريبي",
+    "articles_zero": "لا مقالات",
+    "articles_one": "مقالة واحدة",
+    "articles_two": "مقالتان",
+    "articles_few": "{{formatted}} مقالات",
+    "articles_many": "{{formatted}} مقالةً",
+    "articles_other": "{{formatted}} مقالة",
+    "emptyFiltered": "لا توجد مقالات محددة المكان تطابق هذه الفلاتر.",
+    "placeCount_zero": "لا أماكن",
+    "placeCount_one": "مكان واحد",
+    "placeCount_two": "مكانان",
+    "placeCount_few": "{{formatted}} أماكن",
+    "placeCount_many": "{{formatted}} مكانًا",
+    "placeCount_other": "{{formatted}} مكان",
+    "noCountry": "أماكن أخرى",
+    "fit": "التكبير إلى {{name}}",
+    "expand": "إظهار الأماكن في {{name}}",
+    "collapse": "إخفاء الأماكن في {{name}}"
+  },
+
+  "selected": {
+    "close": "العودة إلى كل الأماكن",
+    "viewAll_zero": "لا مقالات",
+    "viewAll_one": "عرض المقالة",
+    "viewAll_two": "عرض المقالتين",
+    "viewAll_few": "عرض المقالات الـ{{formatted}}",
+    "viewAll_many": "عرض المقالات الـ{{formatted}}",
+    "viewAll_other": "عرض المقالات الـ{{formatted}}",
+    "latest": "أحدث المقالات",
+    "sentiment": "المشاعر",
+    "approximateNote_zero": "",
+    "approximateNote_one": "مقالة واحدة تذكر مكانًا داخل هذه المدينة غير موجود في دليل الأماكن، لذا وُضعت على المدينة نفسها.",
+    "approximateNote_two": "مقالتان تذكران أماكن داخل هذه المدينة غير موجودة في دليل الأماكن، لذا وُضعتا على المدينة نفسها.",
+    "approximateNote_few": "{{count}} مقالات تذكر أماكن داخل هذه المدينة غير موجودة في دليل الأماكن، لذا وُضعت على المدينة نفسها.",
+    "approximateNote_many": "{{count}} مقالةً تذكر أماكن داخل هذه المدينة غير موجودة في دليل الأماكن، لذا وُضعت على المدينة نفسها.",
+    "approximateNote_other": "{{count}} مقالة تذكر أماكن داخل هذه المدينة غير موجودة في دليل الأماكن، لذا وُضعت على المدينة نفسها.",
+    "untitled": "مقالة بلا عنوان"
+  },
+
+  "tooltip_zero": "{{label}} · لا مقالات",
+  "tooltip_one": "{{label}} · مقالة واحدة",
+  "tooltip_two": "{{label}} · مقالتان",
+  "tooltip_few": "{{label}} · {{formatted}} مقالات",
+  "tooltip_many": "{{label}} · {{formatted}} مقالةً",
+  "tooltip_other": "{{label}} · {{formatted}} مقالة",
+  "clusterTooltip_zero": "لا مقالات هنا",
+  "clusterTooltip_one": "مقالة واحدة هنا - انقر للتكبير",
+  "clusterTooltip_two": "مقالتان هنا - انقر للتكبير",
+  "clusterTooltip_few": "{{formatted}} مقالات هنا - انقر للتكبير",
+  "clusterTooltip_many": "{{formatted}} مقالةً هنا - انقر للتكبير",
+  "clusterTooltip_other": "{{formatted}} مقالة هنا - انقر للتكبير",
+
+  "unplaced": {
+    "title": "خارج الخريطة",
+    "body": "أماكن تذكرها المقالات ولم يمكن مطابقتها مع موقع واحد.",
+    "bodyCorrect": "أماكن تذكرها المقالات ولم يمكن مطابقتها مع موقع واحد. حدّد موقع المكان على الخريطة، أو علّمه بأنه ليس مكانًا - ينطبق التصحيح على كل مقالة تذكره.",
+    "articles_zero": "لا مقالات",
+    "articles_one": "مقالة واحدة",
+    "articles_two": "مقالتان",
+    "articles_few": "{{formatted}} مقالات",
+    "articles_many": "{{formatted}} مقالةً",
+    "articles_other": "{{formatted}} مقالة",
+    "inParent": "في {{parent}}",
+    "namedIn": "المقالات التي تذكره",
+    "moreArticles_zero": "",
+    "moreArticles_one": "ومقالة أخرى",
+    "moreArticles_two": "ومقالتان أخريان",
+    "moreArticles_few": "و{{formatted}} مقالات أخرى",
+    "moreArticles_many": "و{{formatted}} مقالةً أخرى",
+    "moreArticles_other": "و{{formatted}} مقالة أخرى",
+    "searchLabel": "البحث في الأماكن غير الظاهرة على الخريطة",
+    "searchPlaceholder": "ابحث في هذه الأماكن…",
+    "reasonFilter": "سبب عدم ظهورها على الخريطة",
+    "kinds": {
+      "all": "الكل",
+      "missing": "غير موجود في دليل الأماكن",
+      "ambiguous": "أكثر من تطابق",
+      "other": "أخرى"
+    },
+    "noMatch": "لا يوجد مكان مطابق.",
+    "showAll_zero": "عرض الكل",
+    "showAll_one": "عرض الكل",
+    "showAll_two": "عرض الاثنين",
+    "showAll_few": "عرض الكل ({{formatted}})",
+    "showAll_many": "عرض الكل ({{formatted}})",
+    "showAll_other": "عرض الكل ({{formatted}})",
+    "showFewer": "عرض أقل",
+    "capped": "تُعرض الأماكن الـ{{shown}} الأكثر ذكرًا من أصل {{total}}.",
+    "reasons": {
+      "no_match": "غير موجود في دليل الأماكن",
+      "ambiguous": "أكثر من مكان يحمل هذا الاسم",
+      "fuzzy_ambiguous": "أكثر من مكان يحمل هذا الاسم",
+      "other": "تعذّر تحديد موقعه"
+    }
+  },
+
+  "correct": {
+    "pick": "تحديد الموقع",
+    "picking": "جارٍ التحديد… انقر على الخريطة",
+    "notAPlaceButton": "ليس مكانًا",
+    "pickTitle": "أين يقع {{name}}؟",
+    "pickHint": "انقر على الخريطة حيث يقع المكان، وستظهر أقرب الأماكن في دليل الأماكن.",
+    "clickAgain": "اختر واحدًا منها، أو انقر على موضع آخر في الخريطة.",
+    "searching": "جارٍ البحث عن أماكن قريبة…",
+    "nothingNear": "لا يوجد مكان في دليل الأماكن قرب هذا الموضع. ضعه هنا تمامًا، أو انقر أقرب إلى بلدة.",
+    "customOpen": "ليس في القائمة؟ ضعه هنا تمامًا",
+    "customTitle": "ضعه هنا تمامًا",
+    "customHint": "يضيف مكانًا خاصًا بك في الموضع الذي نقرت عليه، ويُستخدم لكل مقال يذكره.",
+    "customName": "الاسم",
+    "customLevel": "نوع المكان",
+    "customSave": "ضعه هنا",
+    "searchError": "تعذّر البحث عن أماكن قريبة.",
+    "sameName": "الاسم نفسه",
+    "distance": "على بُعد {{formatted}} كم",
+    "cancel": "إلغاء",
+    "placed_zero": "وُضع {{name}} على {{place}}.",
+    "placed_one": "وُضع {{name}} على {{place}} (حُدّثت مقالة واحدة).",
+    "placed_two": "وُضع {{name}} على {{place}} (حُدّثت مقالتان).",
+    "placed_few": "وُضع {{name}} على {{place}} (حُدّثت {{formatted}} مقالات).",
+    "placed_many": "وُضع {{name}} على {{place}} (حُدّثت {{formatted}} مقالةً).",
+    "placed_other": "وُضع {{name}} على {{place}} (حُدّثت {{formatted}} مقالة).",
+    "notAPlace": "عُلّم {{name}} بأنه ليس مكانًا ولن يُدرج مجددًا.",
+    "undone": "أُلغي تصحيح {{name}}.",
+    "undo": "تراجع",
+    "dismiss": "إغلاق",
+    "saveError": "تعذّر حفظ التصحيح.",
+    "undoError": "تعذّر التراجع عن التصحيح.",
+    "levels": {
+      "governorate": "محافظة",
+      "district": "مديرية",
+      "city": "مدينة",
+      "village": "قرية",
+      "neighborhood": "حي",
+      "landmark": "معلم"
+    }
+  },
+
+  "summary": {
+    "placed": "{{withPoints}} من {{inScope}} مقالة على الخريطة"
+  },
+
+  "backfill": {
+    "notLocatedTitle_zero": "كل المقالات محددة المكان",
+    "notLocatedTitle_one": "مقالة واحدة لم يُحدَّد مكانها بعد",
+    "notLocatedTitle_two": "مقالتان لم يُحدَّد مكانهما بعد",
+    "notLocatedTitle_few": "{{formatted}} مقالات لم يُحدَّد مكانها بعد",
+    "notLocatedTitle_many": "{{formatted}} مقالةً لم يُحدَّد مكانها بعد",
+    "notLocatedTitle_other": "{{formatted}} مقالة لم يُحدَّد مكانها بعد",
+    "notLocatedBody": "حُلّلت قبل وجود الخريطة، أو تعذّر تحديد مكانها. يستغرق تحديد المكان استدعاءً قصيرًا واحدًا للذكاء الاصطناعي لكل مقالة دون إعادة بقية التحليل.",
+    "start": "حدّد أماكن المقالات",
+    "running": "جارٍ تحديد {{done}} من {{total}}…",
+    "cancel": "إيقاف",
+    "stopping": "جارٍ الإيقاف بعد المقالات قيد المعالجة (اكتمل {{done}} من {{total}})…",
+    "cancelError": "تعذّر إيقاف تحديد أماكن المقالات.",
+    "done": "حُدِّد مكان {{located}} مقالة (تعذّر {{failed}}).",
+    "failed": "توقف تحديد الأماكن: {{error}}",
+    "cancelled": "أُوقف تحديد الأماكن.",
+    "startError": "تعذّر بدء تحديد أماكن المقالات."
+  },
+
+  "gazetteer": {
+    "notReadyTitle": "لا يوجد دليل أماكن مثبّت",
+    "notReadyBody": "تطابق الخريطة أسماء الأماكن مع دليل أماكن يعمل دون اتصال. يستورده المشغّل عبر backend/scripts/import_geo_gazetteer.py."
+  },
+
+  "timeline": {
+    "label": "شريط الزمن",
+    "slider": "اليوم المعروض على الخريطة",
+    "allDates": "كل التواريخ",
+    "hint": "اضغط تشغيل أو اسحب للتنقل بين الأيام",
+    "undatedShort_zero": "لا مقالات بلا تاريخ",
+    "undatedShort_one": "مقالة واحدة بلا تاريخ غير معروضة",
+    "undatedShort_two": "مقالتان بلا تاريخ غير معروضتين",
+    "undatedShort_few": "{{formatted}} مقالات بلا تاريخ غير معروضة",
+    "undatedShort_many": "{{formatted}} مقالةً بلا تاريخ غير معروضة",
+    "undatedShort_other": "{{formatted}} مقالة بلا تاريخ غير معروضة",
+    "play": "تشغيل يومًا بيوم",
+    "pause": "إيقاف مؤقت",
+    "previousDay": "اليوم السابق",
+    "nextDay": "اليوم التالي",
+    "window": "النافذة",
+    "windowDays_zero": "{{formatted}} يوم",
+    "windowDays_one": "يوم واحد",
+    "windowDays_two": "يومان",
+    "windowDays_few": "{{formatted}} أيام",
+    "windowDays_many": "{{formatted}} يومًا",
+    "windowDays_other": "{{formatted}} يوم",
+    "speed": "السرعة",
+    "showAll": "كل التواريخ",
+    "windowArticles_zero": "لا مقالات محددة الموقع",
+    "windowArticles_one": "مقالة واحدة محددة الموقع",
+    "windowArticles_two": "مقالتان محددتا الموقع",
+    "windowArticles_few": "{{formatted}} مقالات محددة الموقع",
+    "windowArticles_many": "{{formatted}} مقالةً محددة الموقع",
+    "windowArticles_other": "{{formatted}} مقالة محددة الموقع",
+    "dayArticles_zero": "لا مقالات محددة الموقع",
+    "dayArticles_one": "مقالة واحدة محددة الموقع",
+    "dayArticles_two": "مقالتان محددتا الموقع",
+    "dayArticles_few": "{{formatted}} مقالات محددة الموقع",
+    "dayArticles_many": "{{formatted}} مقالةً محددة الموقع",
+    "dayArticles_other": "{{formatted}} مقالة محددة الموقع",
+    "undated_one": "مقالة واحدة محددة الموقع بلا تاريخ، فلا تظهر على شريط الزمن.",
+    "undated_two": "مقالتان محددتا الموقع بلا تاريخ، فلا تظهران على شريط الزمن.",
+    "undated_few": "{{formatted}} مقالات محددة الموقع بلا تاريخ، فلا تظهر على شريط الزمن.",
+    "undated_many": "{{formatted}} مقالةً محددة الموقع بلا تاريخ، فلا تظهر على شريط الزمن.",
+    "undated_other": "{{formatted}} مقالة محددة الموقع بلا تاريخ، فلا تظهر على شريط الزمن.",
+    "nothingHere": "لا شيء مُبلّغ عنه هنا في هذه التواريخ."
+  },
+
+  "jumps": {
+    "toggle": "إبراز الجديد",
+    "toggleHint": "إبراز الأماكن الجديدة أو التي قفز عدد مقالاتها مقارنةً باليوم السابق",
+    "summary_zero": "لا أماكن جديدة أو مرتفعة في {{day}} مقارنةً بـ{{previous}}",
+    "summary_one": "مكان واحد جديد أو مرتفع في {{day}} مقارنةً بـ{{previous}}",
+    "summary_two": "مكانان جديدان أو مرتفعان في {{day}} مقارنةً بـ{{previous}}",
+    "summary_few": "{{formatted}} أماكن جديدة أو مرتفعة في {{day}} مقارنةً بـ{{previous}}",
+    "summary_many": "{{formatted}} مكانًا جديدًا أو مرتفعًا في {{day}} مقارنةً بـ{{previous}}",
+    "summary_other": "{{formatted}} مكان جديد أو مرتفع في {{day}} مقارنةً بـ{{previous}}",
+    "badgeNew": "جديد",
+    "badgeUp": "+{{formatted}}",
+    "title_new": "{{today}} اليوم، ولا شيء في اليوم السابق",
+    "title_jump": "{{today}} اليوم، و{{yesterday}} في اليوم السابق"
+  },
+
+  "basemap": {
+    "outlineNote": "تُعرض حدود الدول فقط. ثبّت مربعات الخريطة دون اتصال في storage/map-tiles لعرض الطرق والتضاريس."
+  },
+
+  "emptyState": {
+    "pickProjectTitle": "اختر مشروعًا",
+    "pickProjectBody": "تعرض الخريطة مشروعًا واحدًا لرصد الرأي في كل مرة.",
+    "loading": "جارٍ تحميل الخريطة…",
+    "loadErrorTitle": "تعذّر تحميل الخريطة",
+    "loadErrorFallback": "فشل تحميل الخريطة."
+  }
+}

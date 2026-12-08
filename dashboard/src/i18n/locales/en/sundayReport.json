@@ -1,0 +1,287 @@
+{
+  "page": {
+    "kicker": "Overview",
+    "title": "Sunday Report",
+    "subtitle": "A weekly assessment read from the week's daily newspaper editions: what happened, what changed, the indicators, how the forecasts held up, and what is coming."
+  },
+  "toolbar": {
+    "project": "Project",
+    "week": "Week containing",
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "export": "Export PDF",
+    "generate": "Write report",
+    "regenerate": "Rewrite report",
+    "fillMissing": "Write missing daily editions first",
+    "fillMissingHint": "Days that have ended without a daily edition are written first, so the report reads the whole week. This adds several model calls per day."
+  },
+  "week": {
+    "range": "{{start}} – {{end}}",
+    "label": "Daily editions this week",
+    "present": "Edition ready",
+    "missing": "No edition",
+    "not_complete": "Day not over",
+    "summary_one": "{{count}} of 7 daily editions ready",
+    "summary_other": "{{count}} of 7 daily editions ready",
+    "missingHint_one": "{{count}} ended day has no daily edition; it will be written first.",
+    "missingHint_other": "{{count}} ended days have no daily edition; they will be written first."
+  },
+  "export": {
+    "working": "Exporting…",
+    "stages": {
+      "generating": "Writing the report…",
+      "translating": "Translating…",
+      "rendering": "Building the PDF…"
+    }
+  },
+  "reports": {
+    "label": "Earlier reports",
+    "latest": "Latest"
+  },
+  "errors": {
+    "load": "The Sunday Report couldn't be loaded.",
+    "generate": "The report couldn't be started.",
+    "export": "The PDF couldn't be exported. Try again."
+  },
+  "notices": {
+    "failed": "The last attempt to write this report failed.",
+    "stale": "This report is out of date:",
+    "staleReasons": {
+      "evidence_changed": "the week's daily editions or articles changed",
+      "settings_changed": "the model or report settings changed",
+      "cutoff_advanced": "more of the week has passed since it was written, so open scenarios can now be judged"
+    },
+    "translating": "Translating this report. This can take a few minutes, so it is shown in English until then.",
+    "untranslated": "This report isn't translated yet, so it's shown in English.",
+    "missingDays": "No daily edition could be read for: {{days}}"
+  },
+  "loading": "Loading the report…",
+  "empty": {
+    "noProjects": "Create an opinion-monitor project to write a Sunday Report.",
+    "title": "No Sunday Report for {{start}} – {{end}} yet",
+    "body": "Write one from the week's daily newspaper editions. With a local model it takes a while, longer when daily editions have to be written first."
+  },
+  "progress": {
+    "label": "Writing progress",
+    "working": "Writing the report…",
+    "articles_one": "{{value}} article this week",
+    "articles_other": "{{value}} articles this week",
+    "slowHint": "Each section and each day's scenarios are separate calls to the local model.",
+    "previousStillShown": "The previous report stays shown until the new one is ready.",
+    "steps": {
+      "queued": "Queued",
+      "collecting": "Read the week",
+      "writing_editions": "Missing editions",
+      "writing_summary": "Summary",
+      "writing_changes": "What changed",
+      "judging_scenarios": "Judge scenarios",
+      "writing_calendar": "Calendar",
+      "translating": "Translate",
+      "done": "Done"
+    }
+  },
+  "masthead": {
+    "kicker": "Sunday Report",
+    "meta_one": "{{value}} article this week",
+    "meta_other": "{{value}} articles this week",
+    "editions": "{{count}} of 7 daily editions",
+    "generated": "written {{when}}",
+    "scheduled": "scheduled",
+    "disclaimer": "Written by a language model from this project's daily editions and analyzed articles. Indicators are counted in code from what the articles report - they are not market data. Scenario verdicts judge the forecasts against the articles only."
+  },
+  "sections": {
+    "summary": "Brief summary",
+    "changes": "What changed this week",
+    "indicators": "Indicators",
+    "scenarios": "Scenarios and what happened",
+    "calendar": "Calendar: the coming days",
+    "misses": "What the forecasts got wrong"
+  },
+  "status": {
+    "no_coverage": "Nothing to report for this section this week.",
+    "failed": "This section could not be written; the other sections are unaffected."
+  },
+  "changes": {
+    "significance": {
+      "high": "High significance",
+      "medium": "Medium significance"
+    },
+    "why": "Why it matters",
+    "incident": "Incident"
+  },
+  "indicators": {
+    "market": "Markets and prices",
+    "groups": {
+      "lebanon": "Lebanon",
+      "energy": "Energy",
+      "metals": "Metals",
+      "agriculture": "Agriculture",
+      "currencies": "Currencies",
+      "markets": "Financial markets",
+      "shipping": "Shipping",
+      "global": "Global"
+    },
+    "conflict": "Security indicators",
+    "notReportedList": "Not reported this week: {{names}}",
+    "percentPoints": "{{value}} pp",
+    "asOf": "as of {{date}}",
+    "range": "Sources ranged {{low}} – {{high}}",
+    "mentions_one": "{{count}} report",
+    "mentions_other": "{{count}} reports",
+    "change": "{{change}} vs last week",
+    "noChange": "Same as last week",
+    "source": "Latest report",
+    "names": {
+      "usd_lbp": "US dollar",
+      "gasoline_95": "Gasoline 95",
+      "gasoline_98": "Gasoline 98",
+      "diesel": "Diesel",
+      "gas_cylinder": "Cooking gas",
+      "gold": "Gold",
+      "brent": "Brent crude",
+      "natural_gas": "Natural gas",
+      "silver": "Silver",
+      "copper": "Copper",
+      "iron_ore": "Iron ore",
+      "steel": "Steel",
+      "wheat": "Wheat",
+      "corn": "Corn",
+      "soybeans": "Soybeans",
+      "dxy": "US dollar index (DXY)",
+      "eur_usd": "EUR/USD",
+      "sp500": "S&P 500",
+      "dow_jones": "Dow Jones",
+      "nasdaq": "Nasdaq",
+      "tasi": "Tadawul (TASI)",
+      "us_10y": "US 10-year yield",
+      "vix": "VIX",
+      "bitcoin": "Bitcoin",
+      "baltic_dry": "Baltic Dry Index",
+      "container_freight": "Container freight"
+    },
+    "units": {
+      "per_usd": "Lebanese pounds per dollar",
+      "per_20l": "per 20 litres",
+      "per_cylinder": "per cylinder",
+      "per_ounce": "per ounce",
+      "per_barrel": "per barrel",
+      "per_mmbtu": "per MMBtu",
+      "per_mwh": "per MWh",
+      "per_tonne": "per tonne",
+      "per_bitcoin": "per bitcoin",
+      "per_feu": "per 40-ft container",
+      "index_points": "index points",
+      "percent_yield": "yield",
+      "usd_per_eur": "US dollars per euro"
+    },
+    "geo": {
+      "lebanon": "Lebanon",
+      "iran": "Iran",
+      "saudi": "Saudi Arabia",
+      "yemen": "Yemen",
+      "bab_el_mandeb": "Bab el-Mandeb / Red Sea",
+      "hormuz": "Strait of Hormuz"
+    },
+    "columns": {
+      "area": "Area",
+      "articles": "Articles",
+      "strikes": "Strike reports",
+      "violent": "Violent events",
+      "incidents": "Incidents",
+      "killed": "Killed",
+      "injured": "Injured",
+      "highest": "Highest single figure"
+    },
+    "killedHint": "Summed over this week's incidents, each counted once (its outlets' agreed figure, the lowest when they disagree).",
+    "highestHint": "The largest killed figure any single article gave - it may be a cumulative toll.",
+    "noIncidents": "Incidents aren't grouped for this project yet (they need a gazetteer), so killed and injured can't be counted once each. The highest single figure is shown instead.",
+    "noMarketData": "None of this week's articles reported these prices. Articles analyzed before market figures were extracted need re-analysis to contribute."
+  },
+  "scenarios": {
+    "edition": "Edition of {{date}}",
+    "window": "Forecast window {{start}} – {{end}}",
+    "carried": "Carried over from last week",
+    "pending": "Its forecast window starts after this week.",
+    "noArticles": "No articles were published in its window yet.",
+    "failed": "These scenarios couldn't be judged.",
+    "kinds": {
+      "baseline": "Baseline",
+      "escalation": "Escalation",
+      "de_escalation": "De-escalation"
+    },
+    "support": {
+      "limited": "Limited support",
+      "moderate": "Moderate support",
+      "strong": "Strong support"
+    },
+    "verdicts": {
+      "happened": "Happened",
+      "partly": "Partly",
+      "did_not_happen": "Did not happen",
+      "not_yet": "Not yet",
+      "cannot_tell": "Can't tell"
+    }
+  },
+  "calendar": {
+    "dateUnclear": "Date not fixed",
+    "kinds": {
+      "speech": "Speech",
+      "session": "Session",
+      "visit": "Visit",
+      "talks": "Talks",
+      "court": "Court",
+      "election": "Election",
+      "deadline": "Deadline",
+      "summit": "Summit",
+      "protest": "Protest",
+      "other": "Other"
+    },
+    "status": {
+      "scheduled": "Scheduled",
+      "expected": "Expected",
+      "threatened": "Threatened",
+      "conditional": "Conditional",
+      "postponed": "Postponed",
+      "cancelled": "Cancelled"
+    },
+    "condition": "If: {{condition}}",
+    "outlets_one": "Reported by {{count}} outlet",
+    "outlets_other": "Reported by {{count}} outlets",
+    "carried": "Announced earlier",
+    "check": {
+      "title": "Last week's calendar: did it happen?",
+      "hint": "Events last week's report listed for a day that has now passed, checked against the articles since.",
+      "announced": "Announced in",
+      "verdicts": {
+        "happened": "Happened",
+        "postponed": "Postponed",
+        "cancelled": "Cancelled",
+        "did_not_happen": "Did not happen",
+        "cannot_tell": "Can't tell"
+      }
+    }
+  },
+  "misses": {
+    "none": "No scenario was judged wrong this week.",
+    "didNotHappen": "Did not happen",
+    "overstated": "Rated strong, only partly happened",
+    "scorecard": "Scorecard",
+    "score": "Score over judged scenarios: {{score}}",
+    "scoreHint": "Happened counts 1, partly ½, did not happen 0; not yet and can't tell are left out.",
+    "kind": "Scenario",
+    "notJudged": "No scenario could be judged yet."
+  },
+  "usedArticles": {
+    "title": "Articles cited in this report",
+    "id": "ID",
+    "articleTitle": "Title",
+    "summary": "Summary",
+    "certainty": "Certainty",
+    "date": "Date",
+    "untitled": "(untitled)",
+    "noDate": "No date"
+  },
+  "citations": {
+    "label": "Sources"
+  }
+}

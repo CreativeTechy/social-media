@@ -1,0 +1,85 @@
+{
+  "page": {
+    "kicker": "الأطراف",
+    "title": "الأطراف",
+    "subtitle": "الجهات التي تتناولها الأخبار، مع احتساب الصيغ المختلفة للاسم الواحد طرفًا واحدًا",
+    "backToDashboard": "العودة إلى لوحة المعلومات"
+  },
+  "toolbar": {
+    "projectLabel": "المشروع",
+    "noProjectsYet": "لا توجد مشاريع بعد",
+    "searchPlaceholder": "ابحث عن طرف"
+  },
+  "empty": {
+    "pickProjectTitle": "اختر مشروعًا لعرض أطرافه",
+    "loading": "جارٍ تحميل الأطراف…",
+    "loadErrorTitle": "تعذّر تحميل الأطراف",
+    "loadError": "تعذّر تحميل الأطراف.",
+    "noActorsTitle": "لا توجد أطراف بعد",
+    "noActorsBody": "تظهر الأطراف بعد تحليل المقالات."
+  },
+  "chart": {
+    "title": "الأطراف الأكثر ورودًا",
+    "subtitle": "عدد المقالات التي تذكر كل طرف بأي صيغة لاسمه"
+  },
+  "summary": {
+    "count_zero": "{{formatted}} طرف",
+    "count_one": "طرف واحد",
+    "count_two": "طرفان",
+    "count_few": "{{formatted}} أطراف",
+    "count_many": "{{formatted}} طرفًا",
+    "count_other": "{{formatted}} طرف",
+    "range_zero": "{{first}}–{{last}} من {{formatted}} طرف",
+    "range_one": "{{first}}–{{last}} من طرف واحد",
+    "range_two": "{{first}}–{{last}} من طرفين",
+    "range_few": "{{first}}–{{last}} من {{formatted}} أطراف",
+    "range_many": "{{first}}–{{last}} من {{formatted}} طرفًا",
+    "range_other": "{{first}}–{{last}} من {{formatted}} طرف"
+  },
+  "pagination": {
+    "ariaLabel": "صفحات الأطراف"
+  },
+  "row": {
+    "articleCount_zero": "{{formatted}} مقالة",
+    "articleCount_one": "مقالة واحدة",
+    "articleCount_two": "مقالتان",
+    "articleCount_few": "{{formatted}} مقالات",
+    "articleCount_many": "{{formatted}} مقالة",
+    "articleCount_other": "{{formatted}} مقالة",
+    "spellingCount_zero": "{{count}} صيغة",
+    "spellingCount_one": "صيغة واحدة",
+    "spellingCount_two": "صيغتان",
+    "spellingCount_few": "{{count}} صيغ",
+    "spellingCount_many": "{{count}} صيغة",
+    "spellingCount_other": "{{count}} صيغة",
+    "inRegistry": "طرف معروف",
+    "inRegistryHint": "مُدرج في سجل الأطراف: تُحتسب كل صيغ اسمه وترجماته المعروفة لهذا الطرف.",
+    "unknown": "غير مُدرج في السجل",
+    "unknownHint": "يُحتسب بالاسم الذي استخدمته المقالات. ادمجه في طرف آخر إن كان هو نفسه."
+  },
+  "match": {
+    "registry": "اسم من السجل",
+    "registry_fuzzy": "صيغة قريبة من اسم في السجل",
+    "override": "حدّده أحد المشغّلين",
+    "merged": "دمجه أحد المشغّلين",
+    "unknown": "كما ورد"
+  },
+  "variant": {
+    "mergedFrom": "مدموج: {{name}}"
+  },
+  "edit": {
+    "mergeInto": "دمج في…",
+    "mergeTargetLabel": "احتساب \"{{name}}\" على أنه",
+    "chooseTarget": "اختر طرفًا",
+    "projectActors": "أطراف هذا المشروع",
+    "registryActors": "أطراف أخرى من السجل",
+    "globalNote": "يسري التغيير أينما وردت هذه الأسماء، في جميع المشاريع.",
+    "merge": "دمج",
+    "unmerge": "إلغاء الدمج",
+    "split": "فصل",
+    "splitHint": "احتساب هذه الصيغة طرفًا مستقلًا",
+    "restore": "استعادة",
+    "restoreHint": "إلغاء الفصل والعودة إلى ما يحدده السجل",
+    "genericError": "تعذّر حفظ هذا التغيير."
+  }
+}

@@ -1,0 +1,180 @@
+/* The Sunday Report page (components/SundayReportPage.jsx). Builds on
+   Newspaper.css (masthead, sections, points, scenario cards, tables) and its
+   --np-* tokens; logical properties so the Arabic layout mirrors. Verdict
+   and significance colors always sit beside their label, never alone. */
+
+.sunday-page {
+  --sr-happened: var(--positive);
+  --sr-partly: var(--warning);
+  --sr-missed: var(--negative);
+  --sr-open: var(--ink-2);
+  --sr-surface: var(--surface-hover);
+}
+
+/* The week's seven days */
+.sunday-days { margin-top: 16px; padding: 14px 18px; }
+.sunday-days-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.sunday-days-head h2 { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--np-ink); }
+.sunday-days-count { font-size: 12px; color: var(--np-muted); }
+.sunday-days-list { list-style: none; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.sunday-day > a,
+.sunday-day > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--np-rule);
+  background: var(--sr-surface);
+  text-decoration: none;
+  color: var(--np-ink);
+  height: 100%;
+}
+.sunday-day > a:hover,
+.sunday-day > a:focus-visible { border-color: var(--secondary-color, #2563eb); }
+.sunday-day-name { font-size: 13px; font-weight: 700; }
+.sunday-day-status { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--np-muted); }
+.sunday-day.is-present .sunday-day-status { color: var(--sr-happened); }
+.sunday-day.is-missing > span { border-style: dashed; }
+.sunday-day.is-missing .sunday-day-status { color: var(--sr-partly); }
+.sunday-day.is-not_complete > span { opacity: 0.65; }
+.sunday-fill { display: flex; align-items: flex-start; gap: 8px; margin-top: 12px; font-size: 13px; cursor: pointer; }
+.sunday-fill input { margin-top: 3px; }
+.sunday-fill span { display: flex; flex-direction: column; gap: 2px; }
+.sunday-fill small { color: var(--np-muted); font-size: 12px; }
+
+/* Earlier reports */
+.sunday-reports { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.sunday-reports-label { font-size: 12px; font-weight: 700; color: var(--np-muted); }
+.sunday-reports ul { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+.sunday-report-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--np-rule);
+  background: var(--surface);
+  font-size: 12px;
+  color: var(--np-ink);
+  cursor: pointer;
+}
+.sunday-report-chip.is-active { border-color: var(--np-ink); background: var(--np-ink); color: var(--surface); }
+.sunday-report-chip-latest { font-size: 10.5px; font-weight: 700; color: var(--np-accent); }
+.sunday-report-chip.is-active .sunday-report-chip-latest { color: var(--surface); }
+
+/* What changed */
+.sunday-changes { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.sunday-change { padding: 14px 16px; border: 1px solid var(--np-rule); border-radius: 12px; background: var(--surface); }
+.sunday-change.is-high { border-inline-start: 4px solid var(--np-accent); }
+.sunday-change-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+.sunday-change-head h4 { flex: 1 1 240px; font-size: 16px; color: var(--np-ink); }
+.sunday-change-rank {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--np-ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+.sunday-significance { font-size: 11.5px; font-weight: 700; color: var(--np-muted); }
+.sunday-significance.is-high { color: var(--np-accent); }
+.sunday-why { font-size: 13.5px; line-height: 1.6; color: var(--ink); margin-bottom: 8px; }
+.sunday-change-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.sunday-incident-link { font-size: 12px; color: var(--secondary-color, var(--blue)); text-decoration: none; }
+.sunday-incident-link:hover { text-decoration: underline; }
+
+/* Indicators: stat tiles, text in ink - the arrow and its label carry the direction */
+.sunday-tile-group { margin-bottom: 12px; }
+.sunday-tile-group-label { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--np-muted); margin-bottom: 6px; }
+.sunday-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.sunday-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border: 1px solid var(--np-rule);
+  border-radius: 12px;
+  background: var(--surface);
+  min-width: 0;
+}
+.sunday-tile-name { font-size: 12.5px; font-weight: 700; color: var(--np-muted); }
+.sunday-tile-value { font-size: 22px; font-weight: 700; color: var(--np-ink); font-variant-numeric: tabular-nums; line-height: 1.2; }
+.sunday-tile-currency { font-size: 12px; font-weight: 600; color: var(--np-muted); }
+.sunday-tile-unit,
+.sunday-tile-meta,
+.sunday-tile-range { font-size: 11.5px; color: var(--np-muted); }
+.sunday-tile-meta a { color: var(--secondary-color, var(--blue)); text-decoration: none; }
+.sunday-tile-missing-list { margin: 6px 0 0; font-size: 12px; color: var(--np-muted); font-style: italic; }
+.sunday-tile-change { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 600; color: var(--np-ink); }
+.sunday-tile-change.is-up svg { color: var(--sr-missed); }
+.sunday-tile-change.is-down svg { color: var(--sr-happened); }
+.sunday-conflict-table td,
+.sunday-scorecard td { font-variant-numeric: tabular-nums; }
+.sunday-conflict-table tbody th,
+.sunday-scorecard tbody th { text-align: start; font-weight: 600; padding: 8px; border-bottom: 1px solid var(--np-rule); }
+.sunday-num-strong { font-weight: 700; }
+
+/* Scenario review */
+.sunday-review { display: flex; flex-direction: column; gap: 16px; }
+.sunday-review-item + .sunday-review-item { border-top: 1px solid var(--np-rule); padding-top: 14px; }
+.sunday-review-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; margin-bottom: 8px; font-size: 13.5px; color: var(--np-ink); }
+.sunday-review-head span { font-size: 12.5px; color: var(--np-muted); }
+.sunday-tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--paper-sunken);
+  color: var(--np-muted);
+}
+.sunday-verdict {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  background: var(--surface);
+}
+.sunday-verdict.is-happened { color: var(--sr-happened); }
+.sunday-verdict.is-partly { color: var(--sr-partly); }
+.sunday-verdict.is-did_not_happen { color: var(--sr-missed); }
+.sunday-verdict.is-not_yet,
+.sunday-verdict.is-cannot_tell { color: var(--sr-open); border-style: dashed; }
+
+/* Calendar */
+.sunday-calendar { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.sunday-calendar-item { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 12px; padding: 10px 12px; border: 1px solid var(--np-rule); border-radius: 12px; background: var(--surface); }
+.sunday-calendar-date { display: flex; flex-direction: column; font-size: 13px; font-weight: 700; color: var(--np-accent); }
+.sunday-calendar-date small { font-weight: 500; color: var(--np-muted); font-size: 11.5px; }
+.sunday-calendar-title { font-size: 14px; font-weight: 600; color: var(--np-ink); margin-bottom: 4px; }
+.sunday-calendar-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 12px; color: var(--np-muted); margin-bottom: 4px; }
+.sunday-calendar-condition { font-size: 12.5px; color: var(--np-ink); margin-bottom: 4px; }
+.sunday-calendar-status { font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; border: 1px solid currentColor; color: var(--sr-open); }
+.sunday-calendar-status.is-scheduled { color: var(--sr-happened); }
+.sunday-calendar-status.is-threatened,
+.sunday-calendar-status.is-postponed { color: var(--sr-partly); }
+.sunday-calendar-status.is-cancelled { color: var(--sr-missed); }
+.sunday-calendar-status.is-expected,
+.sunday-calendar-status.is-conditional { border-style: dashed; }
+.sunday-calendar-item.is-cancelled .sunday-calendar-title { text-decoration: line-through; color: var(--np-muted); }
+.sunday-calendar-check { margin-top: 18px; }
+.sunday-calendar-check h4 { font-size: 14px; font-weight: 700; color: var(--np-ink); margin-bottom: 2px; }
+.sunday-calendar-check-hint { font-size: 12px; color: var(--np-muted); margin-bottom: 8px; }
+.sunday-verdict.is-postponed { color: var(--sr-partly); }
+.sunday-verdict.is-cancelled { color: var(--sr-missed); }
+
+/* Misses */
+.sunday-miss { border-top-color: var(--sr-missed) !important; }
+
+@media (max-width: 760px) {
+  .sunday-days-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .sunday-calendar-item { grid-template-columns: 1fr; gap: 4px; }
+}

@@ -1,0 +1,148 @@
+{
+  "page": {
+    "kicker": "Incidents",
+    "title": "Incidents",
+    "subtitle": "real events, each with every outlet that reported it",
+    "backToDashboard": "Back to dashboard",
+    "backToIncidents": "All incidents"
+  },
+  "toolbar": {
+    "projectLabel": "Project",
+    "noProjectsYet": "No projects yet",
+    "searchPlaceholder": "Search incidents",
+    "conflictsOnly": "Only conflicting figures",
+    "recompute": "Regroup",
+    "recomputing": "Regrouping…",
+    "recomputeFailed": "Couldn't regroup the incidents.",
+    "recomputeHint": "Group the articles again now, e.g. after merging actors or correcting a place. No AI call.",
+    "export": "Export PDF",
+    "exporting": "Exporting…",
+    "exportFailed": "Couldn't export the incidents.",
+    "exportHint": "Download the incidents this list shows - with these filters - as a PDF: each one's date, certainty, places, actors and people, and articles."
+  },
+  "export": {
+    "stages": {
+      "collecting": "Collecting incidents…",
+      "translating_incidents": "Translating",
+      "rendering": "Building the PDF…"
+    }
+  },
+  "period": {
+    "label": "Time period",
+    "options": {
+      "all": "All time",
+      "week": "Week",
+      "month": "Month",
+      "custom": "Custom range"
+    },
+    "previous": {
+      "week": "Previous week",
+      "month": "Previous month"
+    },
+    "next": {
+      "week": "Next week",
+      "month": "Next month"
+    },
+    "from": "From",
+    "to": "To"
+  },
+  "empty": {
+    "pickProjectTitle": "Pick a project to see its incidents",
+    "loading": "Loading incidents…",
+    "loadErrorTitle": "Couldn't load incidents",
+    "loadError": "Couldn't load incidents.",
+    "noIncidentsTitle": "No incidents yet",
+    "noIncidentsBody": "An incident needs several analyzed articles about the same event at a located place. Run analysis and locate articles on the news map first.",
+    "noMatches": "No incidents match.",
+    "notFoundTitle": "Incident not found",
+    "notFoundBody": "It may have been regrouped since this link was made."
+  },
+  "summary": {
+    "count_one": "{{formatted}} incident",
+    "count_other": "{{formatted}} incidents",
+    "range_one": "{{first}}–{{last}} of {{formatted}} incident",
+    "range_other": "{{first}}–{{last}} of {{formatted}} incidents"
+  },
+  "pagination": {
+    "ariaLabel": "Incident pages"
+  },
+  "row": {
+    "articles_one": "{{formatted}} article",
+    "articles_other": "{{formatted}} articles",
+    "sources_one": "{{formatted}} independent source",
+    "sources_other": "{{formatted}} independent sources",
+    "conflicts": "Figures disagree",
+    "conflictsHint": "Independent sources give different numbers at about the same time.",
+    "untitled": "Untitled event",
+    "noPlace": "Place unknown",
+    "lastReport": "Last report {{date}}"
+  },
+  "certaintyReasons": {
+    "corroboration_confirmed": "Independent sources agree, at least one of them trusted.",
+    "corroboration_likely": "Backed by a trusted source, or by several independent ones.",
+    "corroboration_unverified": "Only one non-trusted source reports this.",
+    "figures_disagree": "Sources give different figures for the same event.",
+    "hedged_wording": "Every report uses unconfirmed wording such as \"reportedly\"."
+  },
+  "detail": {
+    "firstReport": "First report",
+    "firstReportBy": "{{source}} · {{date}}",
+    "where": "Where",
+    "actors": "Who",
+    "figures": "Figures",
+    "figuresEmpty": "No reported figures.",
+    "figuresDisclaimer": "Numbers read from each report's own wording. \"Dozens\" and similar are shown but never compared.",
+    "outlets": "Every outlet's version",
+    "outletArticles_one": "{{count}} article",
+    "outletArticles_other": "{{count}} articles",
+    "hedged": "Unconfirmed wording",
+    "timeline": "Coverage over time",
+    "timelineArticles": "Articles",
+    "timelineNewSources": "New sources",
+    "undated_one": "{{count}} article has no publish date and isn't on the timeline.",
+    "undated_other": "{{count}} articles have no publish date and aren't on the timeline.",
+    "computedAt": "Grouped {{date}}",
+    "disclaimer": "Grouped from this project's articles by place, day and actors. Not a fact-check.",
+    "reportsCount_one": "{{count}} source",
+    "reportsCount_other": "{{count}} sources",
+    "viewAll_one": "View {{formatted}} article",
+    "viewAll_other": "View all {{formatted}} articles"
+  },
+  "figureStatus": {
+    "disagree": "Disagree",
+    "changed_over_time": "Changed over time",
+    "consistent": "Consistent"
+  },
+  "figureStatusHints": {
+    "disagree": "Independent sources report numbers that can't both be right, within a day of each other.",
+    "changed_over_time": "The numbers differ, but far enough apart in time that an updated toll explains it.",
+    "consistent": "Every source's number fits."
+  },
+  "figureKinds": {
+    "killed": "Killed",
+    "injured": "Injured",
+    "missing": "Missing",
+    "displaced": "Displaced",
+    "detained": "Detained"
+  },
+  "panel": {
+    "heading": "Incident",
+    "partOf": "This article is one report of:",
+    "open": "Open incident",
+    "otherReports_one": "{{formatted}} report in all, from {{sources}}",
+    "otherReports_other": "{{formatted}} reports in all, from {{sources}}"
+  },
+  "map": {
+    "heading": "Incidents here",
+    "articlesHere": "{{here}} of {{total}} articles here"
+  },
+  "dashboardTile": {
+    "title": "Incidents",
+    "total_one": "{{formatted}} incident",
+    "total_other": "{{formatted}} incidents",
+    "conflicts_one": "{{formatted}} with conflicting figures",
+    "conflicts_other": "{{formatted}} with conflicting figures",
+    "none": "No incidents grouped yet",
+    "open": "View incidents"
+  }
+}
