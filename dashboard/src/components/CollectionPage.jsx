@@ -13,6 +13,8 @@ import {
 } from '../api/collectionApi.js';
 import { formatDateTime, formatNumber } from '../lib/i18nFormat.js';
 import CollectionStatusBadge from './collection/CollectionStatusBadge.jsx';
+import DefaultSourcesAction from './collection/DefaultSourcesAction.jsx';
+import ProjectDiscoveryPanel from './collection/ProjectDiscoveryPanel.jsx';
 import '../styles/Collection.css';
 
 const POLL_MS = 4000;
@@ -136,6 +138,9 @@ export default function CollectionPage({ projectId = null, projects = [] }) {
         <div>
           <h1 id="collection-title">{t('title')}</h1>
           <p className="collection-subtitle">{t('subtitle')}</p>
+          {hasPermission('sources.view') && (
+            <p className="collection-breadcrumb"><Link to="/collection/sources">{t('collectionSources:manage')}</Link></p>
+          )}
         </div>
         <label className="collection-project">
           <span>{t('project')}</span>
@@ -185,6 +190,7 @@ export default function CollectionPage({ projectId = null, projects = [] }) {
               <button type="submit" disabled={busy}>{t('feeds.add')}</button>
             </form>
           )}
+          {canEditSources && selectedId && <DefaultSourcesAction projectId={selectedId} onApplied={setSources} />}
         </section>
 
         <section className="collection-card" aria-labelledby="collection-runs">
@@ -224,6 +230,8 @@ export default function CollectionPage({ projectId = null, projects = [] }) {
           )}
         </section>
       </div>
+
+      <ProjectDiscoveryPanel projectId={selectedId} onSourcesChanged={setSources} />
     </section>
   );
 }
