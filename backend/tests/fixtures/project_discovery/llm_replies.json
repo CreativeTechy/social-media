@@ -1,0 +1,6 @@
+{
+  "metadata": "```json\n{\"target_audience\": \"Shipping analysts and Beirut residents following the port rebuild\", \"hashtags\": [\"#BeirutPort\", \"مرفأ_بيروت\", \"#BeirutPort\"], \"keywords\": [\"Beirut port reconstruction\", \"مرفأ بيروت\", \"port tender\", \"Lebanon shipping\"], \"usernames\": [\"@PortOfBeirut\", \"https://x.com/LebanonPorts\", \"not a handle!!\"]}\n```",
+  "metadata_wrong_language": "{\"target_audience\": \"Shipping analysts\", \"hashtags\": [\"#BeirutPort\"], \"keywords\": [\"port tender\"], \"usernames\": []}",
+  "grounded_picks": "{\"picks\": [{\"index\": 1, \"reason\": \"Residents discuss the rebuild.\"}, {\"index\": 2, \"reason\": \"Local outlet covering the port.\"}, {\"index\": 99, \"reason\": \"Out of range, must be ignored.\"}, {\"index\": 1, \"reason\": \"Duplicate pick.\"}, \"5\"]}",
+  "recall": "{\"suggested_sources\": [{\"kind\": \"rss\", \"value\": \"https://feeds.example-lb.com/port.xml\", \"title\": \"Port feed\", \"reason\": \"Feed of port news.\"}, {\"kind\": \"url\", \"value\": \"reddit.com/r/lebanon\", \"title\": \"r/lebanon\", \"reason\": \"Discussion.\"}, {\"kind\": \"domain\", \"value\": \"news.example-lb.com\", \"title\": \"Example LB\", \"reason\": \"أخبار محلية\"}, {\"kind\": \"url\", \"value\": \"https://www.bing.com/search?q=port\", \"title\": \"Search\", \"reason\": \"Never kept.\"}]}"
+}

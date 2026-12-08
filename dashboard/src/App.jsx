@@ -30,6 +30,7 @@ import PipelineRunsPage from './components/PipelineRunsPage';
 import CollectionPage from './components/CollectionPage';
 import CollectionRunDetailPage from './components/CollectionRunDetailPage';
 import NewsCollectorPage from './components/NewsCollectorPage';
+import CollectionSourcesPage from './components/CollectionSourcesPage';
 import PipelineRunDetailPage from './components/PipelineRunDetailPage';
 import ArticlesPage from './components/ArticlesPage';
 import ArticleDetailPage from './components/ArticleDetailPage';
@@ -510,6 +511,14 @@ export default function App() {
             element={(
               <RequirePermission permissions={['collection.view']}>
                 <CollectionPage projectId={selectedProjectId} projects={projects} />
+              </RequirePermission>
+            )}
+          />
+          <Route
+            path="/collection/sources"
+            element={(
+              <RequirePermission permissions={['sources.view']}>
+                <CollectionSourcesPage projects={projects} />
               </RequirePermission>
             )}
           />

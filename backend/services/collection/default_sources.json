@@ -1,0 +1,964 @@
+[
+  {
+    "name": "Al Jazeera English",
+    "url": "https://www.aljazeera.com/xml/rss/all.xml",
+    "language": "en",
+    "region": "Middle East"
+  },
+  {
+    "name": "Al Jazeera Arabic",
+    "url": "https://www.aljazeera.net/rss",
+    "language": "ar",
+    "region": "Middle East"
+  },
+  {
+    "name": "BBC World News",
+    "url": "https://feeds.bbci.co.uk/news/world/rss.xml",
+    "language": "en",
+    "region": "International"
+  },
+  {
+    "name": "Deutsche Welle",
+    "url": "https://rss.dw.com/rdf/rss-en-all",
+    "language": "en",
+    "region": "International"
+  },
+  {
+    "name": "Sky News World",
+    "url": "https://feeds.skynews.com/feeds/rss/world.xml",
+    "language": "en",
+    "region": "International"
+  },
+  {
+    "name": "Reuters Middle East",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+site%3Areuters.com%2Fworld%2Fmiddle-east&hl=en-US&gl=US&ceid=US%3Aen",
+    "language": "en",
+    "region": "Middle East"
+  },
+  {
+    "name": "Associated Press Middle East",
+    "url": "https://news.google.com/rss/search?q=site%3Aapnews.com+Middle+East&hl=en-US&gl=US&ceid=US%3Aen",
+    "language": "en",
+    "region": "Middle East"
+  },
+  {
+    "name": "Middle East - General News",
+    "url": "https://news.google.com/rss/search?q=Middle+East&hl=en-US&gl=US&ceid=US%3Aen",
+    "language": "en",
+    "region": "Middle East"
+  },
+  {
+    "name": "Lebanon News",
+    "url": "https://www.meed.com/countries/levant/lebanon/rss/feed",
+    "language": "en",
+    "region": "Lebanon"
+  },
+  {
+    "name": "Lebanon News - Arabic",
+    "url": "https://news.google.com/rss/search?q=Lebanon&hl=ar&gl=LB&ceid=LB:ar",
+    "language": "ar",
+    "region": "Lebanon"
+  },
+  {
+    "name": "Israel News",
+    "url": "https://news.google.com/rss/search?q=Israel&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "Israel"
+  },
+  {
+    "name": "Palestine News",
+    "url": "https://news.google.com/rss/search?q=Palestine+OR+Gaza+OR+West+Bank&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "Palestine"
+  },
+  {
+    "name": "Iran News",
+    "url": "https://news.google.com/rss/search?q=Iran&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "Iran"
+  },
+  {
+    "name": "Syria News",
+    "url": "https://news.google.com/rss/search?q=Syria&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "Syria"
+  },
+  {
+    "name": "Iraq News",
+    "url": "https://news.google.com/rss/search?q=Iraq&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "Iraq"
+  },
+  {
+    "name": "Yemen News",
+    "url": "https://news.google.com/rss/search?q=Yemen&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "Yemen"
+  },
+  {
+    "name": "Saudi Arabia News",
+    "url": "https://news.google.com/rss/search?q=Saudi+Arabia&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "Saudi Arabia"
+  },
+  {
+    "name": "Egypt News",
+    "url": "https://news.google.com/rss/search?q=Egypt&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "Egypt"
+  },
+  {
+    "name": "Qatar News",
+    "url": "https://news.google.com/rss/search?q=Qatar&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "Qatar"
+  },
+  {
+    "name": "United Arab Emirates News",
+    "url": "https://news.google.com/rss/search?q=United+Arab+Emirates&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "UAE"
+  },
+  {
+    "name": "Middle East Business News - MEED",
+    "url": "https://www.meed.com/events/rss",
+    "language": "en",
+    "region": "Middle East"
+  },
+  {
+    "name": "LBC War",
+    "url": "https://www.lbcgroup.tv/Rss/News/ar/123/%D8%AE%D8%A8%D8%B1-%D8%B9%D8%A7%D8%AC%D9%84",
+    "language": "ar",
+    "region": "Lebanon"
+  },
+  {
+    "name": "ReliefWeb LB",
+    "url": "https://reliefweb.int/updates/rss.xml?country=Lebanon",
+    "language": "en",
+    "region": "Lebanon"
+  },
+  {
+    "name": "OCHA Lebanon",
+    "url": "https://reliefweb.int/updates/rss.xml?search=source%3Aocha+AND+country%3Alebanon",
+    "language": "en",
+    "region": "Lebanon"
+  },
+  {
+    "name": "UN Middle East",
+    "url": "https://news.un.org/feed/subscribe/en/news/region/middle-east/feed/rss.xml",
+    "language": "en",
+    "region": "Middle East"
+  },
+  {
+    "name": "UN Peace",
+    "url": "https://news.un.org/feed/subscribe/en/news/topic/peace-and-security/feed/rss.xml",
+    "language": "en",
+    "region": "International"
+  },
+  {
+    "name": "ME Monitor",
+    "url": "https://www.middleeastmonitor.com/feed/",
+    "language": "en",
+    "region": "Middle East"
+  },
+  {
+    "name": "ME Eye",
+    "url": "https://www.middleeasteye.net/rss",
+    "language": "en",
+    "region": "Middle East"
+  },
+  {
+    "name": "Al Manar",
+    "url": "https://www.almanar.com.lb/rss",
+    "language": "ar",
+    "region": "Lebanon"
+  },
+  {
+    "name": "Mondoweiss",
+    "url": "https://mondoweiss.net/feed/",
+    "language": "en",
+    "region": "Middle East"
+  },
+  {
+    "name": "Bellingcat",
+    "url": "https://www.bellingcat.com/feed/",
+    "language": "en",
+    "region": "International"
+  },
+  {
+    "name": "MSF",
+    "url": "https://www.msf.org/rss/all",
+    "language": "en",
+    "region": "International"
+  },
+  {
+    "name": "Amnesty",
+    "url": "https://www.amnesty.org/en/feed/",
+    "language": "en",
+    "region": "International"
+  },
+  {
+    "name": "Defense News",
+    "url": "https://www.defensenews.com/arc/outboundfeeds/rss/?outputType=xml",
+    "language": "en",
+    "region": "International"
+  },
+  {
+    "name": "War on Rocks",
+    "url": "https://warontherocks.com/feed/",
+    "language": "en",
+    "region": "International"
+  },
+  {
+    "name": "LBC Breaking",
+    "url": "https://www.lbcgroup.tv/Rss/News/ar/2/%D8%B9%D8%A7%D8%AC%D9%84",
+    "language": "ar",
+    "region": "Lebanon"
+  },
+  {
+    "name": "LBC Latest",
+    "url": "https://www.lbcgroup.tv/Rss/latest-news/ar",
+    "language": "ar",
+    "region": "Lebanon"
+  },
+  {
+    "name": "NNA",
+    "url": "https://nna-leb.gov.lb/ar/rss",
+    "language": "ar",
+    "region": "Lebanon"
+  },
+  {
+    "name": "The961",
+    "url": "https://news.google.com/rss/search?q=site%3Athe961.com&hl=en-US&gl=US&ceid=US%3Aen",
+    "language": "en",
+    "region": "Lebanon"
+  },
+  {
+    "name": "JPost Headlines",
+    "url": "https://www.jpost.com/Rss/RssFeedsHeadlines.aspx",
+    "language": "en",
+    "region": "Middle East"
+  },
+  {
+    "name": "JPost Defense",
+    "url": "https://www.jpost.com/rss/rssfeedsdefense.aspx",
+    "language": "en",
+    "region": "Middle East"
+  },
+  {
+    "name": "BBC ME",
+    "url": "https://feeds.bbci.co.uk/news/world/middle_east/rss.xml",
+    "language": "en",
+    "region": "Middle East"
+  },
+  {
+    "name": "Anadolu",
+    "url": "https://www.aa.com.tr/en/rss/default?cat=world",
+    "language": "en",
+    "region": "International"
+  },
+  {
+    "name": "Sky News Arabia",
+    "url": "https://www.skynewsarabia.com/rss.xml",
+    "language": "ar",
+    "region": "Middle East"
+  },
+  {
+    "name": "BBC Arabic",
+    "url": "https://feeds.bbci.co.uk/arabic/rss.xml",
+    "language": "ar",
+    "region": "Middle East"
+  },
+  {
+    "name": "BBC AR ME",
+    "url": "https://feeds.bbci.co.uk/arabic/middleeast/rss.xml",
+    "language": "ar",
+    "region": "Middle East"
+  },
+  {
+    "name": "DW Arabic",
+    "url": "https://rss.dw.com/xml/rss-ar-all",
+    "language": "ar",
+    "region": "Middle East"
+  },
+  {
+    "name": "Annahar",
+    "url": "https://www.annahar.com/arabic/rss-feed",
+    "language": "ar",
+    "region": "Lebanon"
+  },
+  {
+    "name": "Asharq Al-Awsat",
+    "url": "https://www.aawsat.com/feed",
+    "language": "ar",
+    "region": "Middle East"
+  },
+  {
+    "name": "Lebanon Debate",
+    "url": "https://news.google.com/rss/search?q=site%3Alebanondebate.com&hl=ar&gl=LB&ceid=LB%3Aar",
+    "language": "ar",
+    "region": "Lebanon"
+  },
+  {
+    "name": "Al Quds",
+    "url": "https://www.alquds.co.uk/feed/",
+    "language": "ar",
+    "region": "Middle East"
+  },
+  {
+    "name": "Al-Monitor",
+    "url": "https://www.al-monitor.com/rss",
+    "language": "en",
+    "region": "Middle East"
+  },
+  {
+    "name": "Foreign Policy",
+    "url": "https://foreignpolicy.com/feed/",
+    "language": "en",
+    "region": "International"
+  },
+  {
+    "name": "Indicator - Gold Price",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%22gold+price%22+ounce&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "International",
+    "added": "2026-11-18"
+  },
+  {
+    "name": "Indicator - Gold Price (Arabic)",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%D8%B3%D8%B9%D8%B1+%D8%A7%D9%84%D8%B0%D9%87%D8%A8+%D9%84%D8%A8%D9%86%D8%A7%D9%86&hl=ar&gl=LB&ceid=LB:ar",
+    "language": "ar",
+    "region": "Lebanon",
+    "added": "2026-11-18"
+  },
+  {
+    "name": "Indicator - Brent & WTI Crude",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%22Brent+crude%22+OR+%22WTI+crude%22+price&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "International",
+    "added": "2026-11-18"
+  },
+  {
+    "name": "Indicator - Oil Price (Arabic)",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%D8%B3%D8%B9%D8%B1+%D8%A8%D8%B1%D9%85%D9%8A%D9%84+%D8%A7%D9%84%D9%86%D9%81%D8%B7+%D8%A8%D8%B1%D9%86%D8%AA&hl=ar&gl=LB&ceid=LB:ar",
+    "language": "ar",
+    "region": "Middle East",
+    "added": "2026-11-18"
+  },
+  {
+    "name": "Indicator - Lebanon Fuel Prices",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+Lebanon+fuel+prices+gasoline+diesel&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "Lebanon",
+    "added": "2026-11-18"
+  },
+  {
+    "name": "Indicator - Lebanon Fuel Prices (Arabic)",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1+%D8%A7%D9%84%D9%85%D8%AD%D8%B1%D9%88%D9%82%D8%A7%D8%AA+%D9%84%D8%A8%D9%86%D8%A7%D9%86+%D8%B5%D9%81%D9%8A%D8%AD%D8%A9+%D8%A7%D9%84%D8%A8%D9%86%D8%B2%D9%8A%D9%86&hl=ar&gl=LB&ceid=LB:ar",
+    "language": "ar",
+    "region": "Lebanon",
+    "added": "2026-11-18"
+  },
+  {
+    "name": "Indicator - Global Fuel Prices",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%22gasoline+prices%22+OR+%22diesel+prices%22+OR+%22fuel+prices%22+global&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "International",
+    "added": "2026-11-18"
+  },
+  {
+    "name": "Indicator - OPEC+ Output",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%22OPEC%2B%22+output+OR+production&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "International",
+    "added": "2026-11-18"
+  },
+  {
+    "name": "Indicator - OPEC+ Output (Arabic)",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%D8%A3%D9%88%D8%A8%D9%83%2B+%D8%A5%D9%86%D8%AA%D8%A7%D8%AC+%D8%A7%D9%84%D9%86%D9%81%D8%B7&hl=ar&gl=SA&ceid=SA:ar",
+    "language": "ar",
+    "region": "Middle East",
+    "added": "2026-11-18"
+  },
+  {
+    "name": "Indicator - Lebanese Pound Rate",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%22Lebanese+pound%22+OR+%22Lebanese+lira%22+OR+%22Banque+du+Liban%22+dollar&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "Lebanon",
+    "added": "2026-11-18"
+  },
+  {
+    "name": "Indicator - Lebanese Pound Rate (Arabic)",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%D8%B3%D8%B9%D8%B1+%D8%B5%D8%B1%D9%81+%D8%A7%D9%84%D8%AF%D9%88%D9%84%D8%A7%D8%B1+%D9%81%D9%8A+%D9%84%D8%A8%D9%86%D8%A7%D9%86+%D8%A7%D9%84%D9%84%D9%8A%D8%B1%D8%A9&hl=ar&gl=LB&ceid=LB:ar",
+    "language": "ar",
+    "region": "Lebanon",
+    "added": "2026-11-18"
+  },
+  {
+    "name": "Indicator - Strait of Hormuz",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%22Strait+of+Hormuz%22&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "Middle East",
+    "added": "2026-11-18"
+  },
+  {
+    "name": "Indicator - Strait of Hormuz (Arabic)",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%D9%85%D8%B6%D9%8A%D9%82+%D9%87%D8%B1%D9%85%D8%B2&hl=ar&gl=LB&ceid=LB:ar",
+    "language": "ar",
+    "region": "Middle East",
+    "added": "2026-11-18"
+  },
+  {
+    "name": "Indicator - Bab el-Mandeb & Red Sea Shipping",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%22Bab+el-Mandeb%22+OR+%22Red+Sea+shipping%22&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "Middle East",
+    "added": "2026-11-18"
+  },
+  {
+    "name": "Indicator - Bab el-Mandeb (Arabic)",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%D8%A8%D8%A7%D8%A8+%D8%A7%D9%84%D9%85%D9%86%D8%AF%D8%A8+%D8%A7%D9%84%D9%85%D9%84%D8%A7%D8%AD%D8%A9+%D8%A7%D9%84%D8%A8%D8%AD%D8%B1+%D8%A7%D9%84%D8%A3%D8%AD%D9%85%D8%B1&hl=ar&gl=LB&ceid=LB:ar",
+    "language": "ar",
+    "region": "Middle East",
+    "added": "2026-11-18"
+  },
+  {
+    "name": "Indicator - Suez Canal Traffic",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%22Suez+Canal%22+transits+OR+revenue+OR+traffic&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "Egypt",
+    "added": "2026-11-18"
+  },
+  {
+    "name": "Indicator - Suez Canal Traffic (Arabic)",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%D9%82%D9%86%D8%A7%D8%A9+%D8%A7%D9%84%D8%B3%D9%88%D9%8A%D8%B3+%D8%A5%D9%8A%D8%B1%D8%A7%D8%AF%D8%A7%D8%AA+%D8%B9%D8%A8%D9%88%D8%B1&hl=ar&gl=EG&ceid=EG:ar",
+    "language": "ar",
+    "region": "Egypt",
+    "added": "2026-11-18"
+  },
+  {
+    "name": "Indicator - Regional Currencies",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%22Iranian+rial%22+OR+%22Egyptian+pound%22+OR+%22Turkish+lira%22+OR+%22Syrian+pound%22+exchange+rate&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "Middle East",
+    "added": "2026-11-18"
+  },
+  {
+    "name": "Indicator - Egyptian Pound (Arabic)",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%D8%B3%D8%B9%D8%B1+%D8%A7%D9%84%D8%AC%D9%86%D9%8A%D9%87+%D8%A7%D9%84%D9%85%D8%B5%D8%B1%D9%8A+%D9%85%D9%82%D8%A7%D8%A8%D9%84+%D8%A7%D9%84%D8%AF%D9%88%D9%84%D8%A7%D8%B1&hl=ar&gl=EG&ceid=EG:ar",
+    "language": "ar",
+    "region": "Egypt",
+    "added": "2026-11-18"
+  },
+  {
+    "name": "Indicator - Syrian Pound (Arabic)",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%D8%B3%D8%B9%D8%B1+%D8%B5%D8%B1%D9%81+%D8%A7%D9%84%D9%84%D9%8A%D8%B1%D8%A9+%D8%A7%D9%84%D8%B3%D9%88%D8%B1%D9%8A%D8%A9+%D8%A7%D9%84%D8%AF%D9%88%D9%84%D8%A7%D8%B1&hl=ar&gl=LB&ceid=LB:ar",
+    "language": "ar",
+    "region": "Syria",
+    "added": "2026-11-18"
+  },
+  {
+    "name": "Indicator - Iranian Rial (Arabic)",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%D8%A7%D9%84%D8%B1%D9%8A%D8%A7%D9%84+%D8%A7%D9%84%D8%A5%D9%8A%D8%B1%D8%A7%D9%86%D9%8A+%D8%A7%D9%84%D8%AF%D9%88%D9%84%D8%A7%D8%B1&hl=ar&gl=LB&ceid=LB:ar",
+    "language": "ar",
+    "region": "Iran",
+    "added": "2026-11-18"
+  },
+  {
+    "name": "Indicator - Container Freight Rates",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%22container+rates%22+OR+%22freight+rates%22+OR+%22Drewry+World+Container+Index%22+OR+Freightos&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "International",
+    "added": "2026-11-18"
+  },
+  {
+    "name": "Indicator - Tanker Rates & War-Risk Insurance",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%22tanker+rates%22+OR+%22war+risk+insurance%22+Gulf+OR+%22Red+Sea%22&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "Middle East",
+    "added": "2026-11-18"
+  },
+  {
+    "name": "Indicator - Natural Gas & LNG Prices",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%22LNG+prices%22+OR+%22TTF+gas%22+OR+%22natural+gas+prices%22&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "International",
+    "added": "2026-11-18"
+  },
+  {
+    "name": "Indicator - Natural Gas & LNG (Arabic)",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1+%D8%A7%D9%84%D8%BA%D8%A7%D8%B2+%D8%A7%D9%84%D8%B7%D8%A8%D9%8A%D8%B9%D9%8A+%D8%A7%D9%84%D9%85%D8%B3%D8%A7%D9%84&hl=ar&gl=LB&ceid=LB:ar",
+    "language": "ar",
+    "region": "Middle East",
+    "added": "2026-11-18"
+  },
+  {
+    "name": "Indicator - Lebanon Food Prices",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+Lebanon+%22food+prices%22+OR+WFP+OR+%22food+basket%22&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "Lebanon",
+    "added": "2026-11-18"
+  },
+  {
+    "name": "Indicator - Lebanon Food Prices (Arabic)",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1+%D8%A7%D9%84%D9%85%D9%88%D8%A7%D8%AF+%D8%A7%D9%84%D8%BA%D8%B0%D8%A7%D8%A6%D9%8A%D8%A9+%D9%84%D8%A8%D9%86%D8%A7%D9%86&hl=ar&gl=LB&ceid=LB:ar",
+    "language": "ar",
+    "region": "Lebanon",
+    "added": "2026-11-18"
+  },
+  {
+    "name": "Indicator - Wheat Prices",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%22wheat+prices%22+OR+%22wheat+imports%22+Lebanon+OR+Egypt+OR+%22Middle+East%22&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "Middle East",
+    "added": "2026-11-18"
+  },
+  {
+    "name": "Indicator - Wheat (Arabic)",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%D8%A7%D9%84%D9%82%D9%85%D8%AD+%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1+%D8%A7%D8%B3%D8%AA%D9%8A%D8%B1%D8%A7%D8%AF+%D9%84%D8%A8%D9%86%D8%A7%D9%86&hl=ar&gl=LB&ceid=LB:ar",
+    "language": "ar",
+    "region": "Lebanon",
+    "added": "2026-11-18"
+  },
+  {
+    "name": "Indicator - Lebanon Electricity Supply",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%22Electricite+du+Liban%22+OR+%22EDL%22+power+supply+Lebanon&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "Lebanon",
+    "added": "2026-11-18"
+  },
+  {
+    "name": "Indicator - Lebanon Electricity (Arabic)",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%D9%83%D9%87%D8%B1%D8%A8%D8%A7%D8%A1+%D9%84%D8%A8%D9%86%D8%A7%D9%86+%D8%B3%D8%A7%D8%B9%D8%A7%D8%AA+%D8%A7%D9%84%D8%AA%D8%BA%D8%B0%D9%8A%D8%A9&hl=ar&gl=LB&ceid=LB:ar",
+    "language": "ar",
+    "region": "Lebanon",
+    "added": "2026-11-18"
+  },
+  {
+    "name": "Indicator - Lebanon Generator Tariff (Arabic)",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%D8%AA%D8%B3%D8%B9%D9%8A%D8%B1%D8%A9+%D8%A7%D9%84%D9%85%D9%88%D9%84%D8%AF%D8%A7%D8%AA+%D8%A7%D9%84%D8%AE%D8%A7%D8%B5%D8%A9+%D9%84%D8%A8%D9%86%D8%A7%D9%86&hl=ar&gl=LB&ceid=LB:ar",
+    "language": "ar",
+    "region": "Lebanon",
+    "added": "2026-11-18"
+  },
+  {
+    "name": "Indicator - Conflict Event Data",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+ACLED+%22Middle+East%22+OR+Lebanon+OR+Syria+OR+Yemen&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "Middle East",
+    "added": "2026-11-18"
+  },
+  {
+    "name": "Indicator - Airspace Closures & Flights",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+airspace+closed+OR+%22flights+cancelled%22+Middle+East+OR+Beirut+OR+Gulf&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "Middle East",
+    "added": "2026-11-18"
+  },
+  {
+    "name": "Indicator - Airspace & Beirut Airport (Arabic)",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%D8%A5%D8%BA%D9%84%D8%A7%D9%82+%D8%A7%D9%84%D9%85%D8%AC%D8%A7%D9%84+%D8%A7%D9%84%D8%AC%D9%88%D9%8A+%D8%A5%D9%84%D8%BA%D8%A7%D8%A1+%D8%B1%D8%AD%D9%84%D8%A7%D8%AA+%D9%85%D8%B7%D8%A7%D8%B1+%D8%A8%D9%8A%D8%B1%D9%88%D8%AA&hl=ar&gl=LB&ceid=LB:ar",
+    "language": "ar",
+    "region": "Lebanon",
+    "added": "2026-11-18"
+  },
+  {
+    "name": "Indicator - Gulf Stock Markets",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+Tadawul+OR+%22Abu+Dhabi+index%22+OR+%22Dubai+index%22+OR+%22Qatar+index%22+stocks&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "Middle East",
+    "added": "2026-11-18"
+  },
+  {
+    "name": "Indicator - Gulf Stock Markets (Arabic)",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%D9%85%D8%A4%D8%B4%D8%B1+%D8%AA%D8%A7%D8%B3%D9%8A+%D8%A7%D9%84%D8%A3%D8%B3%D9%87%D9%85+%D8%A7%D9%84%D8%B3%D8%B9%D9%88%D8%AF%D9%8A%D8%A9+%D8%B3%D9%88%D9%82+%D8%AF%D8%A8%D9%8A&hl=ar&gl=SA&ceid=SA:ar",
+    "language": "ar",
+    "region": "Middle East",
+    "added": "2026-11-18"
+  },
+  {
+    "name": "Indicator - Lebanon Eurobonds",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+Lebanon+Eurobonds+OR+%22Lebanese+Eurobonds%22+OR+%22Lebanon+bonds%22&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "Lebanon",
+    "added": "2026-11-18"
+  },
+  {
+    "name": "Indicator - Lebanon Eurobonds (Arabic)",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%D8%B3%D9%86%D8%AF%D8%A7%D8%AA+%D8%A7%D9%84%D9%8A%D9%88%D8%B1%D9%88%D8%A8%D9%88%D9%86%D8%AF%D8%B2+%D9%84%D8%A8%D9%86%D8%A7%D9%86&hl=ar&gl=LB&ceid=LB:ar",
+    "language": "ar",
+    "region": "Lebanon",
+    "added": "2026-11-18"
+  },
+  {
+    "name": "Indicator - Regional Earthquakes",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+earthquake+magnitude+Lebanon+OR+Turkey+OR+Iran+OR+Syria&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "Middle East",
+    "added": "2026-11-18"
+  },
+  {
+    "name": "Indicator - Regional Earthquakes (Arabic)",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%D9%87%D8%B2%D8%A9+%D8%A3%D8%B1%D8%B6%D9%8A%D8%A9+%D8%B2%D9%84%D8%B2%D8%A7%D9%84+%D8%A8%D9%82%D9%88%D8%A9&hl=ar&gl=LB&ceid=LB:ar",
+    "language": "ar",
+    "region": "Middle East",
+    "added": "2026-11-18"
+  },
+  {
+    "name": "Indicator - Lebanon Inflation (CPI)",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+Lebanon+inflation+%22consumer+price+index%22+OR+CPI&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "Lebanon",
+    "added": "2026-11-18"
+  },
+  {
+    "name": "Indicator - Lebanon Inflation (Arabic)",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%D8%A7%D9%84%D8%AA%D8%B6%D8%AE%D9%85+%D9%84%D8%A8%D9%86%D8%A7%D9%86+%D9%85%D8%A4%D8%B4%D8%B1+%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1+%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%87%D9%84%D8%A7%D9%83&hl=ar&gl=LB&ceid=LB:ar",
+    "language": "ar",
+    "region": "Lebanon",
+    "added": "2026-11-18"
+  },
+  {
+    "name": "Event - Leaders' Speeches",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%22televised+address%22+OR+%22televised+speech%22+OR+%22will+deliver+a+speech%22+OR+%22address+the+nation%22+president+OR+%22prime+minister%22+OR+leader&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "Middle East",
+    "added": "2026-11-19"
+  },
+  {
+    "name": "Event - Upcoming Speeches (Arabic)",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%D9%8A%D9%84%D9%82%D9%8A+%D9%83%D9%84%D9%85%D8%A9&hl=ar&gl=LB&ceid=LB:ar",
+    "language": "ar",
+    "region": "Middle East",
+    "added": "2026-11-19"
+  },
+  {
+    "name": "Event - Anticipated Speeches (Arabic)",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%D9%83%D9%84%D9%85%D8%A9+%D9%85%D8%B1%D8%AA%D9%82%D8%A8%D8%A9&hl=ar&gl=LB&ceid=LB:ar",
+    "language": "ar",
+    "region": "Middle East",
+    "added": "2026-11-19"
+  },
+  {
+    "name": "Event - Lebanese President & PM Speeches (Arabic)",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%D9%83%D9%84%D9%85%D8%A9+%D8%B1%D8%A6%D9%8A%D8%B3+%D8%A7%D9%84%D8%AC%D9%85%D9%87%D9%88%D8%B1%D9%8A%D8%A9+OR+%D9%83%D9%84%D9%85%D8%A9+%D8%B1%D8%A6%D9%8A%D8%B3+%D8%A7%D9%84%D8%AD%D9%83%D9%88%D9%85%D8%A9+%D9%84%D8%A8%D9%86%D8%A7%D9%86&hl=ar&gl=LB&ceid=LB:ar",
+    "language": "ar",
+    "region": "Lebanon",
+    "added": "2026-11-19"
+  },
+  {
+    "name": "Event - Hezbollah Secretary-General Speech",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+Hezbollah+%22Secretary-General%22+speech+OR+address&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "Lebanon",
+    "added": "2026-11-19"
+  },
+  {
+    "name": "Event - Hezbollah Secretary-General Speech (Arabic)",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%D9%83%D9%84%D9%85%D8%A9+%D8%A7%D9%84%D8%A3%D9%85%D9%8A%D9%86+%D8%A7%D9%84%D8%B9%D8%A7%D9%85+%D9%84%D8%AD%D8%B2%D8%A8+%D8%A7%D9%84%D9%84%D9%87&hl=ar&gl=LB&ceid=LB:ar",
+    "language": "ar",
+    "region": "Lebanon",
+    "added": "2026-11-19"
+  },
+  {
+    "name": "Event - Iran Supreme Leader & President Speeches",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+Khamenei+OR+Pezeshkian+speech+OR+address&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "Iran",
+    "added": "2026-11-19"
+  },
+  {
+    "name": "Event - Lebanon Cabinet Sessions",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+Lebanon+cabinet+session+OR+meeting+agenda&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "Lebanon",
+    "added": "2026-11-19"
+  },
+  {
+    "name": "Event - Lebanon Cabinet Sessions (Arabic)",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%D8%AC%D9%84%D8%B3%D8%A9+%D9%85%D8%AC%D9%84%D8%B3+%D8%A7%D9%84%D9%88%D8%B2%D8%B1%D8%A7%D8%A1&hl=ar&gl=LB&ceid=LB:ar",
+    "language": "ar",
+    "region": "Lebanon",
+    "added": "2026-11-19"
+  },
+  {
+    "name": "Event - Lebanon Parliament Sessions",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+Lebanon+parliament+session+OR+vote+OR+%22legislative+session%22&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "Lebanon",
+    "added": "2026-11-19"
+  },
+  {
+    "name": "Event - Lebanon Parliament Sessions (Arabic)",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%D8%AC%D9%84%D8%B3%D8%A9+%D9%86%D9%8A%D8%A7%D8%A8%D9%8A%D8%A9&hl=ar&gl=LB&ceid=LB:ar",
+    "language": "ar",
+    "region": "Lebanon",
+    "added": "2026-11-19"
+  },
+  {
+    "name": "Event - Lebanon Budget Vote (Arabic)",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%D9%85%D9%86%D8%A7%D9%82%D8%B4%D8%A9+%D8%A7%D9%84%D9%85%D9%88%D8%A7%D8%B2%D9%86%D8%A9+%D9%85%D8%AC%D9%84%D8%B3+%D8%A7%D9%84%D9%86%D9%88%D8%A7%D8%A8+%D9%84%D8%A8%D9%86%D8%A7%D9%86&hl=ar&gl=LB&ceid=LB:ar",
+    "language": "ar",
+    "region": "Lebanon",
+    "added": "2026-11-19"
+  },
+  {
+    "name": "Event - Official Visits to Lebanon",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%22scheduled+to+meet%22+OR+%22will+visit%22+OR+%22expected+to+visit%22+OR+%22arrives+in%22+Lebanon+OR+Beirut&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "Lebanon",
+    "added": "2026-11-19"
+  },
+  {
+    "name": "Event - Anticipated Visits (Arabic)",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%D8%B2%D9%8A%D8%A7%D8%B1%D8%A9+%D9%85%D8%B1%D8%AA%D9%82%D8%A8%D8%A9&hl=ar&gl=LB&ceid=LB:ar",
+    "language": "ar",
+    "region": "Middle East",
+    "added": "2026-11-19"
+  },
+  {
+    "name": "Event - Envoy Visits",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+envoy+visit+Beirut+OR+Lebanon+OR+Damascus+OR+Tehran&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "Middle East",
+    "added": "2026-11-19"
+  },
+  {
+    "name": "Event - Envoy Visits (Arabic)",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%D9%8A%D8%B5%D9%84+%D8%A5%D9%84%D9%89+%D8%A8%D9%8A%D8%B1%D9%88%D8%AA+%D9%85%D9%88%D9%81%D8%AF&hl=ar&gl=LB&ceid=LB:ar",
+    "language": "ar",
+    "region": "Lebanon",
+    "added": "2026-11-19"
+  },
+  {
+    "name": "Event - Arab League & GCC Summits",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+summit+Arab+OR+GCC+OR+%22Arab+League%22&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "Middle East",
+    "added": "2026-11-19"
+  },
+  {
+    "name": "Event - Arab Summits (Arabic)",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%D8%A7%D9%84%D9%82%D9%85%D8%A9+%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9+OR+%D8%A7%D9%84%D9%82%D9%85%D8%A9+%D8%A7%D9%84%D8%AE%D9%84%D9%8A%D8%AC%D9%8A%D8%A9&hl=ar&gl=SA&ceid=SA:ar",
+    "language": "ar",
+    "region": "Middle East",
+    "added": "2026-11-19"
+  },
+  {
+    "name": "Event - UN Security Council Meetings",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%22Security+Council%22+meeting+Lebanon+OR+Gaza+OR+Iran+OR+Syria+OR+Yemen&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "International",
+    "added": "2026-11-19"
+  },
+  {
+    "name": "Event - UN Security Council (Arabic)",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%D8%AC%D9%84%D8%B3%D8%A9+%D9%85%D8%AC%D9%84%D8%B3+%D8%A7%D9%84%D8%A3%D9%85%D9%86+%D8%A7%D9%84%D8%AF%D9%88%D9%84%D9%8A&hl=ar&gl=LB&ceid=LB:ar",
+    "language": "ar",
+    "region": "International",
+    "added": "2026-11-19"
+  },
+  {
+    "name": "Event - Ceasefire & Negotiation Rounds",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%22round+of+talks%22+OR+%22negotiations%22+OR+%22ceasefire+talks%22+Gaza+OR+Lebanon+OR+Iran+OR+Israel&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "Middle East",
+    "added": "2026-11-19"
+  },
+  {
+    "name": "Event - Negotiation Rounds (Arabic)",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%D8%AC%D9%88%D9%84%D8%A9+%D9%85%D9%81%D8%A7%D9%88%D8%B6%D8%A7%D8%AA&hl=ar&gl=LB&ceid=LB:ar",
+    "language": "ar",
+    "region": "Middle East",
+    "added": "2026-11-19"
+  },
+  {
+    "name": "Event - OPEC+ Meetings",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+OPEC%2B+meeting&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "International",
+    "added": "2026-11-19"
+  },
+  {
+    "name": "Event - Central Bank Rate Decisions",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%22interest+rate+decision%22+OR+%22rate+decision%22+OR+%22holds+rates%22+OR+%22cuts+rates%22+central+bank&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "International",
+    "added": "2026-11-19"
+  },
+  {
+    "name": "Event - Central Bank Rate Decisions (Arabic)",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%D8%A7%D9%84%D8%A8%D9%86%D9%83+%D8%A7%D9%84%D9%85%D8%B1%D9%83%D8%B2%D9%8A+%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1+%D8%A7%D9%84%D9%81%D8%A7%D8%A6%D8%AF%D8%A9+%D8%A7%D8%AC%D8%AA%D9%85%D8%A7%D8%B9&hl=ar&gl=EG&ceid=EG:ar",
+    "language": "ar",
+    "region": "Middle East",
+    "added": "2026-11-19"
+  },
+  {
+    "name": "Event - IMF Missions",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+IMF+mission+OR+%22staff-level+agreement%22+Lebanon+OR+Egypt+OR+Jordan+OR+Iraq&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "Middle East",
+    "added": "2026-11-19"
+  },
+  {
+    "name": "Event - IMF Missions (Arabic)",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%D8%A8%D8%B9%D8%AB%D8%A9+%D8%B5%D9%86%D8%AF%D9%88%D9%82+%D8%A7%D9%84%D9%86%D9%82%D8%AF+%D8%A7%D9%84%D8%AF%D9%88%D9%84%D9%8A&hl=ar&gl=LB&ceid=LB:ar",
+    "language": "ar",
+    "region": "Middle East",
+    "added": "2026-11-19"
+  },
+  {
+    "name": "Event - Regional Election Dates",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+election+date+OR+%22elections+will+be+held%22+Lebanon+OR+Iraq+OR+Iran+OR+Israel+OR+Egypt&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "Middle East",
+    "added": "2026-11-19"
+  },
+  {
+    "name": "Event - Election Dates (Arabic)",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%D9%85%D9%88%D8%B9%D8%AF+%D8%A7%D9%84%D8%A7%D9%86%D8%AA%D8%AE%D8%A7%D8%A8%D8%A7%D8%AA&hl=ar&gl=LB&ceid=LB:ar",
+    "language": "ar",
+    "region": "Middle East",
+    "added": "2026-11-19"
+  },
+  {
+    "name": "Event - Lebanon Elections (Arabic)",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%D8%A7%D9%84%D8%A7%D9%86%D8%AA%D8%AE%D8%A7%D8%A8%D8%A7%D8%AA+%D8%A7%D9%84%D9%86%D9%8A%D8%A7%D8%A8%D9%8A%D8%A9+OR+%D8%A7%D9%84%D8%A7%D9%86%D8%AA%D8%AE%D8%A7%D8%A8%D8%A7%D8%AA+%D8%A7%D9%84%D8%A8%D9%84%D8%AF%D9%8A%D8%A9+%D9%84%D8%A8%D9%86%D8%A7%D9%86&hl=ar&gl=LB&ceid=LB:ar",
+    "language": "ar",
+    "region": "Lebanon",
+    "added": "2026-11-19"
+  },
+  {
+    "name": "Event - Commemorations & Anniversaries",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+anniversary+commemoration+Lebanon+OR+Beirut+OR+Gaza+OR+Iran&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "Middle East",
+    "added": "2026-11-19"
+  },
+  {
+    "name": "Event - Commemorations & Anniversaries (Arabic)",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%D8%B0%D9%83%D8%B1%D9%89+%D8%A5%D8%AD%D9%8A%D8%A7%D8%A1+%D9%85%D9%87%D8%B1%D8%AC%D8%A7%D9%86&hl=ar&gl=LB&ceid=LB:ar",
+    "language": "ar",
+    "region": "Middle East",
+    "added": "2026-11-19"
+  },
+  {
+    "name": "Event - Protests & Strikes Announced",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%22called+for+protests%22+OR+%22general+strike%22+OR+%22sit-in%22+Lebanon+OR+Iraq+OR+Iran+OR+Israel&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "Middle East",
+    "added": "2026-11-19"
+  },
+  {
+    "name": "Event - Protests & Strikes Announced (Arabic)",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%D8%AF%D8%B9%D9%88%D8%A9+%D8%A5%D9%84%D9%89+%D8%A7%D8%B9%D8%AA%D8%B5%D8%A7%D9%85+OR+%D8%A5%D8%B6%D8%B1%D8%A7%D8%A8+%D8%B9%D8%A7%D9%85&hl=ar&gl=LB&ceid=LB:ar",
+    "language": "ar",
+    "region": "Middle East",
+    "added": "2026-11-19"
+  },
+  {
+    "name": "Indicator - Silver Price",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%22silver+price%22+ounce&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "International",
+    "added": "2026-11-25"
+  },
+  {
+    "name": "Indicator - Silver Price (Arabic)",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%D8%B3%D8%B9%D8%B1+%D8%A7%D9%84%D9%81%D8%B6%D8%A9+%D8%A7%D9%84%D8%A3%D9%88%D9%86%D8%B5%D8%A9&hl=ar&gl=LB&ceid=LB:ar",
+    "language": "ar",
+    "region": "International",
+    "added": "2026-11-25"
+  },
+  {
+    "name": "Indicator - Copper Price",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%22copper+price%22+OR+%22copper+prices%22+LME+OR+Comex&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "International",
+    "added": "2026-11-25"
+  },
+  {
+    "name": "Indicator - Iron Ore & Steel Prices",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%22iron+ore+prices%22+OR+%22iron+ore+futures%22+OR+%22steel+prices%22&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "International",
+    "added": "2026-11-25"
+  },
+  {
+    "name": "Indicator - Grain Futures (Wheat, Corn, Soybeans)",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+wheat+OR+corn+OR+soybeans+futures+bushel+Chicago&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "International",
+    "added": "2026-11-25"
+  },
+  {
+    "name": "Indicator - Henry Hub Natural Gas",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%22Henry+Hub%22+natural+gas+futures&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "International",
+    "added": "2026-11-25"
+  },
+  {
+    "name": "Indicator - Dollar Index & EUR/USD",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%22dollar+index%22+OR+DXY+OR+%22EUR%2FUSD%22&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "International",
+    "added": "2026-11-25"
+  },
+  {
+    "name": "Indicator - Dollar Index & Euro (Arabic)",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%D9%85%D8%A4%D8%B4%D8%B1+%D8%A7%D9%84%D8%AF%D9%88%D9%84%D8%A7%D8%B1+%D8%A7%D9%84%D9%8A%D9%88%D8%B1%D9%88+%D8%B3%D8%B9%D8%B1+%D8%A7%D9%84%D8%B5%D8%B1%D9%81&hl=ar&gl=LB&ceid=LB:ar",
+    "language": "ar",
+    "region": "International",
+    "added": "2026-11-25"
+  },
+  {
+    "name": "Indicator - US Stock Indexes",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%22S%26P+500%22+OR+%22Dow+Jones%22+OR+Nasdaq+close&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "International",
+    "added": "2026-11-25"
+  },
+  {
+    "name": "Indicator - US Stock Indexes (Arabic)",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%D9%88%D9%88%D9%84+%D8%B3%D8%AA%D8%B1%D9%8A%D8%AA+%D8%AF%D8%A7%D9%88+%D8%AC%D9%88%D9%86%D8%B2+%D9%86%D8%A7%D8%B3%D8%AF%D8%A7%D9%83&hl=ar&gl=LB&ceid=LB:ar",
+    "language": "ar",
+    "region": "International",
+    "added": "2026-11-25"
+  },
+  {
+    "name": "Indicator - US 10-Year Treasury Yield",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%2210-year+Treasury+yield%22&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "International",
+    "added": "2026-11-25"
+  },
+  {
+    "name": "Indicator - VIX Volatility Index",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+VIX+%22volatility+index%22+OR+%22fear+gauge%22&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "International",
+    "added": "2026-11-25"
+  },
+  {
+    "name": "Indicator - Bitcoin Price",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+bitcoin+price&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "International",
+    "added": "2026-11-25"
+  },
+  {
+    "name": "Indicator - Bitcoin Price (Arabic)",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%D8%B3%D8%B9%D8%B1+%D8%A7%D9%84%D8%A8%D9%8A%D8%AA%D9%83%D9%88%D9%8A%D9%86&hl=ar&gl=LB&ceid=LB:ar",
+    "language": "ar",
+    "region": "International",
+    "added": "2026-11-25"
+  },
+  {
+    "name": "Indicator - Baltic Dry Index",
+    "url": "https://news.google.com/rss/search?q=when%3A7d+%22Baltic+Dry+Index%22+OR+%22Baltic+index%22+dry+bulk&hl=en-US&gl=US&ceid=US:en",
+    "language": "en",
+    "region": "International",
+    "added": "2026-11-25"
+  }
+]

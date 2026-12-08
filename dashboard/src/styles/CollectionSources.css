@@ -1,0 +1,182 @@
+/* Collection source management (/collection/sources), the project discovery
+   panel and the default-sources action. Builds on Collection.css; logical
+   properties so the layout mirrors in Arabic. */
+
+.sources-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.sources-toolbar label,
+.sources-form label,
+.sources-form fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: var(--text-sm);
+}
+
+.sources-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.sources-form fieldset {
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+  margin: 0;
+}
+
+.sources-form .sources-check {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.sources-form-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.sources-help {
+  color: var(--ink-3);
+  font-size: var(--text-xs);
+}
+
+.sources-table td {
+  vertical-align: top;
+}
+
+.sources-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sources-name .collection-muted {
+  overflow-wrap: anywhere;
+}
+
+.sources-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sources-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: var(--paper-sunken);
+  font-size: var(--text-xs);
+}
+
+.sources-chip button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--ink-3);
+  padding: 0;
+  line-height: 1;
+}
+
+.sources-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.sources-state--off {
+  color: var(--ink-3);
+}
+
+.sources-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  background: var(--negative-tint);
+  border-radius: 6px;
+}
+
+.sources-diagnostics {
+  border-inline-start: 3px solid var(--blue);
+}
+
+.discovery-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.discovery-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.discovery-group h3 {
+  margin: 0 0 0.25rem;
+  font-size: var(--text-md, 1rem);
+}
+
+.discovery-options {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+.discovery-options--rows {
+  flex-direction: column;
+}
+
+.discovery-options label {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+}
+
+.discovery-source {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.discovery-source .collection-muted {
+  overflow-wrap: anywhere;
+}
+
+.discovery-tag {
+  font-size: var(--text-2xs, 0.7rem);
+  color: var(--ink-3);
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  padding: 0 0.4rem;
+}
+
+.discovery-notice {
+  margin: 0;
+  color: var(--ember-ink);
+  font-size: var(--text-sm);
+}
+
+.discovery-success {
+  margin: 0;
+  color: var(--positive);
+  font-size: var(--text-sm);
+}
