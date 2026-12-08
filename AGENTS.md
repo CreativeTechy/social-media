@@ -4,21 +4,24 @@ This file provides guidance to Codex (Codex.ai/code) when working with code in t
 
 ## Required pull request workflow
 
-- Every feature or fix, including small fixes and urgent hotfixes, must have a pull request before merging.
-- Implement and test changes on a separate branch, open a PR containing the actual changes, and share its link for review before merging.
-- Never push feature or fix commits directly to `main` or bypass the PR with a local merge pushed to `main`.
-- A retrospective documentation PR is not a substitute for reviewing the implementation before it is merged.
-- Do not treat a request to fix, merge, or deploy as permission to skip this workflow. Merge and deployment still require user authorization.
+- Every feature or fix, including small fixes and urgent hotfixes, goes on its own branch and is reviewed as a pull request before merging. Never commit feature work directly on `main`.
+- Integration phases (see `docs/integration-map.md`) are developed on `feature/phase-NN-<name>` branches, each starting from the accepted previous phase.
+- Keep Git operations local. This repository has no remote yet; adding one, pushing, opening a PR, merging or deploying each require explicit user authorization. Check `git remote -v` before any publication.
+- Never create a branch with `codex` in its name.
 
-## Branch naming
+## Product
 
-- Never create a branch with `codex` in its name, including a `codex/` prefix.
+**strata-unified** merges two apps into one product: the offline document-analysis app (data-analysis, the baseline this repository was created from) and the online collector (strata-scraper). Both legacy repositories and their deployments stay untouched; this is an independent repository with its own Git history, Compose project (`strata-unified`), volumes and ports. `docs/integration-map.md` maps every feature of both apps to its destination and phase - read it before changing anything that touches routes, tables, permissions or jobs.
+
+**Offline analysis is the default.** Out of the box the app is document-only: uploads and JSONL imports go in, a local LLM (`LLM_PROVIDER=ollama`) analyzes them, and nothing fetches from the network except the configured LLM (and, opt-in, Hugging Face inference). Online collection (crawling, discovery, News Collector, Under Scope providers) is being ported in phases and is always an explicit opt-in: it must never be reachable, and must never receive uploaded text, evidence, private prompts or credentials, unless an operator enabled that specific feature.
+
+The rest of this file describes the code as inherited from data-analysis; sections are updated as each phase lands.
 
 ## Architecture
 
 Pipeline: uploaded document → text extraction → LLM splits it into articles → human review → AI analysis stage pipeline → Postgres → FastAPI → React dashboard.
 
-This is a fork of Strata Media with the entire online tier removed. There is no scraper, no `sources` table, no crawl scheduling, and no `/scrape` endpoint: everything the app analyzes is uploaded by the operator or imported from a JSONL export. `LLM_PROVIDER` defaults to `ollama` for the same reason - the documents being analyzed are exactly the kind of material that should not leave the machine. When touching anything here, the load-bearing assumption is **nothing fetches from the network except the configured LLM (and, opt-in, Hugging Face inference)**.
+Inherited baseline: data-analysis was a fork of Strata Media with the online tier removed. Until phase 02/03 land, this repository still has no scraper, no `sources` table, no crawl scheduling and no `/scrape` endpoint: everything analyzed is uploaded by the operator or imported from a JSONL export. `LLM_PROVIDER` defaults to `ollama` because the documents analyzed are exactly the material that should not leave the machine. The load-bearing assumption for the default configuration stays **nothing fetches from the network except the configured LLM (and, opt-in, Hugging Face inference)**; online collection only ever runs when explicitly enabled.
 
 - `backend/services/documents/extraction.py` - shared text extraction for both document domains: text layer where the file has one, OCR (pytesseract) where it doesn't.
 - `backend/services/projects/project_documents_store.py` / `project_document_articles.py` - opinion-monitor documents: upload → extract → LLM-split into candidate articles → approve → materialize into `articles` and queue analysis. An approved candidate's article gets `source` = the document's filename and `source_url` = `document://project-document/<document_id>`, so every article split out of the same file groups under it (that is what the Articles page's document filter and the keyword-existence document filter read); `url` stays per-article because it is the unique key.
@@ -58,7 +61,7 @@ npm run lint      # eslint .
 ```
 
 Podman (full stack from repo root): `podman compose up --build -d` - see README's "Podman Deployment" (the compose provider must honor `depends_on: condition: service_healthy`: Docker Compose v2, or podman-compose >= 1.3).
-- Public app on `:8213` (nginx), backend proxied at `/api`, Adminer on `:8084`, Postgres in `db`, local LLM in `ollama` (+ one-shot `ollama-pull`).
+- Public app on `:8313` (nginx), backend proxied at `/api`, Adminer on `:8184` (ports chosen so the stack can run beside the legacy apps on 8211/8083 and 8213/8084), Postgres in `db`, local LLM in `ollama` (+ one-shot `ollama-pull`).
 - Backend container reads `backend/.env`. Point `OLLAMA_CHAT_BASE_URL` at `http://ollama:11434/v1/chat/completions` there - a localhost URL resolves to the backend container itself.
 
 ## Constraints

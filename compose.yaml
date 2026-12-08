@@ -1,3 +1,8 @@
+# Compose project name: fixes the container/network/volume prefix so this
+# stack never shares state with a data-analysis or strata-scraper deployment
+# on the same host, whatever directory it is checked out in.
+name: strata-unified
+
 services:
   db:
     image: docker.io/library/postgres:18.6
@@ -9,15 +14,14 @@ services:
       - ./backend/.env
     # The 18+ image keeps its data in a major-versioned subdirectory
     # (/var/lib/postgresql/18/docker), so the volume mounts the parent - not
-    # /var/lib/postgresql/data as it did for 16. The volume is `pgdata18`, never
-    # the old `pgdata`: PG 18 can't open those 16 files (the db would never
-    # become healthy), and an existing deployment's data already lives in
-    # `pgdata18`. scripts/upgrade-postgres-18.sh copies a 16 database across.
+    # /var/lib/postgresql/data as it did for 16. The volume names carry a
+    # `unified-` prefix (on top of the project-name prefix) so they cannot be
+    # mistaken for, or mounted by, either legacy app's volumes.
     # schema.sql seeds a brand-new volume through the image's initdb hook (the
     # path is the image's own name for it). :Z relabels it for this container
     # on SELinux hosts; it is a no-op where SELinux is off.
     volumes:
-      - pgdata18:/var/lib/postgresql
+      - unified-pgdata:/var/lib/postgresql
       - ./backend/schema.sql:/docker-entrypoint-initdb.d/001-schema.sql:ro,Z
     # Over TCP on purpose: while initdb runs schema.sql on a fresh volume the
     # image starts a temporary server that listens on the Unix socket only, so
@@ -39,7 +43,7 @@ services:
     environment:
       ADMINER_DEFAULT_SERVER: db
     ports:
-      - "8084:8080"
+      - "8184:8080"
     restart: unless-stopped
 
   backend:
@@ -61,7 +65,7 @@ services:
     # the checkout.
     volumes:
       - ./storage:/app/storage:z
-      - hf-cache:/root/.cache/huggingface
+      - unified-hf-cache:/root/.cache/huggingface
     restart: unless-stopped
 
   # The local LLM every AI feature runs against by default. Set
@@ -74,7 +78,7 @@ services:
   ollama:
     image: docker.io/ollama/ollama:latest
     volumes:
-      - ollama-data:/root/.ollama
+      - unified-ollama-data:/root/.ollama
     expose:
       - "11434"
     healthcheck:
@@ -85,7 +89,7 @@ services:
     restart: unless-stopped
 
   # One-shot: pulls OLLAMA_CHAT_MODEL (backend/.env, default llama3.1) into
-  # the `ollama-data` volume once the server is healthy, then exits. Re-run
+  # the `unified-ollama-data` volume once the server is healthy, then exits. Re-run
   # via `podman compose up ollama-pull` after changing the model -
   # already-pulled models are a no-op.
   ollama-pull:
@@ -119,7 +123,7 @@ services:
       - backend
       - frontend
     ports:
-      - "8213:80"
+      - "8313:80"
     # Offline basemap tiles for the news map (dashboard /map) - see
     # nginx/default.conf's /map-tiles/ location. Optional: without a
     # .pmtiles file here the map falls back to the bundled country outlines.
@@ -130,6 +134,6 @@ services:
     restart: unless-stopped
 
 volumes:
-  pgdata18:
-  hf-cache:
-  ollama-data:
+  unified-pgdata:
+  unified-hf-cache:
+  unified-ollama-data:

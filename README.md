@@ -1,13 +1,19 @@
-# Strata - Document Analysis
+# Strata Unified
 
-Strata analyzes documents you upload. Nothing is fetched from the web: files go
-in, a local LLM reads them, and the dashboard reports what people are saying,
-which topics repeat, and what competitors are up to.
+One product for document analysis and online collection, built from two
+legacy apps: **data-analysis** (offline document analysis - the baseline this
+repository was created from) and **strata-scraper** (online collection). See
+`docs/integration-map.md` for where every feature of both apps lands, and in
+which phase.
 
-It is a fork of Strata Media (a crawler-fed media-intelligence product) with the
-entire online tier removed - no scraper, no sources, no scheduled crawls - and
-`ollama` as the default LLM provider, so the documents being analyzed never
-leave the operator's machine.
+**Default configuration is offline / document-only.** Files go in, a local LLM
+reads them, and the dashboard reports what people are saying, which topics
+repeat, and what competitors are up to. Nothing is fetched from the web unless
+an operator enables an online collection feature explicitly.
+
+Development happens on feature branches with a pull request per change (see
+`AGENTS.md`). The repository has no remote configured; publishing it is a
+separate, explicitly authorized step.
 
 ## Pipeline
 
@@ -288,17 +294,15 @@ podman compose up --build -d
 
 - `db` runs PostgreSQL 18, created from the `POSTGRES_*` credentials in
   `backend/.env` (the same file the backend reads them from). Its data lives
-  in the `pgdata18` volume, and a new volume is initialized from
-  `backend/schema.sql`. A deployment still holding PostgreSQL 16 data in the
-  old `pgdata` volume must run `bash scripts/upgrade-postgres-18.sh` once
-  before `podman compose up` - it dumps 16, restores into `pgdata18` and
-  checks per-table row counts, never modifying `pgdata`. Podman and Docker
-  keep separate volume stores: the script uses Podman when it is installed,
-  and `CONTAINER_ENGINE=docker` points it at a Docker host's volumes.
+  in the `unified-pgdata` volume, and a new volume is initialized from
+  `backend/schema.sql`. The compose project is named `strata-unified`, so its
+  containers, network and volumes never collide with a data-analysis or
+  strata-scraper stack on the same host. Legacy data is brought across by the
+  migration tooling (phase 07), never by mounting a legacy volume.
 - `backend` runs the FastAPI API and starts once `db` reports healthy
 - `frontend` builds the React dashboard
-- `nginx` exposes the public app on port 8213
-- `adminer` provides a database UI on port 8084
+- `nginx` exposes the public app on port 8313
+- `adminer` provides a database UI on port 8184
 - `ollama` runs the local LLM, with a one-shot `ollama-pull` job that fetches
   `OLLAMA_CHAT_MODEL` once the server is healthy (several GB on the first
   run). To skip it, for example when `OLLAMA_CHAT_BASE_URL` points at a remote
@@ -319,10 +323,10 @@ any `extra_hosts` entry.
 
 ### What runs where
 
-- Public app: `http://localhost:8213/`
-- Adminer: `http://localhost:8084/` (System `PostgreSQL`, Server `db`, then the
+- Public app: `http://localhost:8313/`
+- Adminer: `http://localhost:8184/` (System `PostgreSQL`, Server `db`, then the
   `POSTGRES_USER`/`POSTGRES_PASSWORD`/`POSTGRES_DB` from `backend/.env` - all
-  `strata` by default)
+  `strata_unified` by default)
 - Backend API: proxied through nginx at `/api`
 - Database: `db:5432` inside the compose network (not published to the host)
 
