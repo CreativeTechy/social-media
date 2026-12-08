@@ -55,6 +55,11 @@ def _source(db, project_ids, url="https://feed.example.com/rss", name="Example F
 def _run(project_id):
     from services.collection import runs_store
 
+    # A project has at most one active run (collection_runs_one_active_per_project):
+    # finish the previous one, as the worker would have, before starting the next.
+    previous = runs_store.active_run_for_project(project_id, include_stale=True)
+    if previous:
+        runs_store.update_run(previous["id"], status="success", stage="done")
     run = runs_store.create_run(project_id)
     runs_store.update_run(run["id"], status="running", stage="collect")
     return run
@@ -123,19 +128,20 @@ class TestIngestionContract:
     def test_concurrent_ingestion_of_one_url_yields_one_article(self, cdb):
         from services.collection.ingest import ingest_article
 
-        pid = _project(cdb, "P1")
-        source = _source(cdb, [pid])
-        runs = [_run(pid) for _ in range(4)]
+        # Four projects collect the same feed at once: one active run each.
+        pids = [_project(cdb, f"P{n}") for n in range(1, 5)]
+        source = _source(cdb, pids)
+        runs = [_run(pid) for pid in pids]
         results, errors = [], []
 
-        def worker(run_id):
+        def worker(pid, run_id):
             try:
                 for _ in range(3):  # each run also retries its own delivery
                     results.append(ingest_article(pid, run_id, source, _item()))
             except Exception as exc:  # pragma: no cover - surfaced below
                 errors.append(exc)
 
-        threads = [threading.Thread(target=worker, args=(run["id"],)) for run in runs]
+        threads = [threading.Thread(target=worker, args=(pid, run["id"])) for pid, run in zip(pids, runs)]
         for t in threads:
             t.start()
         for t in threads:
@@ -145,9 +151,9 @@ class TestIngestionContract:
         assert cdb.fetch_one("select count(*) as n from articles")["n"] == 1
         assert len({r.article_id for r in results}) == 1
         assert sum(r.outcome == "new" for r in results) == 1
-        # One observation per run, retries collapsed.
+        # One observation per run, retries collapsed; one link per project.
         assert cdb.fetch_one("select count(*) as n from collection_observations")["n"] == 4
-        assert cdb.fetch_one("select count(*) as n from article_projects")["n"] == 1
+        assert cdb.fetch_one("select count(*) as n from article_projects")["n"] == 4
 
     def test_one_url_in_two_projects(self, cdb):
         from services.collection.ingest import ingest_article
