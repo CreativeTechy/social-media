@@ -22,10 +22,14 @@ not exist in the importing database.
 
 from __future__ import annotations
 
+import logging
 from itertools import islice
 
 import config
 import db
+
+
+logger = logging.getLogger(__name__)
 
 
 def chunked(iterable, size):
@@ -53,6 +57,7 @@ def collection_origins(article_ids) -> dict:
     except Exception:
         # A database without migration 0075 yet: export without it rather
         # than failing the whole export.
+        logger.warning("collection origin lookup failed; exporting without it", exc_info=True)
         return {}
     return {int(row["article_id"]): portable_origin(row) for row in rows}
 

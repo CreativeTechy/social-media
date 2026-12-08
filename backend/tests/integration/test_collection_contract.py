@@ -16,6 +16,7 @@ import threading
 from pathlib import Path
 
 import pytest
+from fastapi import Request
 
 pytestmark = pytest.mark.skipif(
     not os.environ.get("TEST_DATABASE_URL", "").strip(),
@@ -232,7 +233,7 @@ class TestIngestionContract:
         cdb.execute(
             "update article_projects set manual_relevance_override = 'exclude', manual_relevance_reason = 'off topic' "
             "where article_id = %s and project_id = %s", (a.article_id, p1))
-        remove_article_from_project(p2, a.article_id, actor={"id": None, "username": "tester"})
+        remove_article_from_project(p2, a.article_id, actor="tester")
 
         r1 = ingest_article(p1, _run(p1)["id"], source, _item())
         r2 = ingest_article(p2, _run(p2)["id"], source, _item())
@@ -341,7 +342,7 @@ class TestAccessControl:
         import main
         from services.auth import auth, users_store
 
-        def fake_current_user(request):
+        def fake_current_user(request: Request):
             user_id = request.headers.get("X-Test-User")
             if not user_id:
                 from fastapi import HTTPException
