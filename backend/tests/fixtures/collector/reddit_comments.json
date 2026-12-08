@@ -1,0 +1,15 @@
+[
+  {"kind": "Listing", "data": {"children": [
+    {"kind": "t3", "data": {"id": "abc", "permalink": "/r/lebanon/comments/abc/port_reopens/", "title": "Port reopens after the storm"}}
+  ]}},
+  {"kind": "Listing", "data": {"children": [
+    {"kind": "t1", "data": {"id": "c1", "subreddit": "lebanon", "body": "Finally, the fuel queue might shrink.",
+      "author": "commenter", "link_title": "Port reopens after the storm", "created_utc": 1796018460,
+      "replies": {"kind": "Listing", "data": {"children": [
+        {"kind": "t1", "data": {"id": "c2", "subreddit": "lebanon", "body": "Not before next week.",
+          "author": "replier", "created_utc": 1796018520, "replies": ""}}
+      ]}}}},
+    {"kind": "t1", "data": {"id": "c3", "body": "[removed]", "created_utc": 1796018600}},
+    {"kind": "more", "data": {"count": 4}}
+  ]}}
+]

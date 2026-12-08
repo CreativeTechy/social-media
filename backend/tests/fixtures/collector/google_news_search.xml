@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/"><channel><generator>NFE/5.0</generator>
+<title>"northern port" - Google News</title><link>https://news.google.com/search?q=northern+port</link>
+<language>en-US</language><description>Google News</description>
+<item><title>Harbour authority reopens the northern port - Coast News</title>
+<link>https://news.google.com/rss/articles/CBMiAAA?oc=5</link>
+<guid isPermaLink="false">CBMiAAA</guid><pubDate>Mon, 30 Nov 2026 06:15:00 GMT</pubDate>
+<description>Harbour authority reopens the northern port</description>
+<source url="https://coastnews.example">Coast News</source></item>
+<item><title>Old story - Other</title>
+<link>https://news.google.com/rss/articles/CBMiBBB?oc=5</link>
+<guid isPermaLink="false">CBMiBBB</guid><pubDate>Tue, 03 Mar 2026 10:00:00 GMT</pubDate>
+<source url="https://other.example">Other</source></item>
+<item><title>Undecodable - Third</title>
+<link>https://news.google.com/rss/articles/CBMiCCC?oc=5</link>
+<guid isPermaLink="false">CBMiCCC</guid><pubDate>Mon, 30 Nov 2026 09:00:00 GMT</pubDate>
+<source url="https://third.example">Third</source></item>
+</channel></rss>

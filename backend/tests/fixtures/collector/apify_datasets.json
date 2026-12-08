@@ -1,0 +1,45 @@
+{
+  "_comment": "Recorded Apify dataset items, one list per actor family, trimmed to the fields the providers read. Shapes as documented by strata-scraper's apify_* modules (facebook/linkedin/reddit/twitter confirmed against live runs there).",
+  "twitter": [
+    {"type": "tweet", "id": "1863000000000000001", "url": "https://x.com/portauthority/status/1863000000000000001",
+     "twitterUrl": "https://twitter.com/portauthority/status/1863000000000000001",
+     "fullText": "The northern port reopens to container traffic this morning. #BeirutPort",
+     "createdAt": "Mon Nov 30 06:15:00 +0000 2026",
+     "author": {"userName": "portauthority", "name": "Port Authority"}},
+    {"type": "tweet", "url": "https://x.com/someone/status/1863000000000000002", "text": "",
+     "createdAt": "Mon Nov 30 07:00:00 +0000 2026", "author": {"userName": "someone"}},
+    {"noResults": true}
+  ],
+  "reddit": [
+    {"id": "t3_abc", "url": "https://www.reddit.com/r/lebanon/comments/abc/port_reopens/",
+     "title": "Port reopens after the storm", "body": "Saw the first ships coming in this morning.",
+     "communityName": "r/lebanon", "username": "harbourwatcher", "createdAt": "2026-11-30T07:45:12.000Z"},
+    {"id": "t1_def", "url": "https://www.reddit.com/r/lebanon/comments/abc/port_reopens/def/",
+     "body": "Finally, the fuel queue might shrink.", "parsedCommunityName": "lebanon",
+     "username": "commenter", "createdAt": "2026-11-30T08:01:00.000Z"}
+  ],
+  "facebook_pages": [
+    {"postId": "100", "url": "https://www.facebook.com/portauthority/posts/100",
+     "text": "Operations resume at the northern port.", "time": "2026-11-30T06:30:00+02:00",
+     "user": {"name": "Port Authority", "id": "1"}}
+  ],
+  "facebook_profile": [
+    {"url": "https://www.facebook.com/someone/posts/200", "message": "Back at work at the port today.",
+     "timestamp": 1796019300, "author": {"name": "Some One"}}
+  ],
+  "instagram": [
+    {"shortCode": "C0de123", "caption": "Ships back at the northern port #beirut",
+     "ownerUsername": "harbourphotos", "timestamp": "2026-11-30T09:00:00.000Z"},
+    {"url": "https://www.instagram.com/p/C0de456/", "caption": "", "ownerUsername": "empty"}
+  ],
+  "linkedin": [
+    {"linkedinUrl": "https://www.linkedin.com/posts/port-authority_activity-1",
+     "content": "We are pleased to announce that the northern port has reopened.",
+     "author": {"name": "Port Authority", "linkedinUrl": "https://www.linkedin.com/company/port-authority"},
+     "postedAt": {"timestamp": 1796012100000, "date": "2026-11-30T06:15:00.000Z"}}
+  ],
+  "threads": [
+    {"code": "DAbc", "username": "harbourwatch", "text": "Northern port open again.",
+     "timestamp": 1796013000}
+  ]
+}

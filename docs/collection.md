@@ -1,6 +1,6 @@
-# Online collection (RSS) - operator guide
+# Online collection - operator guide
 
-Integration phase 03. Collection is **off by default**: out of the box this app
+Integration phases 03-04. Collection is **off by default**: out of the box this app
 is document-only and fetches nothing. This page covers turning RSS collection
 on, how a collection run works, and what it guarantees.
 
@@ -53,7 +53,7 @@ POST /api/collection-runs ──► collection_runs (queued)
                               running + heartbeat every COLLECTOR_HEARTBEAT_SECONDS
                                    │  subprocess: python -m collector.crawl <run_id>
                                    ▼
-            RssSpider: feed → items (≤ COLLECTION_MAX_ITEMS_PER_SOURCE) → page → trafilatura text
+            SourceSpider: per type (see Source types) → items (≤ COLLECTION_MAX_ITEMS_PER_SOURCE) → page → trafilatura text
                                    │  each article → services/collection/ingest.ingest_article()
                                    ▼
             articles / article_projects / collection_observations / article_origins
@@ -77,6 +77,89 @@ POST /api/collection-runs ──► collection_runs (queued)
   `COLLECTION_ALLOW_PRIVATE_HOSTS=true` exists only for local test feeds.
 * `robots.txt` is obeyed by default; `COLLECTION_DOWNLOAD_DELAY` spaces
   requests per domain.
+
+## Source types (phase 04)
+
+`COLLECTION_ENABLED=true` only allows collection to run. Each provider beyond
+plain RSS/web also needs its **own** setting or credential, every one of them
+off or empty by default (the "Online collection providers" block in
+`.env.example`, `config.py`'s phase 04 section). A source whose provider is not
+enabled ends its run as **skipped**, with the setting it needs named in the
+note. It is never fetched some other way.
+
+What an operator types is turned into one canonical URL per type by
+`services/collection/source_types.py` (`prepare()`, called from
+`sources_store.create_source`/`update_source`). Invalid input is a 400 with a
+stable code: `source_url_required`, `source_type_invalid`,
+`source_url_invalid`, `source_<type>_invalid`, `source_kind_invalid`,
+`source_settings_invalid[:<key>]`. A URL that is really one platform's
+(a Reddit link added as `web`) is stored as that platform. The legacy
+`social` type is resolved from its URL the same way.
+
+Per-source `settings` (validated, unknown keys kept):
+
+* `max_items` (1-1000) is this source's own cap. `COLLECTION_MAX_ITEMS_PER_SOURCE`
+  still applies on top, and Apify actors are sent the lower of the two and their
+  own `APIFY_*_MAX_*`.
+* `kind` is the kind a bare term was entered as (reddit/linkedin/threads/
+  facebook/instagram). Only the URL's shape is used when collecting.
+* `providers`, `gdelt_countries` and `gdelt_languages` apply only to `keyword`.
+
+Every type keeps only items whose published date falls inside the project's
+`start_date`..`end_date`. Items with no date, or a date that can't be read, are
+kept and never guessed. Dropped items count in `date_filtered`. `published` and
+`published_timezone` reach `ingest_article` as each provider gave them. Epochs,
+X's `Mon Nov 30 ... +0000 2026` and GDELT's `20261130T081500Z` are converted to
+ISO UTC; any other string is kept as written, with its offset label.
+
+| Type | Entered as | Collected through | Needs |
+| --- | --- | --- | --- |
+| `rss` | feed URL, or a site URL (its declared feed is followed) | Scrapy + trafilatura | nothing extra |
+| `web` | page URL | the page plus up to 120 same-domain links | nothing extra |
+| `keyword` | a term (stored as a Google News RSS search URL) | Google News RSS, GDELT DOC API, Apify X search (`settings.providers` picks; default all enabled ones) | `COLLECTION_GOOGLE_NEWS_ENABLED`, `COLLECTION_GDELT_ENABLED`, `APIFY_API_TOKEN` |
+| `hashtag` | `#tag` or an x.com hashtag URL | Apify X search for `#tag`; the x.com page as a fallback | `APIFY_API_TOKEN` (or `COLLECTION_X_ENABLED` for the page) |
+| `username` | `@handle` or an x.com profile URL | the profile page, `/status/` links hydrated through fxtwitter | `COLLECTION_X_ENABLED` |
+| `tweet` | an x.com/twitter.com status URL | fxtwitter hydration | `COLLECTION_X_ENABLED` |
+| `reddit` | `r/name`, `u/name`, a reddit.com URL, or a term + kind `subreddit`/`user`/`search`/`subreddit_search` | Apify actor first, else Reddit OAuth, else public JSON, plus one comment thread per post | `APIFY_API_TOKEN`, or `REDDIT_OAUTH_CLIENT_ID`/`SECRET`/`USER_AGENT`, or `COLLECTION_REDDIT_PUBLIC_ENABLED` |
+| `telegram` | `@channel` or a t.me URL (stored as `t.me/s/<channel>`) | the public web preview plus each post's discussion | `COLLECTION_TELEGRAM_ENABLED` |
+| `facebook` | page/group/profile URL, or a slug + kind `page`/`group`/`profile`/`search` | Apify | `APIFY_API_TOKEN` |
+| `instagram` | `@handle`, `#tag` (kind `hashtag`), a term (kind `search`) or a URL | Apify | `APIFY_API_TOKEN` |
+| `linkedin` | company/profile URL, or a slug/term + kind `company`/`profile`/`search` | Apify | `APIFY_API_TOKEN` |
+| `threads` | `@handle`, a term (kind `search`) or a URL | Apify | `APIFY_API_TOKEN` |
+
+Notes per type:
+
+* **keyword / Google News.** Google News links are resolved to the publisher's
+  URL with `googlenewsdecoder` (`GOOGLE_NEWS_DECODE_CONCURRENCY` at a time).
+  This feed is aggregation-only, so robots.txt is not consulted for it.
+* **keyword / GDELT.** Requests are throttled to one every 8 s.
+  `COLLECTION_GDELT_MAX_RECORDS` (max 250) caps results per source. Source
+  countries come from the source's `gdelt_countries`, else the project's
+  business-profile target countries, else `GDELT_SOURCE_COUNTRIES`, and
+  languages work the same way. The page's own date wins over GDELT's seendate.
+* **X.** Unauthenticated X pages show few or no posts, so a profile page that
+  yields nothing reports as `empty`, which is normal.
+* **Reddit.** A failed OAuth token request with no public fallback fails the
+  source, and the error never includes the credentials. `REDDIT_PROXY_URL`
+  routes Reddit requests through a proxy.
+* **Telegram.** A private or missing channel (the 302 to the app page) fails
+  with a reason. `TELEGRAM_PROXY_URL` routes these requests through a proxy.
+* **Apify (every platform).** Each actor is configurable (`APIFY_*_ACTOR`) and
+  bounded (`APIFY_*_TIMEOUT_SECONDS`, `APIFY_*_MAX_*`). A run Apify stopped for
+  billing or usage limits fails the source with that reason.
+
+Each source in a run ends as exactly one of: **success** (at least one article
+observed), **empty** (fetched, nothing new; the note gives duplicate/not-an-
+article counts), **failed** (with a reason: HTTP status, `network_blocked` for
+an anti-bot answer: 401/403/429/451, provider error),
+**skipped** (with the setting it needs) or **cancelled**. These are written
+to `collection_run_sources` with their counters (`duplicate`,
+`content_filtered`, `date_filtered`, `item_errors`, `rejected`).
+
+The only data sent to a provider is what the source itself holds: its URL,
+its term or its handle. Credentials go only in the provider's own auth header
+or token parameter. They are masked in every note, error and log line
+(`collector/providers/common.redact`).
 
 ## What never reaches the network
 

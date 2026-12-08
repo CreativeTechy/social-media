@@ -1,0 +1,7 @@
+{"articles": [
+  {"url": "https://coastnews.example/news/port-reopens", "url_mobile": "", "title": "Harbour authority reopens the northern port",
+   "seendate": "20261130T081500Z", "socialimage": "", "domain": "coastnews.example", "language": "English", "sourcecountry": "Lebanon"},
+  {"url": "https://other.example/ar/port", "title": "إعادة فتح المرفأ الشمالي", "seendate": "20261130T091000Z",
+   "domain": "Other.Example", "language": "Arabic", "sourcecountry": "Lebanon"},
+  {"url": "", "title": "no url"}
+]}

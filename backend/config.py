@@ -912,3 +912,108 @@ COLLECTION_USER_AGENT = os.environ.get(
 # The SSRF guard refuses private/loopback targets. Only a local test harness
 # (a controlled HTTP feed on 127.0.0.1) should ever turn this on.
 COLLECTION_ALLOW_PRIVATE_HOSTS = _env_bool("COLLECTION_ALLOW_PRIVATE_HOSTS", False)
+
+
+# --- Online collection providers (phase 04) ---------------------------------
+# strata-scraper's per-source-type providers (collector/providers/). Every
+# one is OFF or empty by default, and each needs COLLECTION_ENABLED *and* its
+# own setting or credential below - a source whose provider is not enabled is
+# reported `skipped` on the run (naming the setting it needs), never fetched.
+# Credentials are read only from the environment and are never logged or put
+# into a run's notes (collector/providers/common.redact). Nothing uploaded, no
+# evidence and no prompt is ever sent to a provider: a request carries only
+# the source's own URL or search term.
+
+
+def _collection_int(name: str, default: int) -> int:
+    try:
+        return int(os.environ.get(name, "") or default)
+    except ValueError:
+        return default
+
+
+def _collection_list(name: str, *, upper: bool = False) -> list[str]:
+    values = [part.strip() for part in os.environ.get(name, "").split(",") if part.strip()]
+    return [value.upper() if upper else value.lower() for value in values]
+
+
+# `keyword` sources: Google News RSS search feeds (news.google.com), each
+# item's news.google.com redirect link decoded to the publisher's own URL
+# (googlenewsdecoder, GOOGLE_NEWS_DECODE_CONCURRENCY decodes at a time).
+COLLECTION_GOOGLE_NEWS_ENABLED = _env_bool("COLLECTION_GOOGLE_NEWS_ENABLED", False)
+GOOGLE_NEWS_DECODE_CONCURRENCY = max(1, _collection_int("GOOGLE_NEWS_DECODE_CONCURRENCY", 8))
+# `keyword` sources: GDELT DOC 2.0 news search (free, no key). Optional
+# publisher country (ISO 3166-1 alpha-2) / language filters; a project's
+# business profile target countries win over GDELT_SOURCE_COUNTRIES, and a
+# source's own settings.gdelt_countries/gdelt_languages win over both.
+COLLECTION_GDELT_ENABLED = _env_bool("COLLECTION_GDELT_ENABLED", False)
+COLLECTION_GDELT_MAX_RECORDS = max(1, min(250, _collection_int("COLLECTION_GDELT_MAX_RECORDS", 10)))
+GDELT_SOURCE_COUNTRIES = _collection_list("GDELT_SOURCE_COUNTRIES", upper=True)
+GDELT_SOURCE_LANGUAGES = _collection_list("GDELT_SOURCE_LANGUAGES")
+# `username`/`hashtag`/`tweet` sources without Apify: fetch x.com pages and
+# hydrate single posts through the public api.fxtwitter.com.
+COLLECTION_X_ENABLED = _env_bool("COLLECTION_X_ENABLED", False)
+# `telegram` sources: public channel previews (t.me/s/<channel>) and their
+# discussion widgets.
+COLLECTION_TELEGRAM_ENABLED = _env_bool("COLLECTION_TELEGRAM_ENABLED", False)
+# `reddit` sources: Apify (APIFY_API_TOKEN) when configured, else Reddit's
+# OAuth API with an app-only token (REDDIT_OAUTH_CLIENT_ID/SECRET), else the
+# public reddit.com/*.json endpoints - only when this is true.
+COLLECTION_REDDIT_PUBLIC_ENABLED = _env_bool("COLLECTION_REDDIT_PUBLIC_ENABLED", False)
+REDDIT_OAUTH_CLIENT_ID = os.environ.get("REDDIT_OAUTH_CLIENT_ID", "").strip()
+REDDIT_OAUTH_CLIENT_SECRET = os.environ.get("REDDIT_OAUTH_CLIENT_SECRET", "").strip()
+REDDIT_OAUTH_USER_AGENT = os.environ.get("REDDIT_OAUTH_USER_AGENT", "").strip()
+
+
+def reddit_oauth_configured() -> bool:
+    return bool(REDDIT_OAUTH_CLIENT_ID and REDDIT_OAUTH_CLIENT_SECRET)
+
+
+# Optional outbound proxies (may embed user:pass; never logged). Reddit and
+# Telegram requests fall back to SCRAPE_PROXY_URL when their own is unset.
+SCRAPE_PROXY_URL = os.environ.get("SCRAPE_PROXY_URL", "").strip()
+REDDIT_PROXY_URL = os.environ.get("REDDIT_PROXY_URL", "").strip()
+TELEGRAM_PROXY_URL = os.environ.get("TELEGRAM_PROXY_URL", "").strip()
+
+# Apify hosted actors: the only path for `facebook`/`instagram`/`linkedin`/
+# `threads` sources, the preferred one for `reddit`, and tweet search for
+# `keyword`/`hashtag`. Token unset = those paths are skipped.
+APIFY_API_TOKEN = os.environ.get("APIFY_API_TOKEN", "").strip()
+APIFY_TIMEOUT_SECONDS = _collection_int("APIFY_TIMEOUT_SECONDS", 120)
+
+
+def apify_configured() -> bool:
+    return bool(APIFY_API_TOKEN)
+
+
+APIFY_TWITTER_SEARCH_ACTOR = os.environ.get("APIFY_TWITTER_SEARCH_ACTOR", "apidojo/tweet-scraper").strip()
+APIFY_TWITTER_MAX_TWEETS = _collection_int("APIFY_TWITTER_MAX_TWEETS", 20)
+APIFY_TWITTER_SEARCH_TIMEOUT_SECONDS = _collection_int("APIFY_TWITTER_SEARCH_TIMEOUT_SECONDS", APIFY_TIMEOUT_SECONDS)
+APIFY_REDDIT_SEARCH_ACTOR = os.environ.get("APIFY_REDDIT_SEARCH_ACTOR", "trudax/reddit-scraper-lite").strip()
+APIFY_REDDIT_MAX_ITEMS = _collection_int("APIFY_REDDIT_MAX_ITEMS", 20)
+APIFY_REDDIT_SEARCH_TIMEOUT_SECONDS = _collection_int("APIFY_REDDIT_SEARCH_TIMEOUT_SECONDS", 240)
+APIFY_LINKEDIN_POSTS_ACTOR = os.environ.get("APIFY_LINKEDIN_POSTS_ACTOR", "harvestapi/linkedin-company-posts").strip()
+APIFY_LINKEDIN_SEARCH_ACTOR = os.environ.get("APIFY_LINKEDIN_SEARCH_ACTOR", "harvestapi/linkedin-post-search").strip()
+APIFY_LINKEDIN_MAX_POSTS = _collection_int("APIFY_LINKEDIN_MAX_POSTS", 20)
+APIFY_LINKEDIN_POSTS_TIMEOUT_SECONDS = _collection_int("APIFY_LINKEDIN_POSTS_TIMEOUT_SECONDS", APIFY_TIMEOUT_SECONDS)
+APIFY_LINKEDIN_SEARCH_TIMEOUT_SECONDS = _collection_int("APIFY_LINKEDIN_SEARCH_TIMEOUT_SECONDS", APIFY_TIMEOUT_SECONDS)
+APIFY_THREADS_ACTOR = os.environ.get("APIFY_THREADS_ACTOR", "automation-lab/threads-scraper").strip()
+APIFY_THREADS_MAX_POSTS = _collection_int("APIFY_THREADS_MAX_POSTS", 20)
+APIFY_THREADS_TIMEOUT_SECONDS = _collection_int("APIFY_THREADS_TIMEOUT_SECONDS", APIFY_TIMEOUT_SECONDS)
+APIFY_FACEBOOK_PAGES_ACTOR = os.environ.get("APIFY_FACEBOOK_PAGES_ACTOR", "apify/facebook-posts-scraper").strip()
+APIFY_FACEBOOK_GROUPS_ACTOR = os.environ.get("APIFY_FACEBOOK_GROUPS_ACTOR", "apify/facebook-groups-scraper").strip()
+APIFY_FACEBOOK_SEARCH_ACTOR = os.environ.get(
+    "APIFY_FACEBOOK_SEARCH_ACTOR", "cleansyntax/facebook-profile-posts-scraper"
+).strip()
+APIFY_FACEBOOK_PROFILE_ACTOR = os.environ.get(
+    "APIFY_FACEBOOK_PROFILE_ACTOR", "cleansyntax/facebook-profile-posts-scraper"
+).strip()
+APIFY_FACEBOOK_MAX_POSTS = _collection_int("APIFY_FACEBOOK_MAX_POSTS", 20)
+APIFY_FACEBOOK_PROFILE_MAX_POSTS = _collection_int("APIFY_FACEBOOK_PROFILE_MAX_POSTS", 5)
+APIFY_FACEBOOK_PAGES_TIMEOUT_SECONDS = _collection_int("APIFY_FACEBOOK_PAGES_TIMEOUT_SECONDS", APIFY_TIMEOUT_SECONDS)
+APIFY_FACEBOOK_GROUPS_TIMEOUT_SECONDS = _collection_int("APIFY_FACEBOOK_GROUPS_TIMEOUT_SECONDS", APIFY_TIMEOUT_SECONDS)
+APIFY_FACEBOOK_SEARCH_TIMEOUT_SECONDS = _collection_int("APIFY_FACEBOOK_SEARCH_TIMEOUT_SECONDS", APIFY_TIMEOUT_SECONDS)
+APIFY_FACEBOOK_PROFILE_TIMEOUT_SECONDS = _collection_int("APIFY_FACEBOOK_PROFILE_TIMEOUT_SECONDS", 180)
+APIFY_INSTAGRAM_ACTOR = os.environ.get("APIFY_INSTAGRAM_ACTOR", "apify/instagram-scraper").strip()
+APIFY_INSTAGRAM_MAX_POSTS = _collection_int("APIFY_INSTAGRAM_MAX_POSTS", 20)
+APIFY_INSTAGRAM_TIMEOUT_SECONDS = _collection_int("APIFY_INSTAGRAM_TIMEOUT_SECONDS", APIFY_TIMEOUT_SECONDS)
