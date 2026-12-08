@@ -78,6 +78,67 @@ POST /api/collection-runs ──► collection_runs (queued)
 * `robots.txt` is obeyed by default; `COLLECTION_DOWNLOAD_DELAY` spaces
   requests per domain.
 
+## Scheduling, health and retries (phase 04)
+
+**Schedule.** The Collection page's *Schedule* card (`projects.update` to edit;
+`GET/PUT /api/projects/{id}/collection-schedule`) stores strata-scraper's
+rules in `project_collection_settings`: an interval in minutes/hours/days, an
+optional weekday filter (no days ticked = every day) and an optional first
+run. The next due time is recomputed only when the cadence changes. Due
+projects are claimed by the **worker**, never by the API process: one
+`select … for update skip locked` CTE clears `next_run_at` and creates the run
+in the same transaction, so two workers (or two threads) racing for the same
+due project produce exactly one run. A project with no enabled sources and
+the News Collector off is rescheduled, not queued. If the claim fails before
+the run is written, the transaction rolls back and the project stays due.
+`COLLECTOR_SCHEDULER_ENABLED=false` keeps a worker from scheduling (manual
+runs still execute). Scheduled PDF reports (`report_schedules`) are a separate
+thread in the backend and are not affected by any of this.
+
+**One active run per project.** A partial unique index
+(`collection_runs_one_active_per_project`, migration 0079) backs the API's
+check: a second *Collect now* while a run is queued or running returns the
+active run with `started: false`.
+
+**Health.** `GET /api/collection/health` (and the banner on the Collection
+page) reports `disabled` (`COLLECTION_ENABLED` off), `no_worker` (on, but no
+worker has beaten within `COLLECTOR_WORKER_STALE_SECONDS`), `degraded` (a run
+stopped heart-beating) or `ok`, with the queue counts and the next scheduled
+run. Workers register in `collection_workers` and beat while idle too. A run
+belonging to a project the caller cannot see is never named.
+
+**Retry.** A `failed`, `partial` or `cancelled` run has *Retry failed sources*
+(`collection.run`; `POST /api/collection-runs/{id}/retry`): a new run with
+`retry_of` set, covering only the sources that failed or were cancelled (and
+the News Collector step if it failed). Codes: `run_not_retryable`,
+`run_project_deleted`, `nothing_to_retry`.
+
+**Run options.** `POST /api/collection-runs` takes
+`options: {"news_collector": true}` to add the AI News Collector step after
+the crawl; the page has a checkbox for it. The step runs only when the News
+Collector is enabled for the project and on the server.
+
+## Relevance screening of collected articles
+
+After a run's crawl, the worker screens the articles **that run** collected
+with the same module analysis screening uses
+(`services/articles/relevance_screening.screen_project_articles`), and records
+every decision in `collection_run_screenings` (shown on the run page). The
+mode is `COLLECTION_RELEVANCE_SCREENING_MODE`:
+
+* `observe` (default) - decide and record, change nothing;
+* `enforce` - a `not_relevant` article is unlinked from **that project only**
+  through the same removal path as the Articles page (restorable, and a later
+  collection will not re-link it);
+* `off` - skip the step.
+
+Never touched, whatever the mode: an article with a human relevance override,
+an uploaded or imported article (`document://` source or a non-collection
+first-seen), an article that came out of a reviewed document, and an article
+used as evidence. Those rows are recorded with action `protected`. Other
+projects' links to the same URL are left alone: screening is scoped to the
+run's project.
+
 ## What never reaches the network
 
 The worker only reads the run's own source rows and writes articles. It has no
@@ -93,3 +154,9 @@ server, runs the real worker twice (one article, two observations), analyzes
 with a deterministic model fixture, compares the collected article with the
 same record imported as JSONL, and checks that with collection disabled
 uploads, analysis and reports still work.
+
+`backend/tests/integration/test_collection_operations.py` covers competing
+schedule claims, Stop mid-crawl, dead-worker recovery, a crash between claim
+and queue, a failing plus a successful source with retry, screening of a URL
+shared by two projects, a previously reviewed upload, a human include, and
+local analysis with the worker disabled.

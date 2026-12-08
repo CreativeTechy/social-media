@@ -19,56 +19,89 @@ RUN_COLUMNS = (
     "id, project_id, project_name, trigger, status, stage, message, error, requested_by, "
     "claimed_by, claimed_at, heartbeat_at, source_ids, sources_total, sources_succeeded, "
     "sources_failed, items_seen, articles_new, articles_existing, articles_linked, observations, "
-    "cancel_requested_at, started_at, finished_at, created_at, updated_at"
+    "cancel_requested_at, started_at, finished_at, created_at, updated_at, options, retry_of, "
+    "articles_screened, articles_included, articles_excluded, articles_needs_review"
 )
 
 
+class RunAlreadyActive(Exception):
+    """The project already has a queued/running run (one-active-run index)."""
+
+    def __init__(self, run: dict | None):
+        super().__init__("run_already_active")
+        self.run = run
+
+
 def create_run(project_id: int, *, source_ids: list[int] | None = None, trigger: str = "manual",
-               requested_by: int | None = None, run_id: str | None = None) -> dict:
+               requested_by: int | None = None, run_id: str | None = None,
+               options: dict | None = None, retry_of: str | None = None, cur=None) -> dict:
     """Queue a run for `project_id`. `source_ids` None = every enabled source
     linked to the project at creation time (frozen into the run, so a later
-    link/unlink doesn't change what this run was asked to collect)."""
+    link/unlink doesn't change what this run was asked to collect).
+
+    `options` records what the run does (`{"crawl": bool, "news_collector":
+    bool, ...}`); `crawl` defaults to "there are sources". Raises
+    RunAlreadyActive when the project already has a queued/running run.
+    `cur`, when given, runs inside the caller's transaction (the scheduler
+    claims a due project and queues its run atomically)."""
+    import psycopg
+
     run_id = run_id or uuid.uuid4().hex
-    with db.transaction() as cur:
-        cur.execute("select id, name from projects where id = %s", (int(project_id),))
-        project = cur.fetchone()
-        if not project:
-            raise LookupError("project_not_found")
+    if cur is not None:
+        return _create_run(cur, project_id, source_ids, trigger, requested_by, run_id, options, retry_of)
+    try:
+        with db.transaction() as tx:
+            return _create_run(tx, project_id, source_ids, trigger, requested_by, run_id, options, retry_of)
+    except psycopg.errors.UniqueViolation:
+        raise RunAlreadyActive(active_run_for_project(project_id, include_stale=True)) from None
+
+
+def _create_run(cur, project_id, source_ids, trigger, requested_by, run_id, options, retry_of) -> dict:
+    import json
+
+    cur.execute("select id, name from projects where id = %s", (int(project_id),))
+    project = cur.fetchone()
+    if not project:
+        raise LookupError("project_not_found")
+    cur.execute(
+        """
+        select s.id, s.url, s.name, s.source_type
+        from project_sources ps join sources s on s.id = ps.source_id
+        where ps.project_id = %s and s.enabled
+        order by s.id
+        """,
+        (int(project_id),),
+    )
+    linked = {int(row["id"]): row for row in cur.fetchall()}
+    if source_ids is None:
+        chosen = list(linked.values())
+    else:
+        missing = [sid for sid in source_ids if int(sid) not in linked]
+        if missing:
+            raise ValueError(f"source_not_linked:{','.join(str(m) for m in missing)}")
+        chosen = [linked[int(sid)] for sid in source_ids]
+    options = dict(options or {})
+    options.setdefault("crawl", bool(chosen))
+    options.setdefault("news_collector", False)
+    cur.execute(
+        f"""
+        insert into collection_runs (id, project_id, project_name, trigger, requested_by, source_ids,
+                                     sources_total, options, retry_of)
+        values (%s, %s, %s, %s, %s, %s, %s, %s::jsonb, %s)
+        returning {RUN_COLUMNS}
+        """,
+        (run_id, project["id"], project["name"], trigger, requested_by,
+         [int(row["id"]) for row in chosen], len(chosen), json.dumps(options), retry_of),
+    )
+    run = cur.fetchone()
+    for source in chosen:
         cur.execute(
             """
-            select s.id, s.url, s.name, s.source_type
-            from project_sources ps join sources s on s.id = ps.source_id
-            where ps.project_id = %s and s.enabled
-            order by s.id
+            insert into collection_run_sources (run_id, source_key, source_id, source_url, source_name, source_type)
+            values (%s, %s, %s, %s, %s, %s)
             """,
-            (int(project_id),),
+            (run_id, f"source:{int(source['id'])}", source["id"], source["url"], source["name"], source["source_type"]),
         )
-        linked = {int(row["id"]): row for row in cur.fetchall()}
-        if source_ids is None:
-            chosen = list(linked.values())
-        else:
-            missing = [sid for sid in source_ids if int(sid) not in linked]
-            if missing:
-                raise ValueError(f"source_not_linked:{','.join(str(m) for m in missing)}")
-            chosen = [linked[int(sid)] for sid in source_ids]
-        cur.execute(
-            f"""
-            insert into collection_runs (id, project_id, project_name, trigger, requested_by, source_ids, sources_total)
-            values (%s, %s, %s, %s, %s, %s, %s)
-            returning {RUN_COLUMNS}
-            """,
-            (run_id, project["id"], project["name"], trigger, requested_by,
-             [int(row["id"]) for row in chosen], len(chosen)),
-        )
-        run = cur.fetchone()
-        for source in chosen:
-            cur.execute(
-                """
-                insert into collection_run_sources (run_id, source_key, source_id, source_url, source_name, source_type)
-                values (%s, %s, %s, %s, %s, %s)
-                """,
-                (run_id, f"source:{int(source['id'])}", source["id"], source["url"], source["name"], source["source_type"]),
-            )
     return run
 
 
@@ -94,23 +127,53 @@ def list_runs(*, project_ids: list[int] | None = None, project_id: int | None = 
     return db.fetch_all(sql, tuple(params))
 
 
-def active_run_for_project(project_id: int) -> dict | None:
+def active_run_for_project(project_id: int, include_stale: bool = False) -> dict | None:
     """The project's queued/running run, if any. A `running` run whose
-    heartbeat went stale is not active (the worker reclaims it)."""
+    heartbeat went stale is not active (reclaim_stale_runs() fails it) unless
+    `include_stale`."""
     import config
 
+    stale_clause = "true" if include_stale else (
+        "coalesce(heartbeat_at, claimed_at, created_at) >= now() - make_interval(mins => %s)")
+    params: list = [int(project_id)]
+    if not include_stale:
+        params.append(int(config.COLLECTION_STALE_MINUTES))
     return db.fetch_one(
         f"""
         select {RUN_COLUMNS} from collection_runs
-        where project_id = %s and (
-            status = 'queued'
-            or (status = 'running' and coalesce(heartbeat_at, claimed_at, created_at)
-                >= now() - make_interval(mins => %s))
-        )
+        where project_id = %s and (status = 'queued' or (status = 'running' and {stale_clause}))
         order by created_at desc limit 1
         """,
-        (int(project_id), int(config.COLLECTION_STALE_MINUTES)),
+        tuple(params),
     )
+
+
+def reclaim_stale_runs(stale_minutes: int | None = None) -> list[str]:
+    """Runs a dead worker left `running`: fail them as interrupted and close
+    their still-open source rows, so the project can collect again. Safe to
+    call from any process (the API before queueing, every worker tick)."""
+    import config
+
+    minutes = int(stale_minutes if stale_minutes is not None else config.COLLECTION_STALE_MINUTES)
+    rows = db.fetch_all(
+        """
+        update collection_runs set status = 'failed', stage = 'interrupted', error = 'interrupted',
+            message = 'The collector stopped responding; the run was interrupted.', finished_at = now()
+        where status = 'running' and coalesce(heartbeat_at, claimed_at, started_at, created_at)
+              < now() - make_interval(mins => %s)
+        returning id
+        """,
+        (minutes,),
+    )
+    ids = [row["id"] for row in rows]
+    if ids:
+        db.execute(
+            "update collection_run_sources set status = 'cancelled', finished_at = now(), "
+            "error = coalesce(error, 'interrupted') "
+            "where run_id = any(%s) and status in ('pending', 'running')",
+            (ids,),
+        )
+    return ids
 
 
 def cancel_run(run_id: str) -> dict | None:

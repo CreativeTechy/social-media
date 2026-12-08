@@ -13,6 +13,8 @@ import {
 } from '../api/collectionApi.js';
 import { formatDateTime, formatNumber } from '../lib/i18nFormat.js';
 import CollectionStatusBadge from './collection/CollectionStatusBadge.jsx';
+import CollectionHealthBanner from './collection/CollectionHealthBanner.jsx';
+import CollectionScheduleCard from './collection/CollectionScheduleCard.jsx';
 import '../styles/Collection.css';
 
 const POLL_MS = 4000;
@@ -42,6 +44,7 @@ export default function CollectionPage({ projectId = null, projects = [] }) {
   const [feedName, setFeedName] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [withNewsCollector, setWithNewsCollector] = useState(false);
   const [loadedFor, setLoadedFor] = useState(null);
   const loaded = loadedFor === selectedId;
 
@@ -117,7 +120,7 @@ export default function CollectionPage({ projectId = null, projects = [] }) {
     setBusy(true);
     setError('');
     try {
-      await startCollectionRun(selectedId);
+      await startCollectionRun(selectedId, { options: { news_collector: withNewsCollector } });
       await load();
     } catch (err) {
       setError(err.detail === 'collection_disabled' ? t('errors.disabled') : err.message || t('errors.start'));
@@ -150,6 +153,8 @@ export default function CollectionPage({ projectId = null, projects = [] }) {
           </select>
         </label>
       </header>
+
+      <CollectionHealthBanner />
 
       {error && <p className="collection-error" role="alert">{error}</p>}
 
@@ -191,9 +196,23 @@ export default function CollectionPage({ projectId = null, projects = [] }) {
           <div className="collection-card-head">
             <h2 id="collection-runs">{t('runs.title')}</h2>
             {canRun && (
-              <button type="button" onClick={collect} disabled={busy || hasActiveRun || !sources.length}>
-                {hasActiveRun ? t('runs.running') : t('runs.start')}
-              </button>
+              <div className="collection-run-actions">
+                <label className="collection-inline">
+                  <input
+                    type="checkbox"
+                    checked={withNewsCollector}
+                    onChange={(e) => setWithNewsCollector(e.target.checked)}
+                  />
+                  <span>{t('runs.withNewsCollector')}</span>
+                </label>
+                <button
+                  type="button"
+                  onClick={collect}
+                  disabled={busy || hasActiveRun || (!sources.length && !withNewsCollector)}
+                >
+                  {hasActiveRun ? t('runs.running') : t('runs.start')}
+                </button>
+              </div>
             )}
           </div>
           <p className="collection-muted">{t('runs.analysisNote')}</p>
@@ -207,6 +226,7 @@ export default function CollectionPage({ projectId = null, projects = [] }) {
                   <th scope="col">{t('runs.new')}</th>
                   <th scope="col">{t('runs.existing')}</th>
                   <th scope="col">{t('runs.sources')}</th>
+                  <th scope="col">{t('runs.trigger')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -217,12 +237,17 @@ export default function CollectionPage({ projectId = null, projects = [] }) {
                     <td>{formatNumber(run.articles_new, locale)}</td>
                     <td>{formatNumber(run.articles_existing, locale)}</td>
                     <td>{t('runs.sourceTally', { ok: run.sources_succeeded, failed: run.sources_failed, total: run.sources_total })}</td>
+                    <td>{t(`runs.triggers.${run.trigger}`, { defaultValue: run.trigger })}{run.retry_of ? ` · ${t('runs.retry')}` : ''}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           )}
         </section>
+
+        {selectedId && (
+          <CollectionScheduleCard projectId={selectedId} canEdit={hasPermission('projects.update')} />
+        )}
       </div>
     </section>
   );

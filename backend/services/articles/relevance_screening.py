@@ -323,6 +323,7 @@ def _record_run_screenings(run_id: str, project_id: int, results: list[dict]) ->
 def screen_project_articles(
     project_id: int, run_id: str, mode: str | None = None, article_ids: list[int] | None = None,
     should_cancel: Callable[[], bool] | None = None, scope_text: str | None = None,
+    record_run: bool = True,
 ) -> dict:
     """`article_ids`, when not None, restricts screening to that specific set
     (a run's own candidate articles) rather than everything article_projects
@@ -341,7 +342,12 @@ def screen_project_articles(
     name/description/location/keywords (build_project_embedding_text) as what
     articles are screened against - for a caller whose real scope lives
     elsewhere (a competitor study's business profile, not the generic project
-    fields, which it typically leaves empty)."""
+    fields, which it typically leaves empty).
+
+    `record_run=False` skips the analysis-run audit
+    (`pipeline_run_article_screenings`): the caller's run is not an analysis
+    run. The per-(article, project) decision cache is written either way, so
+    collection-time and analysis-time screening share one decision."""
     mode = str(mode or config.ARTICLE_RELEVANCE_SCREENING_MODE).strip().lower()
     if mode not in {"off", "observe", "enforce"}:
         mode = "observe"
@@ -471,7 +477,10 @@ def screen_project_articles(
             _persist_screening(project_id, row, item)
         manual_exclude = item.get("source") == "manual" and item["decision"] == "excluded"
         item["included"] = not manual_exclude and (mode != "enforce" or item["decision"] != "excluded")
-    _record_run_screenings(run_id, project_id, results)
+    # A collection run (services/collection/screening.py) is not a
+    # pipeline_runs row and keeps its own audit (collection_run_screenings).
+    if record_run:
+        _record_run_screenings(run_id, project_id, results)
     return {
         "mode": mode,
         "results": results,

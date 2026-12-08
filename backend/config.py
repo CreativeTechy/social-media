@@ -901,6 +901,19 @@ COLLECTOR_WORKER_ID = os.environ.get("COLLECTOR_WORKER_ID", "").strip()
 COLLECTOR_POLL_SECONDS = float(os.environ.get("COLLECTOR_POLL_SECONDS", "5") or 5)
 COLLECTOR_HEARTBEAT_SECONDS = float(os.environ.get("COLLECTOR_HEARTBEAT_SECONDS", "15") or 15)
 COLLECTION_STALE_MINUTES = int(os.environ.get("COLLECTION_STALE_MINUTES", "15") or 15)
+# A worker whose own heartbeat (collection_workers) is older than this is
+# reported as stopped by GET /api/collection/health.
+COLLECTOR_WORKER_STALE_SECONDS = int(os.environ.get("COLLECTOR_WORKER_STALE_SECONDS", "90") or 90)
+# Whether the worker also queues due scheduled runs (project_collection_settings).
+# Leave true on every worker: the claim is atomic, so several schedulers never
+# double-start a project.
+COLLECTOR_SCHEDULER_ENABLED = _env_bool("COLLECTOR_SCHEDULER_ENABLED", True)
+# Relevance screening of what a collection run observed (services/collection/
+# screening.py): off | observe (record decisions only) | enforce (unlink
+# unprotected not-relevant articles from that project only, restorably).
+COLLECTION_RELEVANCE_SCREENING_MODE = (
+    os.environ.get("COLLECTION_RELEVANCE_SCREENING_MODE", "observe").strip().lower() or "observe"
+)
 # Crawl politeness (Scrapy): strata-scraper's defaults.
 COLLECTION_ROBOTSTXT_OBEY = _env_bool("COLLECTION_ROBOTSTXT_OBEY", True)
 COLLECTION_DOWNLOAD_DELAY = float(os.environ.get("COLLECTION_DOWNLOAD_DELAY", "1") or 0)

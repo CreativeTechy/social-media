@@ -114,7 +114,8 @@ def cdb(clean_db):
         """
         truncate table sources, project_sources, collection_runs, collection_run_sources,
             collection_observations, article_origins, removed_article_projects,
-            pipeline_runs, article_analyses, users, sessions
+            pipeline_runs, article_analyses, users, sessions, project_collection_settings,
+            collection_run_screenings, collection_workers
         restart identity cascade
         """
     )
@@ -139,6 +140,9 @@ def collection_env(monkeypatch):
     monkeypatch.setattr(config, "COLLECTION_ENABLED", True)
     monkeypatch.setattr(config, "COLLECTION_ALLOW_PRIVATE_HOSTS", True)
     monkeypatch.setattr(config, "COLLECTOR_HEARTBEAT_SECONDS", 1.0)
+    # Relevance screening has its own tests (test_collection_operations.py);
+    # here it would only load the embedding model.
+    monkeypatch.setattr(config, "COLLECTION_RELEVANCE_SCREENING_MODE", "off")
 
 
 def deterministic_analysis(article, project_context="", point_of_view=None):

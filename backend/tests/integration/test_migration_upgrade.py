@@ -91,7 +91,11 @@ def test_analysis_baseline_database_migrates_forward():
 
     assert out["first_last"] == "0074_sentiment_point_of_view"
     assert out["has_collection_before"] is False
-    assert out["second"] == ["0075_collection_contract"]
+    # Every unified-repo migration (0075 onwards) applies on top of the analysis
+    # lineage, in order, starting with the collection contract.
+    assert out["second"][0] == "0075_collection_contract"
+    assert out["second"] == sorted(out["second"])
+    assert all(name >= "0075" for name in out["second"])
     assert out["third"] == []
     assert out["origin"] == {"first_seen_kind": "legacy"}
     assert out["article"] == {"analysis_status": "success", "sentiment": "positive"}

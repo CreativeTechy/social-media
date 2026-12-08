@@ -117,15 +117,65 @@ def list_collection_runs(
     return {"runs": runs_store.list_runs(project_ids=_visible(user), project_id=project_id, limit=limit)}
 
 
-@router.post("/api/collection-runs")
-def start_collection_run(payload: dict, user: dict = Depends(require_permission("collection.run"))):
-    """Queue a collection run for one project. The collector worker claims and
-    executes it; this request only records it. Refused (409) while online
-    collection is disabled, or while the project already has an active run."""
+_RUN_OPTION_KEYS = ("news_collector", "target_date", "language", "count", "force")
+
+
+def _run_options(payload: dict) -> dict:
+    """What a manual run should do besides crawling its sources."""
+    raw = (payload or {}).get("options") or {}
+    if not isinstance(raw, dict):
+        raise HTTPException(status_code=400, detail="options must be an object.")
+    options = {key: raw[key] for key in _RUN_OPTION_KEYS if key in raw}
+    options["news_collector"] = bool(options.get("news_collector"))
+    if "count" in options:
+        try:
+            options["count"] = max(1, min(200, int(options["count"])))
+        except (TypeError, ValueError):
+            raise HTTPException(status_code=400, detail="options.count must be an integer.")
+    if options.get("language") not in (None, "ar", "en"):
+        raise HTTPException(status_code=400, detail="options.language must be ar or en.")
+    return options
+
+
+def _require_collection_enabled() -> None:
     import config
 
     if not config.COLLECTION_ENABLED:
         raise HTTPException(status_code=409, detail="collection_disabled")
+
+
+def _queue_run(project_id: int, user: dict, *, source_ids=None, options=None, retry_of=None) -> dict:
+    """Queue a run, or hand back the project's active one. Shared by start
+    and retry; the one-active-run index makes the check-then-insert safe."""
+    runs_store.reclaim_stale_runs()
+    active = runs_store.active_run_for_project(project_id)
+    if active:
+        return {"run": active, "started": False}
+    try:
+        run = runs_store.create_run(project_id, source_ids=source_ids, trigger="manual",
+                                    requested_by=user.get("id"), options=options, retry_of=retry_of)
+    except runs_store.RunAlreadyActive as exc:
+        return {"run": exc.run, "started": False}
+    except LookupError:
+        raise HTTPException(status_code=404, detail="Project not found.")
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    if not run["sources_total"] and not (run.get("options") or {}).get("news_collector"):
+        runs_store.update_run(run["id"], status="failed", stage="done", message="No enabled sources linked.",
+                              error="no_sources", finished_at=datetime.now(timezone.utc))
+        run = runs_store.get_run(run["id"])
+    return {"run": run, "started": True}
+
+
+@router.post("/api/collection-runs")
+def start_collection_run(payload: dict, user: dict = Depends(require_permission("collection.run"))):
+    """Queue a collection run for one project. The collector worker claims and
+    executes it; this request only records it. Refused (409) while online
+    collection is disabled. While the project already has an active run, that
+    run is returned with `started: false`. `options.news_collector` adds the
+    AI News Collector step (target_date/language/count/force override the
+    project's News Collector settings for this run)."""
+    _require_collection_enabled()
     try:
         project_id = int((payload or {}).get("project_id"))
     except (TypeError, ValueError):
@@ -137,20 +187,39 @@ def start_collection_run(payload: dict, user: dict = Depends(require_permission(
             source_ids = [int(s) for s in source_ids]
         except (TypeError, ValueError):
             raise HTTPException(status_code=400, detail="source_ids must be integers.")
-    active = runs_store.active_run_for_project(project_id)
-    if active:
-        return {"run": active, "started": False}
-    try:
-        run = runs_store.create_run(project_id, source_ids=source_ids, trigger="manual", requested_by=user.get("id"))
-    except LookupError:
-        raise HTTPException(status_code=404, detail="Project not found.")
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-    if not run["sources_total"]:
-        runs_store.update_run(run["id"], status="failed", stage="done", message="No enabled sources linked.",
-                              error="no_sources", finished_at=datetime.now(timezone.utc))
-        run = runs_store.get_run(run["id"])
-    return {"run": run, "started": True}
+    return _queue_run(project_id, user, source_ids=source_ids, options=_run_options(payload))
+
+
+@router.post("/api/collection-runs/{run_id}/retry")
+def retry_collection_run(run_id: str, user: dict = Depends(require_permission("collection.run"))):
+    """Queue a new run retrying a failed, partial or cancelled one: the
+    sources that did not succeed (every source of a failed or cancelled run),
+    limited to those still linked and enabled, with the same options. The
+    new run records `retry_of`."""
+    _require_collection_enabled()
+    run = get_visible_run(run_id, user)
+    if run["status"] not in ("failed", "partial", "cancelled"):
+        raise HTTPException(status_code=409, detail="run_not_retryable")
+    if run.get("project_id") is None:
+        raise HTTPException(status_code=409, detail="run_project_deleted")
+    sources = runs_store.get_run_sources(run_id)
+    retry_all = run["status"] != "partial"
+    wanted = {
+        int(s["source_id"]) for s in sources
+        if s.get("source_id") is not None and (retry_all or s["status"] in ("failed", "cancelled"))
+    }
+    linked = {int(s["id"]) for s in sources_store.list_project_sources(int(run["project_id"]))
+              if s.get("enabled", True)}
+    source_ids = sorted(wanted & linked)
+    options = dict(run.get("options") or {})
+    news_row = next((s for s in sources if s["source_key"] == "news_collector"), None)
+    if not retry_all:
+        # A News Collector step that succeeded is not repeated.
+        options["news_collector"] = bool(news_row and news_row["status"] in ("failed", "cancelled"))
+    options["crawl"] = bool(source_ids)
+    if not source_ids and not options.get("news_collector"):
+        raise HTTPException(status_code=409, detail="nothing_to_retry")
+    return _queue_run(int(run["project_id"]), user, source_ids=source_ids, options=options, retry_of=run_id)
 
 
 @router.post("/api/collection-runs/{run_id}/stop")
@@ -218,4 +287,110 @@ def get_article_collection_provenance(article_id: int, user: dict = Depends(requ
     return {
         "origin": origin,
         "observations": runs_store.list_article_observations(article_id, project_ids=visible),
+    }
+
+
+@router.get("/api/collection-runs/{run_id}/screenings")
+def list_collection_run_screenings(run_id: str, user: dict = Depends(require_permission("collection.view"))):
+    """The run's relevance-screening audit: every decision, and what it did
+    (kept / unlinked from this project / protected / dropped)."""
+    from services.collection import screening
+
+    get_visible_run(run_id, user)
+    return {"screenings": screening.list_run_screenings(run_id)}
+
+
+# --- Schedule ---------------------------------------------------------------
+
+@router.get("/api/projects/{project_id}/collection-schedule")
+def get_collection_schedule(project_id: int, user: dict = Depends(require_permission("collection.view"))):
+    from services.collection import schedule
+
+    ensure_project_visible(project_id, user)
+    return {"schedule": schedule.get_settings(project_id)}
+
+
+@router.put("/api/projects/{project_id}/collection-schedule")
+def put_collection_schedule(project_id: int, payload: dict,
+                            user: dict = Depends(require_permission("projects.update"))):
+    """Save a project's repeat schedule. Allowed while collection is off: the
+    schedule only fires once COLLECTION_ENABLED is set and a worker runs."""
+    from services.collection import schedule
+
+    ensure_project_visible(project_id, user)
+    try:
+        return {"schedule": schedule.update_schedule(project_id, payload or {})}
+    except ValueError as exc:
+        raise _value_error(exc)
+
+
+# --- Health -----------------------------------------------------------------
+
+@router.get("/api/collection/health")
+def collection_health(user: dict = Depends(require_permission("collection.view"))):
+    """Is online collection on, is a worker alive, and how is the queue?
+    Run counts are limited to the caller's visible projects; the worker list
+    is global, but a worker's current run is hidden unless visible."""
+    import config
+
+    visible = _visible(user)
+    scope, params = "", []
+    if visible is not None:
+        scope = "and project_id = any(%s)"
+        params.append([int(p) for p in visible])
+    workers = db.fetch_all(
+        """
+        select worker_id, hostname, state, current_run_id, started_at, heartbeat_at, runs_completed,
+               (heartbeat_at >= now() - make_interval(secs => %s)) as alive
+        from collection_workers order by heartbeat_at desc limit 20
+        """,
+        (int(config.COLLECTOR_WORKER_STALE_SECONDS),),
+    ) or []
+    if visible is not None:
+        current = [w["current_run_id"] for w in workers if w.get("current_run_id")]
+        allowed = {
+            row["id"] for row in db.fetch_all(
+                "select id from collection_runs where id = any(%s) and project_id = any(%s)",
+                (current, [int(p) for p in visible]),
+            ) or []
+        } if current else set()
+        for worker in workers:
+            if worker.get("current_run_id") not in allowed:
+                worker["current_run_id"] = None
+    queue = db.fetch_one(
+        f"""
+        select count(*) filter (where status = 'queued') as queued,
+               count(*) filter (where status = 'running') as running,
+               count(*) filter (where status = 'running' and coalesce(heartbeat_at, claimed_at, created_at)
+                                < now() - make_interval(mins => %s)) as stale,
+               max(finished_at) filter (where status in ('success', 'partial')) as last_success_at,
+               max(finished_at) filter (where status = 'failed') as last_failure_at
+        from collection_runs where true {scope}
+        """,
+        (int(config.COLLECTION_STALE_MINUTES), *params),
+    ) or {}
+    due = db.fetch_one(
+        f"""
+        select count(*) as scheduled_projects, min(next_run_at) as next_run_at
+        from project_collection_settings
+        where repeat_enabled and next_run_at is not null {scope}
+        """,
+        tuple(params),
+    ) or {}
+    alive = [w for w in workers if w.get("alive")]
+    if not config.COLLECTION_ENABLED:
+        status = "disabled"
+    elif not alive:
+        status = "no_worker"
+    elif queue.get("stale"):
+        status = "degraded"
+    else:
+        status = "ok"
+    return {
+        "status": status,
+        "collection_enabled": bool(config.COLLECTION_ENABLED),
+        "screening_mode": getattr(config, "COLLECTION_RELEVANCE_SCREENING_MODE", "observe"),
+        "workers": workers,
+        "queue": queue,
+        "schedule": due,
     }

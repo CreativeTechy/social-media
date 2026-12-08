@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../auth/useAuth.js';
 import {
   ACTIVE_COLLECTION_STATUSES,
   getCollectionRun,
   listCollectionRunArticles,
+  listCollectionRunScreenings,
+  RETRYABLE_COLLECTION_STATUSES,
+  retryCollectionRun,
   stopCollectionRun,
 } from '../api/collectionApi.js';
 import { formatDateTime, formatNumber } from '../lib/i18nFormat.js';
@@ -27,18 +30,25 @@ export default function CollectionRunDetailPage() {
   const [run, setRun] = useState(null);
   const [sources, setSources] = useState([]);
   const [articles, setArticles] = useState([]);
+  const [screenings, setScreenings] = useState([]);
+  const navigate = useNavigate();
   const [error, setError] = useState('');
   const [notFound, setNotFound] = useState(false);
 
   const fetchState = useCallback(
-    () => Promise.all([getCollectionRun(runId), listCollectionRunArticles(runId)]),
+    () => Promise.all([
+      getCollectionRun(runId),
+      listCollectionRunArticles(runId),
+      listCollectionRunScreenings(runId).catch(() => []),
+    ]),
     [runId],
   );
 
-  const apply = useCallback(([detail, nextArticles]) => {
+  const apply = useCallback(([detail, nextArticles, nextScreenings]) => {
     setRun(detail.run);
     setSources(detail.sources || []);
     setArticles(nextArticles);
+    setScreenings(nextScreenings || []);
   }, []);
 
   const fail = useCallback((err) => {
@@ -71,6 +81,16 @@ export default function CollectionRunDetailPage() {
     }
   };
 
+  const retry = async () => {
+    setError('');
+    try {
+      const result = await retryCollectionRun(runId);
+      if (result?.run?.id) navigate(`/collection-runs/${result.run.id}`);
+    } catch (err) {
+      setError(t(`errors.${err.detail}`, { defaultValue: err.message || t('errors.start') }));
+    }
+  };
+
   if (notFound) {
     return <section className="collection-page"><p className="collection-empty">{t('run.notFound')}</p></section>;
   }
@@ -94,9 +114,20 @@ export default function CollectionRunDetailPage() {
         {active && hasPermission('collection.stop') && (
           <button type="button" onClick={stop}>{t('run.stop')}</button>
         )}
+        {!active && RETRYABLE_COLLECTION_STATUSES.has(run.status) && hasPermission('collection.run') && (
+          <button type="button" onClick={retry}>{t('run.retry')}</button>
+        )}
       </header>
       {error && <p className="collection-error" role="alert">{error}</p>}
       {run.message && <p className="collection-muted">{run.message}</p>}
+      {active && run.stage && (
+        <p className="collection-muted">{t(`run.stages.${run.stage}`, { defaultValue: run.stage })}</p>
+      )}
+      {run.retry_of && (
+        <p className="collection-muted">
+          <Link to={`/collection-runs/${run.retry_of}`}>{t('run.retryOf')}</Link>
+        </p>
+      )}
 
       <dl className="collection-stats">
         {['items_seen', 'articles_new', 'articles_existing', 'articles_linked', 'observations'].map((key) => (
@@ -158,6 +189,41 @@ export default function CollectionRunDetailPage() {
           </p>
         )}
       </section>
+
+      {screenings.length > 0 && (
+        <section className="collection-card" aria-labelledby="collection-run-screening">
+          <h2 id="collection-run-screening">{t('run.screening')}</h2>
+          <p className="collection-muted">
+            {t('run.screeningSummary', {
+              screened: run.articles_screened, excluded: run.articles_excluded, review: run.articles_needs_review,
+            })}
+          </p>
+          <table className="collection-table">
+            <thead>
+              <tr>
+                <th scope="col">{t('run.article')}</th>
+                <th scope="col">{t('run.decision')}</th>
+                <th scope="col">{t('run.action')}</th>
+                <th scope="col">{t('run.note')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {screenings.map((item) => (
+                <tr key={item.id}>
+                  <td>
+                    {item.article_id && item.action !== 'unlinked'
+                      ? <Link to={`/articles/${item.article_id}`}>{item.title || item.url}</Link>
+                      : <span dir="ltr">{item.title || item.url}</span>}
+                  </td>
+                  <td>{t(`run.decisions.${item.decision}`, { defaultValue: item.decision })}</td>
+                  <td>{t(`run.actions.${item.action}`, { defaultValue: item.action })}</td>
+                  <td>{item.explanation}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      )}
     </section>
   );
 }

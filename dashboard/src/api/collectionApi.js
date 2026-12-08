@@ -50,8 +50,11 @@ export const listCollectionRuns = ({ projectId, limit = 20 } = {}) => {
   return request(`/collection-runs?${params}`).then((p) => p.runs || []);
 };
 
-export const startCollectionRun = (projectId, sourceIds) =>
-  request('/collection-runs', { method: 'POST', body: { project_id: projectId, ...(sourceIds ? { source_ids: sourceIds } : {}) } });
+export const startCollectionRun = (projectId, { sourceIds, options } = {}) =>
+  request('/collection-runs', {
+    method: 'POST',
+    body: { project_id: projectId, ...(sourceIds ? { source_ids: sourceIds } : {}), ...(options ? { options } : {}) },
+  });
 
 export const getCollectionRun = (runId) => request(`/collection-runs/${encodeURIComponent(runId)}`);
 
@@ -65,3 +68,19 @@ export const getArticleCollectionProvenance = (articleId) =>
   request(`/articles/${articleId}/collection-provenance`);
 
 export const ACTIVE_COLLECTION_STATUSES = new Set(['queued', 'running']);
+
+export const retryCollectionRun = (runId) =>
+  request(`/collection-runs/${encodeURIComponent(runId)}/retry`, { method: 'POST' });
+
+export const listCollectionRunScreenings = (runId) =>
+  request(`/collection-runs/${encodeURIComponent(runId)}/screenings`).then((p) => p.screenings || []);
+
+export const getCollectionSchedule = (projectId) =>
+  request(`/projects/${projectId}/collection-schedule`).then((p) => p.schedule);
+
+export const saveCollectionSchedule = (projectId, schedule) =>
+  request(`/projects/${projectId}/collection-schedule`, { method: 'PUT', body: schedule }).then((p) => p.schedule);
+
+export const getCollectionHealth = () => request('/collection/health');
+
+export const RETRYABLE_COLLECTION_STATUSES = new Set(['failed', 'partial', 'cancelled']);
