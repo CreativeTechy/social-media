@@ -912,3 +912,47 @@ COLLECTION_USER_AGENT = os.environ.get(
 # The SSRF guard refuses private/loopback targets. Only a local test harness
 # (a controlled HTTP feed on 127.0.0.1) should ever turn this on.
 COLLECTION_ALLOW_PRIVATE_HOSTS = _env_bool("COLLECTION_ALLOW_PRIVATE_HOSTS", False)
+
+
+# --- Project discovery (phase 04) ---
+# Discovery (services/projects/project_discovery.py, routes under
+# /api/projects/{id}/discovery/...) suggests keywords, hashtags, accounts and
+# collection sources for a project. It is an online feature: every route
+# answers 409 `collection_disabled` unless COLLECTION_ENABLED is true, and it
+# only ever sends the project's own metadata (name, description, location,
+# target audience, keywords, hashtags, usernames) - never uploaded documents,
+# articles, evidence or private prompts. The configured LLM (LLM_PROVIDER)
+# drafts suggestions; each outbound tier below is a separate opt-in, all off,
+# so with only COLLECTION_ENABLED=true discovery asks the model alone and
+# fetches nothing else.
+#
+# Web search engines that ground suggestions in real results, tried in order
+# (strata-scraper used "duckduckgo,bing"). Empty = no web search.
+PROJECT_DISCOVERY_SEARCH_ENGINES = [
+    engine.strip().lower()
+    for engine in os.environ.get("PROJECT_DISCOVERY_SEARCH_ENGINES", "").split(",")
+    if engine.strip().lower() in {"duckduckgo", "bing"}
+]
+# Fetch each suggested URL (HEAD, then a streamed GET) to drop dead links and
+# resolve a site to its RSS/Atom feed. Off = suggestions stay unverified.
+PROJECT_DISCOVERY_RESOLVE_URLS = _env_bool("PROJECT_DISCOVERY_RESOLVE_URLS", False)
+# Ask GDELT's DOC API which publishers cover the project's keywords, fetch
+# each publisher's homepage and suggest the feed it advertises (a publisher
+# without one is skipped). Optional language filter: GDELT language names,
+# comma-separated (e.g. "arabic,english").
+PROJECT_DISCOVERY_GDELT_ENABLED = _env_bool("PROJECT_DISCOVERY_GDELT_ENABLED", False)
+PROJECT_DISCOVERY_GDELT_LANGUAGES = [
+    lang.strip().lower()
+    for lang in os.environ.get("PROJECT_DISCOVERY_GDELT_LANGUAGES", "").split(",")
+    if lang.strip()
+]
+# Check each suggested X handle against fxtwitter before offering it: a
+# missing account is dropped, a confirmed one is offered, the rest are pending.
+# Off = every suggested handle comes back pending for a person to confirm.
+PROJECT_DISCOVERY_VERIFY_X_HANDLES = _env_bool("PROJECT_DISCOVERY_VERIFY_X_HANDLES", False)
+PROJECT_DISCOVERY_LLM_TIMEOUT_SECONDS = float(os.environ.get("PROJECT_DISCOVERY_LLM_TIMEOUT_SECONDS", "90") or 90)
+PROJECT_DISCOVERY_HTTP_TIMEOUT_SECONDS = float(os.environ.get("PROJECT_DISCOVERY_HTTP_TIMEOUT_SECONDS", "15") or 15)
+PROJECT_DISCOVERY_MAX_SOURCES = int(os.environ.get("PROJECT_DISCOVERY_MAX_SOURCES", "10") or 10)
+PROJECT_DISCOVERY_USER_AGENT = os.environ.get(
+    "PROJECT_DISCOVERY_USER_AGENT", "Mozilla/5.0 (compatible; StrataUnifiedDiscovery/1.0)"
+).strip()

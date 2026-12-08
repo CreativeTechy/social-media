@@ -179,6 +179,11 @@ async def _request_id_middleware(request: Request, call_next):
 app.include_router(competitor_api.router)
 # Offline (document-upload) opinion-monitor projects - same reasoning as above.
 app.include_router(project_documents_api.router)
+# Project discovery, the default source pack and source diagnostics (phase 04).
+# Mounted before collection_api so `.../collection-sources/defaults` is not
+# taken for that router's `.../collection-sources/{source_id}`.
+from services.projects import project_discovery_api  # noqa: E402
+app.include_router(project_discovery_api.router)
 # Collection persistence/ingestion contract (integration phase 02): sources,
 # project links, collection runs and article provenance reads.
 app.include_router(collection_api.router)

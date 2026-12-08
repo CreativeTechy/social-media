@@ -1,0 +1,7 @@
+{"articles": [
+  {"url": "https://www.example-lb.com/a/1", "title": "Port tender opens", "seendate": "20261201T080000Z", "domain": "example-lb.com", "language": "English"},
+  {"url": "https://www.example-lb.com/a/2", "title": "Port cranes arrive", "seendate": "20261202T080000Z", "domain": "example-lb.com", "language": "English"},
+  {"url": "https://www.example-ar.com/a/3", "title": "مرفأ بيروت", "seendate": "20261202T090000Z", "domain": "example-ar.com", "language": "Arabic"},
+  {"url": "https://www.youtube.com/watch?v=1", "title": "Video", "seendate": "20261202T090000Z", "domain": "youtube.com", "language": "English"},
+  {"url": "https://nofeed.example.net/a/4", "title": "Port", "seendate": "20261203T090000Z", "domain": "nofeed.example.net", "language": "English"}
+]}
