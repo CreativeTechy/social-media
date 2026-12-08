@@ -28,6 +28,7 @@ import migrate
 from core.logging import configure_logging, reset_request_id, set_request_id
 from prompt_loader import load_prompt
 from services.competitors import analysis_runs_store, competitor_api
+from services.collection import collection_api, portable
 from services.projects import project_documents_api
 from services.projects import sentiment_pov
 from services.auth import permissions_store
@@ -178,6 +179,9 @@ async def _request_id_middleware(request: Request, call_next):
 app.include_router(competitor_api.router)
 # Offline (document-upload) opinion-monitor projects - same reasoning as above.
 app.include_router(project_documents_api.router)
+# Collection persistence/ingestion contract (integration phase 02): sources,
+# project links, collection runs and article provenance reads.
+app.include_router(collection_api.router)
 
 
 @app.exception_handler(HTTPException)
@@ -2828,8 +2832,16 @@ def export_articles_jsonl(
             article_ids=article_ids,
             search_in=search_in,
         )
-        for row in rows:
-            yield json.dumps(row, ensure_ascii=False, default=str) + "\n"
+        # Portable collection provenance (first-seen kind/time, collection run
+        # id and source URL - never a numeric database id) is attached a page
+        # at a time; see services/collection/portable.py.
+        for chunk in portable.chunked(rows, 200):
+            origins = portable.collection_origins([row.get("id") for row in chunk])
+            for row in chunk:
+                origin = origins.get(row.get("id"))
+                if origin:
+                    row = {**row, "collection_origin": origin}
+                yield json.dumps(row, ensure_ascii=False, default=str) + "\n"
 
     filename = "articles-export.jsonl"
     headers = {

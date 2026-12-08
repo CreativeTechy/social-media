@@ -45,6 +45,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import config
+from services.collection.portable import parse_portable_origin
 from services.common.stored_messages import encode_list, exception_message, message
 
 RECORD_EXTENSIONS = {".json", ".jsonl", ".ndjson"}
@@ -238,6 +239,12 @@ def _to_record(item: dict) -> dict | None:
             "verification_status": "unassessed",
         },
     }
+    # A unified-app export's portable first-seen provenance (no database-local
+    # ids - see services/collection/portable.py). Kept on the provenance as an
+    # archive fact; the run it names does not exist in this database.
+    origin = parse_portable_origin(item.get("collection_origin"))
+    if origin:
+        metadata["source_provenance"]["collection_origin"] = origin
     metadata["source_provenance"] = {
         key: value for key, value in metadata["source_provenance"].items() if value is not None
     }
