@@ -1,0 +1,6 @@
+# Optional: the collection worker (collector/, compose service `collector`,
+# profile `online`). Not needed - and not installed - for the default
+# document-only deployment.
+-r requirements.txt
+scrapy>=2.11
+trafilatura>=1.9

@@ -1,0 +1,202 @@
+/* Online collection pages (CollectionPage, CollectionRunDetailPage) and the
+   article page's collection provenance panel. Logical properties throughout
+   so the layout mirrors in Arabic (dir="rtl"). */
+
+.collection-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.5rem;
+  color: var(--ink);
+}
+
+.collection-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.collection-header h1 {
+  margin: 0;
+  font-size: var(--text-xl);
+}
+
+.collection-subtitle,
+.collection-muted {
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+  margin: 0.25rem 0 0;
+}
+
+.collection-project {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: var(--text-sm);
+}
+
+.collection-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: 1rem;
+}
+
+.collection-card,
+.collection-provenance {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 1rem;
+}
+
+.collection-card h2,
+.collection-provenance h2 {
+  margin: 0 0 0.75rem;
+  font-size: var(--text-lg);
+}
+
+.collection-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.collection-feed-list,
+.collection-article-list,
+.collection-observation-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.collection-feed-list li,
+.collection-article-list li,
+.collection-observation-list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-block: 0.5rem;
+  border-block-end: 1px solid var(--rule);
+}
+
+.collection-feed-list li > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.collection-feed-list .collection-muted {
+  overflow-wrap: anywhere;
+}
+
+.collection-feed-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  align-items: end;
+  gap: 0.5rem;
+  margin-block-start: 0.75rem;
+}
+
+.collection-feed-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: var(--text-sm);
+}
+
+.collection-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.collection-table th,
+.collection-table td {
+  text-align: start;
+  padding: 0.5rem;
+  border-block-end: 1px solid var(--rule);
+}
+
+.collection-table th {
+  color: var(--ink-3);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+}
+
+.collection-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.collection-stats div {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 0.75rem;
+}
+
+.collection-stats dt {
+  color: var(--ink-3);
+  font-size: var(--text-xs);
+}
+
+.collection-stats dd {
+  margin: 0.25rem 0 0;
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.collection-status {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: var(--text-xs);
+  background: var(--paper-sunken);
+  color: var(--ink-2);
+}
+
+.collection-status--success { background: var(--positive-tint); color: var(--positive); }
+.collection-status--partial,
+.collection-status--empty { background: var(--ember-tint); color: var(--ember-ink); }
+.collection-status--failed,
+.collection-status--cancelled { background: var(--negative-tint); color: var(--negative); }
+.collection-status--running,
+.collection-status--queued { background: var(--blue-tint); color: var(--blue); }
+
+.collection-error {
+  color: var(--negative);
+  margin: 0;
+}
+
+.collection-empty {
+  color: var(--ink-3);
+  font-style: italic;
+}
+
+.collection-link-button {
+  background: none;
+  border: none;
+  color: var(--blue);
+  cursor: pointer;
+  padding: 0;
+}
+
+.collection-breadcrumb {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 640px) {
+  .collection-feed-form {
+    grid-template-columns: 1fr;
+  }
+}

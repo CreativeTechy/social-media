@@ -31,7 +31,8 @@
     "projectAccess": "Project Access",
     "settings": "Settings",
     "eventTypes": "Event types",
-    "scheduledReports": "Scheduled reports"
+    "scheduledReports": "Scheduled reports",
+    "collection": "Collection"
   },
   "toggle": {
     "closeNavigation": "Close navigation",

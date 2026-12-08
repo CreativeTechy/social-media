@@ -1,0 +1,84 @@
+{
+  "title": "Collection",
+  "subtitle": "Online collection is opt-in. Feeds linked here are fetched only when you collect and the operator has enabled collection.",
+  "project": "Project",
+  "noProjects": "Create a project first.",
+  "loading": "Loading...",
+  "errors": {
+    "load": "Couldn't load collection data.",
+    "duplicateFeed": "That feed is already registered.",
+    "addFeed": "Couldn't add the feed.",
+    "disabled": "Online collection is turned off on this server (COLLECTION_ENABLED). Uploads and analysis keep working.",
+    "start": "Couldn't start collection."
+  },
+  "feeds": {
+    "title": "Feeds",
+    "empty": "No feeds linked to this project yet.",
+    "unlink": "Unlink",
+    "url": "Feed or site URL",
+    "name": "Name (optional)",
+    "add": "Add feed"
+  },
+  "runs": {
+    "title": "Collection runs",
+    "running": "Collecting...",
+    "start": "Collect now",
+    "analysisNote": "Collected articles are stored as pending; start analysis from Analysis Runs.",
+    "empty": "No collection runs yet.",
+    "started": "Started",
+    "status": "Status",
+    "new": "New",
+    "existing": "Already stored",
+    "sources": "Sources",
+    "sourceTally": "{{ok}} ok, {{failed}} failed of {{total}}"
+  },
+  "run": {
+    "title": "Collection run",
+    "back": "Back to Collection",
+    "notFound": "This collection run doesn't exist or isn't visible to you.",
+    "stop": "Stop",
+    "sources": "Sources",
+    "source": "Source",
+    "filtered": "Skipped",
+    "note": "Note",
+    "articles": "Articles observed",
+    "noArticles": "This run observed no articles.",
+    "contentChanged": "content changed",
+    "analyzeHint": "Analyze them from Analysis Runs",
+    "counts": {
+      "items_seen": "Items seen",
+      "articles_new": "New",
+      "articles_existing": "Already stored",
+      "articles_linked": "Linked to project",
+      "observations": "Observations"
+    }
+  },
+  "provenance": {
+    "title": "Provenance",
+    "openRun": "Open collection run",
+    "firstSeen": {
+      "upload": "First arrived as an uploaded document",
+      "import": "First arrived through an import",
+      "collection": "First collected online",
+      "legacy": "Stored before provenance tracking"
+    }
+  },
+  "analysisStatus": {
+    "pending": "Not analyzed yet",
+    "processing": "Analyzing",
+    "success": "Analyzed",
+    "failed": "Analysis failed"
+  },
+  "status": {
+    "queued": "Queued",
+    "running": "Running",
+    "success": "Succeeded",
+    "partial": "Partial",
+    "failed": "Failed",
+    "cancelled": "Cancelled",
+    "pending": "Pending",
+    "empty": "Nothing new",
+    "skipped": "Skipped",
+    "unknown": "Unknown"
+  }
+}

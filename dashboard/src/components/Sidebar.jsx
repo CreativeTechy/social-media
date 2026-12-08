@@ -8,6 +8,7 @@ import {
   Globe2,
   Map as MapIcon,
   Database,
+  Rss,
   ScanSearch,
   CalendarDays,
   Radar,
@@ -85,6 +86,7 @@ function buildNavSections(t) {
       id: 'analysis',
       label: t('sections.analysis'),
       items: [
+        { to: '/collection', label: t('items.collection'), icon: Rss, permission: 'collection.view' },
         { to: '/pipeline-runs', label: t('items.analysisRuns'), icon: Database },
         { to: '/analysis', label: t('items.performanceLogs'), icon: ScanSearch },
       ],

@@ -347,6 +347,9 @@ class TestAccessControl:
             if not user_id:
                 from fastapi import HTTPException
                 raise HTTPException(status_code=401)
+            # A session with a known CSRF token, so a 403 below is the
+            # permission check and never a missing CSRF header.
+            request.state.session = {"csrf_token": "test-csrf"}
             return users_store.get_user_by_id(int(user_id))
 
         main.app.dependency_overrides[auth.get_current_user] = fake_current_user
@@ -371,7 +374,7 @@ class TestAccessControl:
         ingest_article(p1, visible_run["id"], source, _item())
         viewer = self._user(cdb, "viewer1", "viewer")
         cdb.execute("insert into project_users (project_id, user_id) values (%s, %s)", (p1, viewer["id"]))
-        h = {"X-Test-User": str(viewer["id"])}
+        h = {"X-Test-User": str(viewer["id"]), "X-CSRF-Token": "test-csrf"}
 
         assert client.get(f"/api/collection-runs/{visible_run['id']}", headers=h).status_code == 200
         assert client.get(f"/api/collection-runs/{hidden_run['id']}", headers=h).status_code == 404
@@ -386,7 +389,7 @@ class TestAccessControl:
 
     def test_permissions_gate_actions(self, cdb, client):
         viewer = self._user(cdb, "viewer2", "viewer")
-        h = {"X-Test-User": str(viewer["id"])}
+        h = {"X-Test-User": str(viewer["id"]), "X-CSRF-Token": "test-csrf"}
         # viewer has sources.view but not sources.create
         assert client.get("/api/sources", headers=h).status_code == 200
         assert client.post("/api/sources", json={"url": "https://x.example/rss"}, headers=h).status_code == 403

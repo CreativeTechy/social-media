@@ -66,7 +66,7 @@ Default grants follow B for the added keys (editor: sources.*, verify.view/run/r
 | `/reports`, `/newspaper`, `/sunday-report` | A | keep | — |
 | `/articles`, `/articles/:id` | A (B has `/articles` list) | A's page; add origin filter (document/collected), provenance to collection run | 03 / 06 |
 | `/sources` | ⚠ | A's source intelligence | 06 |
-| `/sources`, `/sources/new`, `/sources/:id/edit` (B) | B | `/collection/sources...` | 03 / 04 |
+| `/sources`, `/sources/new`, `/sources/:id/edit` (B) | B | `/collection` (phase 03: feeds listed, added and unlinked per project on the Collection page; a standalone source editor for the other types follows in 04) | 03 / 04 |
 | `/actors`, `/incidents[/:key]`, `/map`, `/events` | A | keep | — |
 | `/pipeline-runs[/:runId]` | ⚠ | A's analysis runs; legacy B links documented as ambiguous | 06 |
 | (new) `/collection-runs/:runId`, `/runs` | — | collection run detail; combined runs list | 03 / 06 |
@@ -172,3 +172,11 @@ Everything here is **off** in the default (document-only) configuration and only
 - Both: in-memory cancel sets/job registries assume a single backend process. The collection worker (03/04) uses DB-backed claims instead.
 - A: `OLLAMA_CHAT_MODEL` defaults disagree (`Qwen/Qwen3-8B` in config/.env.example vs `llama3.1` in compose `ollama-pull` fallback).
 - A: `articles.import` permission is enforced only in the UI.
+
+## 11. Status by phase
+
+| Phase | Branch | State |
+|---|---|---|
+| 01 bootstrap | `feature/phase-01-bootstrap` | done |
+| 02 persistence / ingestion contract / RBAC | `feature/phase-02-data-contract` | done - `docs/data-contract.md` |
+| 03 RSS collection → analysis | `feature/phase-03-rss-workflow` | done - `docs/collection.md`. Feeds (`rss`/`web`) per project on `/collection`, `POST /api/collection-runs` queues, the `collector` worker (compose profile `online`, `backend/collector/`) claims and crawls, `/collection-runs/:id` shows per-source outcomes, the article page shows provenance. Analysis still starts from Analysis Runs. |

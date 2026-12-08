@@ -68,6 +68,29 @@ services:
       - unified-hf-cache:/root/.cache/huggingface
     restart: unless-stopped
 
+  # Online collection worker (integration phase 03+). Opt-in twice: it is in
+  # the `online` profile, so a plain `podman compose up` never starts it, and
+  # it refuses to run unless backend/.env sets COLLECTION_ENABLED=true. Start
+  # it with `podman compose --profile online up -d collector`. It claims
+  # queued collection runs from Postgres and crawls each in a subprocess; it
+  # needs no port and no access to storage/ (uploads never reach it).
+  collector:
+    profiles: ["online"]
+    build:
+      context: ./backend
+      dockerfile: Containerfile
+      args:
+        INSTALL_COLLECTOR: "true"
+    env_file:
+      - ./backend/.env
+    depends_on:
+      db:
+        condition: service_healthy
+      backend:
+        condition: service_started
+    command: ["python", "-m", "collector.worker"]
+    restart: unless-stopped
+
   # The local LLM every AI feature runs against by default. Set
   # OLLAMA_CHAT_BASE_URL=http://ollama:11434/v1/chat/completions in
   # backend/.env to route the backend here - "ollama" is this service's name,

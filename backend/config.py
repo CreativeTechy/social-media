@@ -885,3 +885,30 @@ OCR_LANGUAGES = os.environ.get("OCR_LANGUAGES", "eng+ara").strip() or "eng+ara"
 # nothing downstream ever sees an unvalidated locale value.
 SUPPORTED_LOCALES = ("en", "ar")
 DEFAULT_LOCALE = "en"
+
+
+# --- Online collection (integration phases 03-04) ---------------------------
+# Everything below is OFF by default: the default deployment is document-only
+# and fetches nothing. COLLECTION_ENABLED gates the whole online tier - the
+# API refuses to queue a collection run without it and the collector worker
+# refuses to start. It is read by both processes, so set it in backend/.env.
+COLLECTION_ENABLED = _env_bool("COLLECTION_ENABLED", False)
+# Identity this worker process records on the runs it claims.
+COLLECTOR_WORKER_ID = os.environ.get("COLLECTOR_WORKER_ID", "").strip()
+# How often the worker looks for queued runs, and how often a running crawl
+# proves it is alive. A run whose heartbeat is older than
+# COLLECTION_STALE_MINUTES is reclaimed as interrupted.
+COLLECTOR_POLL_SECONDS = float(os.environ.get("COLLECTOR_POLL_SECONDS", "5") or 5)
+COLLECTOR_HEARTBEAT_SECONDS = float(os.environ.get("COLLECTOR_HEARTBEAT_SECONDS", "15") or 15)
+COLLECTION_STALE_MINUTES = int(os.environ.get("COLLECTION_STALE_MINUTES", "15") or 15)
+# Crawl politeness (Scrapy): strata-scraper's defaults.
+COLLECTION_ROBOTSTXT_OBEY = _env_bool("COLLECTION_ROBOTSTXT_OBEY", True)
+COLLECTION_DOWNLOAD_DELAY = float(os.environ.get("COLLECTION_DOWNLOAD_DELAY", "1") or 0)
+COLLECTION_MAX_ITEMS_PER_SOURCE = int(os.environ.get("COLLECTION_MAX_ITEMS_PER_SOURCE", "100") or 100)
+COLLECTION_MIN_TEXT_CHARS = int(os.environ.get("COLLECTION_MIN_TEXT_CHARS", "300") or 300)
+COLLECTION_USER_AGENT = os.environ.get(
+    "COLLECTION_USER_AGENT", "Mozilla/5.0 (compatible; StrataUnifiedCollector/1.0)"
+).strip()
+# The SSRF guard refuses private/loopback targets. Only a local test harness
+# (a controlled HTTP feed on 127.0.0.1) should ever turn this on.
+COLLECTION_ALLOW_PRIVATE_HOSTS = _env_bool("COLLECTION_ALLOW_PRIVATE_HOSTS", False)

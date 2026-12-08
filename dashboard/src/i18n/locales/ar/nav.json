@@ -31,7 +31,8 @@
     "projectAccess": "الوصول إلى المشاريع",
     "settings": "الإعدادات",
     "eventTypes": "أنواع الأحداث",
-    "scheduledReports": "التقارير المجدولة"
+    "scheduledReports": "التقارير المجدولة",
+    "collection": "الجمع"
   },
   "toggle": {
     "closeNavigation": "إغلاق التنقل",

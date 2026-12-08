@@ -94,6 +94,46 @@ def list_runs(*, project_ids: list[int] | None = None, project_id: int | None = 
     return db.fetch_all(sql, tuple(params))
 
 
+def active_run_for_project(project_id: int) -> dict | None:
+    """The project's queued/running run, if any. A `running` run whose
+    heartbeat went stale is not active (the worker reclaims it)."""
+    import config
+
+    return db.fetch_one(
+        f"""
+        select {RUN_COLUMNS} from collection_runs
+        where project_id = %s and (
+            status = 'queued'
+            or (status = 'running' and coalesce(heartbeat_at, claimed_at, created_at)
+                >= now() - make_interval(mins => %s))
+        )
+        order by created_at desc limit 1
+        """,
+        (int(project_id), int(config.COLLECTION_STALE_MINUTES)),
+    )
+
+
+def cancel_run(run_id: str) -> dict | None:
+    """queued/running -> cancelled, atomically; None if already terminal."""
+    with db.transaction() as cur:
+        cur.execute(
+            f"""
+            update collection_runs set status = 'cancelled', stage = 'cancelled', message = 'Cancelled by user.',
+                cancel_requested_at = now(), finished_at = case when status = 'queued' then now() else finished_at end
+            where id = %s and status in ('queued', 'running')
+            returning {RUN_COLUMNS}
+            """,
+            (str(run_id),),
+        )
+        run = cur.fetchone()
+        if run and run.get("claimed_by") is None:
+            cur.execute(
+                "update collection_run_sources set status = 'cancelled' where run_id = %s and status = 'pending'",
+                (str(run_id),),
+            )
+    return run
+
+
 def get_run_sources(run_id: str) -> list[dict]:
     return db.fetch_all(
         """

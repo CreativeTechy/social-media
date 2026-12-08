@@ -10,6 +10,7 @@ import { useAuth } from '../auth/useAuth.js';
 import ConfirmModal from './ConfirmModal';
 import CertaintyPanel from './articles/CertaintyPanel.jsx';
 import IncidentPanel from './articles/IncidentPanel.jsx';
+import CollectionProvenancePanel from './collection/CollectionProvenancePanel.jsx';
 import NewsDetailsPanel from './articles/NewsDetailsPanel.jsx';
 import ArticleTranslation, { TranslationTargetSelect } from './articles/ArticleTranslation.jsx';
 import BilingualArticleText from './articles/BilingualArticleText.jsx';
@@ -544,6 +545,8 @@ export default function ArticleDetailPage() {
       {!loading && !error && data?.analysis_status === 'success' && effectiveProjectId ? (
         <IncidentPanel projectId={effectiveProjectId} articleId={articleId} />
       ) : null}
+
+      {!loading && !error && data ? <CollectionProvenancePanel articleId={articleId} /> : null}
 
       {!loading && !error && data?.text ? (
         <div className="glass-card" style={{ marginTop: 18 }}>

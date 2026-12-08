@@ -10,6 +10,8 @@ per-project source-intelligence grouping at `/api/projects/{id}/sources`.
 
 from __future__ import annotations
 
+from datetime import datetime, timezone
+
 from fastapi import APIRouter, Depends, HTTPException
 
 import db
@@ -113,6 +115,52 @@ def list_collection_runs(
     if project_id is not None:
         ensure_project_visible(project_id, user)
     return {"runs": runs_store.list_runs(project_ids=_visible(user), project_id=project_id, limit=limit)}
+
+
+@router.post("/api/collection-runs")
+def start_collection_run(payload: dict, user: dict = Depends(require_permission("collection.run"))):
+    """Queue a collection run for one project. The collector worker claims and
+    executes it; this request only records it. Refused (409) while online
+    collection is disabled, or while the project already has an active run."""
+    import config
+
+    if not config.COLLECTION_ENABLED:
+        raise HTTPException(status_code=409, detail="collection_disabled")
+    try:
+        project_id = int((payload or {}).get("project_id"))
+    except (TypeError, ValueError):
+        raise HTTPException(status_code=400, detail="project_id is required.")
+    ensure_project_visible(project_id, user)
+    source_ids = (payload or {}).get("source_ids")
+    if source_ids is not None:
+        try:
+            source_ids = [int(s) for s in source_ids]
+        except (TypeError, ValueError):
+            raise HTTPException(status_code=400, detail="source_ids must be integers.")
+    active = runs_store.active_run_for_project(project_id)
+    if active:
+        return {"run": active, "started": False}
+    try:
+        run = runs_store.create_run(project_id, source_ids=source_ids, trigger="manual", requested_by=user.get("id"))
+    except LookupError:
+        raise HTTPException(status_code=404, detail="Project not found.")
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    if not run["sources_total"]:
+        runs_store.update_run(run["id"], status="failed", stage="done", message="No enabled sources linked.",
+                              error="no_sources", finished_at=datetime.now(timezone.utc))
+        run = runs_store.get_run(run["id"])
+    return {"run": run, "started": True}
+
+
+@router.post("/api/collection-runs/{run_id}/stop")
+def stop_collection_run(run_id: str, user: dict = Depends(require_permission("collection.stop"))):
+    """Cancel a queued or running run. The status flips immediately - from
+    then on ingestion refuses this run's items atomically - and the worker
+    kills the crawl at its next heartbeat."""
+    get_visible_run(run_id, user)
+    run = runs_store.cancel_run(run_id)
+    return {"run": run or runs_store.get_run(run_id)}
 
 
 @router.get("/api/collection-runs/{run_id}")

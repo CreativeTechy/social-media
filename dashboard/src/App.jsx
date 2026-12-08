@@ -27,6 +27,8 @@ import CompetitorEditPage from './components/CompetitorEditPage';
 import CompetitorDocumentsPage from './components/CompetitorDocuments';
 import CompetitorReportPage from './components/CompetitorReportPage';
 import PipelineRunsPage from './components/PipelineRunsPage';
+import CollectionPage from './components/CollectionPage';
+import CollectionRunDetailPage from './components/CollectionRunDetailPage';
 import PipelineRunDetailPage from './components/PipelineRunDetailPage';
 import ArticlesPage from './components/ArticlesPage';
 import ArticleDetailPage from './components/ArticleDetailPage';
@@ -502,6 +504,22 @@ export default function App() {
           <Route path="/incidents/:incidentKey" element={<IncidentDetailPage projectId={selectedProjectId} />} />
           <Route path="/map" element={<Suspense fallback={null}><NewsMapPage projectId={selectedProjectId} projects={opinionMonitorProjects} /></Suspense>} />
           <Route path="/events" element={<Suspense fallback={null}><EventsPage projectId={selectedProjectId} projects={opinionMonitorProjects} /></Suspense>} />
+          <Route
+            path="/collection"
+            element={(
+              <RequirePermission permissions={['collection.view']}>
+                <CollectionPage projectId={selectedProjectId} projects={projects} />
+              </RequirePermission>
+            )}
+          />
+          <Route
+            path="/collection-runs/:runId"
+            element={(
+              <RequirePermission permissions={['collection.view']}>
+                <CollectionRunDetailPage />
+              </RequirePermission>
+            )}
+          />
           <Route path="/pipeline-runs" element={<PipelineRunsPage projects={projects} />} />
           <Route path="/pipeline-runs/:runId" element={<PipelineRunDetailPage projects={projects} />} />
           <Route path="/analysis" element={<AnalysisPage projects={projects} />} />
