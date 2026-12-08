@@ -29,6 +29,7 @@ import CompetitorReportPage from './components/CompetitorReportPage';
 import PipelineRunsPage from './components/PipelineRunsPage';
 import CollectionPage from './components/CollectionPage';
 import CollectionRunDetailPage from './components/CollectionRunDetailPage';
+import NewsCollectorPage from './components/NewsCollectorPage';
 import PipelineRunDetailPage from './components/PipelineRunDetailPage';
 import ArticlesPage from './components/ArticlesPage';
 import ArticleDetailPage from './components/ArticleDetailPage';
@@ -517,6 +518,14 @@ export default function App() {
             element={(
               <RequirePermission permissions={['collection.view']}>
                 <CollectionRunDetailPage />
+              </RequirePermission>
+            )}
+          />
+          <Route
+            path="/news-collector"
+            element={(
+              <RequirePermission permissions={['collection.view']}>
+                <NewsCollectorPage projectId={selectedProjectId} projects={projects} />
               </RequirePermission>
             )}
           />

@@ -8,7 +8,10 @@ runs and retried deliveries of the same item converge on one article:
 1. Validate scope: the run exists, is still active, belongs to `project_id`,
    and `source` is linked to that project. Collection never writes for a
    project the run was not started for, and never infers project membership
-   from which source fetched a URL.
+   from which source fetched a URL. The one source with no `sources` row is
+   the AI News Collector's pseudo source (`source_type` "news_collector",
+   run-sources key "news_collector"): it is allowed only into a run whose
+   `options.news_collector` is true.
 2. Take a transaction-scoped advisory lock on the URL, then look the article
    up by `articles.url` (the existing article identity).
 3. New URL: insert it through store.py's upsert (same row shaping, publish
@@ -53,6 +56,13 @@ OUTCOME_NEW = "new"
 OUTCOME_EXISTING = "existing"
 OUTCOME_DUPLICATE = "duplicate_in_run"
 
+# The AI News Collector writes through this contract as a pseudo source: no
+# `sources` row, `source_type` "news_collector", run-sources key
+# "news_collector". It is authorized by the run itself (options.news_collector)
+# instead of a project link - see ingest_article step 1.
+NEWS_COLLECTOR_SOURCE_TYPE = "news_collector"
+NEWS_COLLECTOR_SOURCE_KEY = "news_collector"
+
 
 class IngestionError(ValueError):
     """The item can't be ingested for this project/run/source at all - a
@@ -74,9 +84,18 @@ class IngestResult:
     warnings: list[str] = field(default_factory=list)
 
 
+def is_news_collector_source(source: dict) -> bool:
+    """The AI News Collector's pseudo source (phase 04): not a `sources` row
+    and never linked through `project_sources`; see ingest_article step 1."""
+    return source.get("id") is None and source.get("source_type") == NEWS_COLLECTOR_SOURCE_TYPE
+
+
 def source_key(source: dict) -> str:
-    """Stable key for a source inside a run: its id when it has one, else
+    """Stable key for a source inside a run: its id when it has one, the
+    fixed key "news_collector" for the News Collector's pseudo source, else
     its URL (a legacy/migrated source that no longer exists here)."""
+    if is_news_collector_source(source):
+        return NEWS_COLLECTOR_SOURCE_KEY
     if source.get("id") is not None:
         return f"source:{int(source['id'])}"
     url = str(source.get("url") or "").strip()
@@ -175,7 +194,7 @@ def ingest_article(project_id: int, run_id: str, source: dict, article: dict) ->
 
     with db.transaction(pin=True) as cur:
         cur.execute(
-            "select id, project_id, status from collection_runs where id = %s for share",
+            "select id, project_id, status, options from collection_runs where id = %s for share",
             (run_id,),
         )
         run = cur.fetchone()
@@ -186,7 +205,12 @@ def ingest_article(project_id: int, run_id: str, source: dict, article: dict) ->
         if run["status"] not in ACTIVE_RUN_STATUSES:
             raise IngestionError("run_not_active", f"The run is {run['status']}.")
 
-        if source.get("id") is not None:
+        if is_news_collector_source(source):
+            # The News Collector has no linked source row: it may write only
+            # into a run that was started with the News Collector requested.
+            if not (run.get("options") or {}).get("news_collector"):
+                raise IngestionError("source_not_linked", "The run did not request the News Collector.")
+        elif source.get("id") is not None:
             cur.execute(
                 """
                 select s.id, s.url, s.name, s.source_type

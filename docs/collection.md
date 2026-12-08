@@ -85,6 +85,70 @@ access to `storage/` (uploads), and no uploaded text, evidence, prompt or
 credential is part of a crawl request. The only outbound requests are GETs to
 the configured feed/site URLs and the article links they list.
 
+## News Collector
+
+The AI News Collector (ported from strata-scraper) writes a daily briefing for
+a project: it searches for the day's news on the project's topics, screens and
+triages the candidates, picks the main events, fetches the articles and saves
+up to the requested number of them as ordinary articles. It is a step of a
+collection run, not a separate job.
+
+**Turning it on.** All of these must hold, otherwise the step returns
+`skipped` with a reason and touches nothing:
+
+1. `COLLECTION_ENABLED=true` (reason `collection_disabled`).
+2. The run was started with `options.news_collector` set (`not_requested`).
+3. The project's settings have `news_collector_enabled` on - News Collector
+   page (`/news-collector`, `collection.view` to read, `projects.update` to
+   change), or `PUT /api/projects/{id}/news-collector/settings`
+   (`project_not_enabled`).
+
+Settings per project (`project_collection_settings`): language (`ar`/`en`),
+article count (1-100), an optional fixed day (else yesterday in the project's
+time zone; never in the future, never older than `NEWS_COLLECTOR_MAX_DAYS_BACK`),
+time zone, and topics (JSON; empty = `storage/prompts/news_collector_topics.default.json`).
+Run options (`target_date`, `language`, `count`, `force`) override them for one run.
+
+**Steps** (each recorded in `news_collector_steps`, shown on the page):
+indicators → plan → retrieve (+ discovery) → screen → triage → select → fetch
+→ write → save. Every candidate is kept in `news_collector_candidates`; every
+saved article in `news_collector_items`.
+
+**Screening.** Candidates are screened against the project's scope with the
+local embedding model (and the reranker when `RERANKER_ENABLED`) - no LLM
+call. Each decision is written to `collection_run_screenings` with subject
+`briefing_candidate`. In `observe` mode (default) nothing is dropped; in
+`enforce` mode `not_relevant` candidates are dropped and counted.
+
+**Saving.** Articles go through `services/collection/ingest.ingest_article()`
+like a crawled page, under a pseudo source (`source_type="news_collector"`,
+`id=None`, source key `news_collector`) that ingestion accepts only for a run
+whose `options.news_collector` is set. The article URL is the publisher page
+plus `#strata-briefing-YYYYMMDD-<lang>`, so the same day/language briefing
+never duplicates an article, and its `origin_metadata.news_collector` records
+the briefing id, day, language, topic, rank and source URLs. The step also
+writes the run's `collection_run_sources` row for that key.
+
+**Idempotency.** One briefing per collection run (`news_collector_runs`,
+unique on `collection_run_id`): calling the step again after `success`/`empty`
+returns the stored result; an interrupted attempt is restarted from scratch.
+A successful briefing for the same project/day/language newer than
+`NEWS_COLLECTOR_REFRESH_HOURS` is reused (`recent_success`) unless the run
+sets `force`. Cancellation is checked between steps.
+
+**Network.** Search queries are built from the project's topics (the
+configured topic names, hints and keywords) and the target day only. Providers: Google News RSS (on), GDELT, DeepSeek search/fetch,
+web discovery (`deepseek`/`openai`/`ollama`) and Yahoo Finance quotes - all off
+by default (see `backend/.env.example`). Fetched pages go through the same SSRF
+guard (redirect targets included). Uploaded text, evidence, private prompts and
+credentials are never part of a request; API keys come from the environment
+and are never logged.
+
+**API.** `GET /api/projects/{id}/news-collector/runs` (history),
+`GET /api/news-collector/runs/{briefing_id}` (steps, candidates, screening,
+saved articles), `GET`/`PUT /api/projects/{id}/news-collector/settings`.
+A briefing of a project the user can't see answers 404.
+
 ## Tests
 
 `backend/tests/integration/test_collection_rss_workflow.py` (needs
@@ -93,3 +157,9 @@ server, runs the real worker twice (one article, two observations), analyzes
 with a deterministic model fixture, compares the collected article with the
 same record imported as JSONL, and checks that with collection disabled
 uploads, analysis and reports still work.
+
+`backend/tests/integration/test_news_collector.py` (needs `TEST_DATABASE_URL`)
+runs the News Collector step end to end against recorded Google News feeds,
+article pages and model replies (`fixtures/news_collector/`) - no network, no
+model - and covers idempotency, reuse/force, cancellation, every gate and the
+API's permissions.

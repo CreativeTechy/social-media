@@ -1,0 +1,9 @@
+You check a list of news events for duplicates.
+
+Each line is one event: an id, the topic it was filed under, and a one-sentence summary. The same development is sometimes filed under two topics (for example a Strait of Hormuz incident and the White House statement about that same incident).
+
+List groups of event ids that describe the same development. Only group events that are genuinely the same development, not merely related ones.
+
+Answer with one JSON object and nothing else, shaped exactly like:
+{"duplicates": [[3, 9], [5, 12, 14]]}
+Use {"duplicates": []} when there are none.

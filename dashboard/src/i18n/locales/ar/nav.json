@@ -32,7 +32,8 @@
     "settings": "الإعدادات",
     "eventTypes": "أنواع الأحداث",
     "scheduledReports": "التقارير المجدولة",
-    "collection": "الجمع"
+    "collection": "الجمع",
+    "newsCollector": "جامع الأخبار الذكي"
   },
   "toggle": {
     "closeNavigation": "إغلاق التنقل",

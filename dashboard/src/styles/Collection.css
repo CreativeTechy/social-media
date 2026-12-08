@@ -200,3 +200,31 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* AI News Collector page (NewsCollectorPage). */
+.news-collector-settings fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+
+.news-collector-settings label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: var(--text-sm);
+}
+
+.news-collector-settings .news-collector-check {
+  flex-direction: row;
+  align-items: center;
+}
+
+.news-collector-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}

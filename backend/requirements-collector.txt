@@ -4,3 +4,8 @@
 -r requirements.txt
 scrapy>=2.11
 trafilatura>=1.9
+# AI News Collector (services/news_collector/): resolves news.google.com
+# redirect-wrapper links to the publisher URL. selectolax<1.0: googlenewsdecoder
+# imports its Modest backend, which 1.0 dropped.
+googlenewsdecoder>=0.1.7
+selectolax<1.0

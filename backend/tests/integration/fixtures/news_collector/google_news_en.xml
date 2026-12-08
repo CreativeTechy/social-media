@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/">
+<channel>
+<generator>NFE/5.0</generator>
+<title>"Beirut port strike after:2026-11-29 before:2026-12-01" - Google News</title>
+<link>https://news.google.com/search?q=Beirut+port+strike&amp;hl=en-US&amp;gl=US&amp;ceid=US:en</link>
+<language>en-US</language>
+<item>
+<title>Beirut port workers strike over unpaid wages - Wire Example</title>
+<link>https://wire.example.com/world/2026/11/30/beirut-port-strike</link>
+<guid isPermaLink="false">CBMi-wire-1</guid>
+<pubDate>Mon, 30 Nov 2026 07:10:00 GMT</pubDate>
+<description>Hundreds of workers at the Port of Beirut walked off the job.</description>
+<source url="https://wire.example.com">Wire Example</source>
+</item>
+<item>
+<title>Port of Beirut paralysed as union strike enters first day - Regional Daily</title>
+<link>https://regional.example.org/news/port-strike-day-one</link>
+<guid isPermaLink="false">CBMi-regional-1</guid>
+<pubDate>Mon, 30 Nov 2026 09:45:00 GMT</pubDate>
+<description>Container terminals stood idle.</description>
+<source url="https://regional.example.org">Regional Daily</source>
+</item>
+<item>
+<title>Champions League: late goal seals away win - Sports Wire</title>
+<link>https://sports.example.net/football/late-goal</link>
+<guid isPermaLink="false">CBMi-sports-1</guid>
+<pubDate>Mon, 30 Nov 2026 10:00:00 GMT</pubDate>
+<description>A stoppage-time header settled the match.</description>
+<source url="https://sports.example.net">Sports Wire</source>
+</item>
+<item>
+<title>Lebanon signs deal to rebuild grain silos at Beirut port - Business Example</title>
+<link>https://business.example.com/economy/beirut-silos</link>
+<guid isPermaLink="false">CBMi-business-1</guid>
+<pubDate>Mon, 30 Nov 2026 13:20:00 GMT</pubDate>
+<description>Donors will finance new silos.</description>
+<source url="https://business.example.com">Business Example</source>
+</item>
+<item>
+<title>Beirut port reopens after last week's storm - Wire Example</title>
+<link>https://wire.example.com/world/2026/11/25/beirut-port-storm</link>
+<guid isPermaLink="false">CBMi-wire-old</guid>
+<pubDate>Wed, 25 Nov 2026 08:00:00 GMT</pubDate>
+<description>Outside the briefing day; dropped by the date window.</description>
+<source url="https://wire.example.com">Wire Example</source>
+</item>
+</channel>
+</rss>

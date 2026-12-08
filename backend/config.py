@@ -912,3 +912,83 @@ COLLECTION_USER_AGENT = os.environ.get(
 # The SSRF guard refuses private/loopback targets. Only a local test harness
 # (a controlled HTTP feed on 127.0.0.1) should ever turn this on.
 COLLECTION_ALLOW_PRIVATE_HOSTS = _env_bool("COLLECTION_ALLOW_PRIVATE_HOSTS", False)
+
+
+# --- AI News Collector (phase 04) ---
+# strata-scraper's AI News Collector (services/news_collector/), ported as a
+# step of a collection run (`collection_runs.options.news_collector`). It only
+# ever runs when COLLECTION_ENABLED is true *and* the project has
+# `project_collection_settings.news_collector_enabled` set; everything here
+# only tunes it. Every optional provider (GDELT, DeepSeek search/fetch, web
+# discovery, Yahoo Finance) is off by default and needs its own flag (and,
+# where it is paid, its credential). What may leave the machine: search
+# queries built from the project's News Collector topics, the public pages it
+# fetches, and those pages' text sent to the configured LLM - never uploaded
+# documents, evidence or private prompts.
+def _nc_int(name: str, default: int, minimum: int = 0) -> int:
+    try:
+        return max(minimum, int(os.environ.get(name, "") or default))
+    except ValueError:
+        return max(minimum, default)
+
+
+def _nc_float(name: str, default: float, low: float = -1.0, high: float = 1.0) -> float:
+    try:
+        value = float(os.environ.get(name, "") or default)
+    except ValueError:
+        value = default
+    return max(low, min(high, value))
+
+
+# LLM call budget per briefing; 0 = automatic (2 x count + 45).
+NEWS_COLLECTOR_MAX_LLM_CALLS = _nc_int("NEWS_COLLECTOR_MAX_LLM_CALLS", 0)
+# A successful briefing for the same project/day/language newer than this is
+# reused instead of re-run (a run's options.force overrides). 0 = never reuse.
+NEWS_COLLECTOR_REFRESH_HOURS = _nc_int("NEWS_COLLECTOR_REFRESH_HOURS", 6)
+NEWS_COLLECTOR_LLM_CONCURRENCY = _nc_int("NEWS_COLLECTOR_LLM_CONCURRENCY", 2, 1)
+NEWS_COLLECTOR_FETCH_CONCURRENCY = _nc_int("NEWS_COLLECTOR_FETCH_CONCURRENCY", 4, 1)
+NEWS_COLLECTOR_CANDIDATES_PER_TOPIC = _nc_int("NEWS_COLLECTOR_CANDIDATES_PER_TOPIC", 40, 5)
+NEWS_COLLECTOR_MAX_DAYS_BACK = _nc_int("NEWS_COLLECTOR_MAX_DAYS_BACK", 30)
+NEWS_COLLECTOR_INDICATOR_LOOKBACK_DAYS = _nc_int("NEWS_COLLECTOR_INDICATOR_LOOKBACK_DAYS", 14)
+NEWS_COLLECTOR_DEFAULT_TIMEZONE = (os.environ.get("NEWS_COLLECTOR_DEFAULT_TIMEZONE", "") or "Asia/Beirut").strip()
+NEWS_COLLECTOR_LLM_TIMEOUT_SECONDS = _nc_int("NEWS_COLLECTOR_LLM_TIMEOUT_SECONDS", 90, 5)
+# The worker LLM for the small JSON steps. Unset = the app-wide LLM_PROVIDER.
+# NEWS_COLLECTOR_LLM_BASE_URL points the collector alone at another
+# OpenAI-compatible chat-completions endpoint (a local vLLM/Ollama).
+NEWS_COLLECTOR_LLM_BASE_URL = os.environ.get("NEWS_COLLECTOR_LLM_BASE_URL", "").strip()
+NEWS_COLLECTOR_LLM_MODEL = os.environ.get("NEWS_COLLECTOR_LLM_MODEL", "").strip()
+NEWS_COLLECTOR_LLM_API_KEY = os.environ.get("NEWS_COLLECTOR_LLM_API_KEY", "").strip() or "ollama"
+# Search backends. Google News RSS is the free default searcher (it is what
+# the collector *is*, once a project turns it on); the rest are opt-in.
+NEWS_COLLECTOR_GOOGLE_NEWS = _env_bool("NEWS_COLLECTOR_GOOGLE_NEWS", True)
+NEWS_COLLECTOR_GDELT = _env_bool("NEWS_COLLECTOR_GDELT", False)
+# DeepSeek's paid Search/Fetch APIs; both also need DEEPSEEK_API_KEY.
+NEWS_COLLECTOR_DEEPSEEK_SEARCH = _env_bool("NEWS_COLLECTOR_DEEPSEEK_SEARCH", False)
+NEWS_COLLECTOR_DEEPSEEK_FETCH_FALLBACK = _env_bool("NEWS_COLLECTOR_DEEPSEEK_FETCH_FALLBACK", False)
+NEWS_COLLECTOR_DEEPSEEK_SEARCH_URL = os.environ.get(
+    "NEWS_COLLECTOR_DEEPSEEK_SEARCH_URL", "https://api.deepseek.com/v1/tools/search").strip()
+NEWS_COLLECTOR_DEEPSEEK_FETCH_URL = os.environ.get(
+    "NEWS_COLLECTOR_DEEPSEEK_FETCH_URL", "https://api.deepseek.com/v1/tools/fetch").strip()
+# Web discovery: a web-enabled model suggests extra candidates per topic.
+# off | deepseek (DEEPSEEK_API_KEY) | openai (OPENAI_API_KEY) | ollama (a local
+# model driving this app's own search code as a tool).
+NEWS_COLLECTOR_DISCOVERY_PROVIDER = (os.environ.get("NEWS_COLLECTOR_DISCOVERY_PROVIDER", "") or "off").strip().lower()
+NEWS_COLLECTOR_DISCOVERY_DEEP = _env_bool("NEWS_COLLECTOR_DISCOVERY_DEEP", False)
+NEWS_COLLECTOR_DISCOVERY_MODEL = os.environ.get("NEWS_COLLECTOR_DISCOVERY_MODEL", "").strip()
+NEWS_COLLECTOR_DISCOVERY_MAX_STEPS = _nc_int("NEWS_COLLECTOR_DISCOVERY_MAX_STEPS", 8, 1)
+# Market indicators (gold, Brent, WTI daily closes) from Yahoo Finance's
+# keyless chart API. Off: those indicators are simply left out; the searched
+# indicators (fuel prices, exchange rates) don't need it.
+NEWS_COLLECTOR_YAHOO_FINANCE = _env_bool("NEWS_COLLECTOR_YAHOO_FINANCE", False)
+# Candidate screening before triage (local embeddings only, never an LLM call).
+# off | observe | enforce; unset = ARTICLE_RELEVANCE_SCREENING_MODE.
+NEWS_COLLECTOR_RELEVANCE_SCREENING_MODE = (os.environ.get("NEWS_COLLECTOR_RELEVANCE_SCREENING_MODE", "") or "").strip().lower()
+if NEWS_COLLECTOR_RELEVANCE_SCREENING_MODE not in ("", "off", "observe", "enforce"):
+    NEWS_COLLECTOR_RELEVANCE_SCREENING_MODE = ""
+# Title+snippet vs a topic scores far lower than a full article vs a project,
+# hence thresholds of their own (strata-scraper's, calibrated on bge-m3).
+NEWS_COLLECTOR_RELEVANCE_ACCEPT_THRESHOLD = _nc_float("NEWS_COLLECTOR_RELEVANCE_ACCEPT_THRESHOLD", 0.45)
+NEWS_COLLECTOR_RELEVANCE_EXCLUDE_THRESHOLD = _nc_float("NEWS_COLLECTOR_RELEVANCE_EXCLUDE_THRESHOLD", 0.25)
+if NEWS_COLLECTOR_RELEVANCE_EXCLUDE_THRESHOLD > NEWS_COLLECTOR_RELEVANCE_ACCEPT_THRESHOLD:
+    NEWS_COLLECTOR_RELEVANCE_EXCLUDE_THRESHOLD = NEWS_COLLECTOR_RELEVANCE_ACCEPT_THRESHOLD
+# --- end AI News Collector (phase 04) ---
