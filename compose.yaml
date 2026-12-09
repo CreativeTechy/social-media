@@ -126,6 +126,11 @@ services:
       backend:
         condition: service_healthy
     command: ["python", "-m", "collector.worker"]
+    # Prompts only, read-only: the News Collector step runs in this worker
+    # and loads its system prompts from storage/prompts (without them it
+    # refuses to run). Uploads and the rest of storage/ never reach it.
+    volumes:
+      - ${STRATA_STORAGE_DIR:-./storage}/prompts:/app/storage/prompts:ro,z
     healthcheck:
       test: ["CMD", "python", "-m", "collector.healthcheck"]
       interval: 30s
