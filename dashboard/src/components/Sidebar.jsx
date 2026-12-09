@@ -10,6 +10,7 @@ import {
   Database,
   Rss,
   ScanSearch,
+  ScanEye,
   CalendarDays,
   Radar,
   Users,
@@ -89,6 +90,7 @@ function buildNavSections(t) {
       items: [
         { to: '/collection', label: t('items.collection'), icon: Rss, permission: 'collection.view' },
         { to: '/news-collector', label: t('items.newsCollector'), icon: Sparkles, permission: 'collection.view' },
+        { to: '/under-scope', label: t('items.underScope'), icon: ScanEye, permission: 'verify.view' },
         { to: '/pipeline-runs', label: t('items.analysisRuns'), icon: Database },
         { to: '/analysis', label: t('items.performanceLogs'), icon: ScanSearch },
       ],

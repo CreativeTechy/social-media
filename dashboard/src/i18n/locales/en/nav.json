@@ -33,7 +33,8 @@
     "eventTypes": "Event types",
     "scheduledReports": "Scheduled reports",
     "collection": "Collection",
-    "newsCollector": "AI News Collector"
+    "newsCollector": "AI News Collector",
+    "underScope": "Under Scope"
   },
   "toggle": {
     "closeNavigation": "Close navigation",

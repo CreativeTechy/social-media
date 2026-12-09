@@ -33,7 +33,8 @@
     "eventTypes": "أنواع الأحداث",
     "scheduledReports": "التقارير المجدولة",
     "collection": "الجمع",
-    "newsCollector": "جامع الأخبار الذكي"
+    "newsCollector": "جامع الأخبار الذكي",
+    "underScope": "Under Scope"
   },
   "toggle": {
     "closeNavigation": "إغلاق التنقل",

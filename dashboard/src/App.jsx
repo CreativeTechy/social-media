@@ -18,6 +18,8 @@ const NewsMapPage = lazy(() => import('./components/NewsMapPage'));
 const EventsPage = lazy(() => import('./components/EventsPage'));
 const NewspaperPage = lazy(() => import('./components/NewspaperPage'));
 const SundayReportPage = lazy(() => import('./components/SundayReportPage'));
+const VerifyPage = lazy(() => import('./components/verify/VerifyPage'));
+const VerifyResultPage = lazy(() => import('./components/verify/VerifyResultPage'));
 import IntelligencePage from './components/IntelligencePage';
 import CompetitorStudiesPage from './components/CompetitorStudiesPage';
 import CompetitorOnboarding from './components/CompetitorOnboarding';
@@ -535,6 +537,22 @@ export default function App() {
             element={(
               <RequirePermission permissions={['collection.view']}>
                 <NewsCollectorPage projectId={selectedProjectId} projects={projects} />
+              </RequirePermission>
+            )}
+          />
+          <Route
+            path="/under-scope"
+            element={(
+              <RequirePermission permissions={['verify.view']}>
+                <Suspense fallback={null}><VerifyPage projectId={selectedProjectId} projects={projects} /></Suspense>
+              </RequirePermission>
+            )}
+          />
+          <Route
+            path="/under-scope/:verificationId"
+            element={(
+              <RequirePermission permissions={['verify.view']}>
+                <Suspense fallback={null}><VerifyResultPage /></Suspense>
               </RequirePermission>
             )}
           />
