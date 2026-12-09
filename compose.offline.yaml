@@ -1,0 +1,52 @@
+# Document-only, network-locked configuration (docs/deployment.md):
+#
+#   podman compose -f compose.yaml -f compose.offline.yaml up -d
+#
+# db, backend, ollama and frontend sit on `internal`, a network with no route
+# out of the host: the configured local LLM is reachable, nothing else is.
+# Only nginx (the app's port) and adminer (127.0.0.1 only) also join the
+# default network, because a published port needs one with a gateway; neither
+# forwards anything outward.
+#
+# Models are not downloaded here - there is no network to download them over.
+# Provision them first with the plain stack, once per volume:
+#   podman compose up -d ollama && podman compose run --rm ollama-pull
+#   podman compose run --rm backend python scripts/provision_models.py
+# then bring this configuration up. HF_HUB_OFFLINE/TRANSFORMERS_OFFLINE make a
+# model that wasn't provisioned fail at load (the analysis stage reports it)
+# rather than wait on a connection that cannot succeed.
+#
+# The collector is not part of this configuration: COLLECTION_ENABLED stays
+# false (the default), and the `online` profile is never started with it.
+
+networks:
+  internal:
+    internal: true
+
+services:
+  db:
+    networks: [internal]
+
+  backend:
+    networks: [internal]
+    environment:
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+      HF_DATASETS_OFFLINE: "1"
+      COLLECTION_ENABLED: "false"
+
+  ollama:
+    networks: [internal]
+
+  # Needs the network to pull; run it from the plain stack (above).
+  ollama-pull:
+    profiles: ["provision"]
+
+  frontend:
+    networks: [internal]
+
+  nginx:
+    networks: [internal, default]
+
+  adminer:
+    networks: [internal, default]

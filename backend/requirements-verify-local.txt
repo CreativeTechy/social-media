@@ -1,0 +1,12 @@
+# Under Scope extras that run entirely on this machine (services/verify/).
+# The backend image installs these by default (Containerfile build arg
+# INSTALL_VERIFY_EXTRAS=true), together with the ffmpeg/ffprobe binaries for
+# video keyframes. Each is still imported behind an ImportError fallback, so a
+# build without them reports the signal as unavailable. See docs/under-scope.md.
+-r requirements.txt
+# Content Credentials (C2PA) manifests on uploaded media - local, no network.
+c2pa-python>=0.6
+# Cleaner article text when reading pages a claim check found (page_fetch);
+# without it a plain HTML-to-text fallback is used. Parsing only: the fetch
+# itself is gated by VERIFY_URL_FETCH_ENABLED and the check's opt-in.
+trafilatura>=1.9
