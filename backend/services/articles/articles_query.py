@@ -914,16 +914,34 @@ def source_trust_summary_for_rows(rows: list[dict], project_id=None) -> dict:
     }
 
 
-def get_analysis_status_counts(project_id=None):
+def get_analysis_status_counts(project_id=None, project_ids=None):
     """Counts grouped by user-visible assessment state.
 
     A row is only ``success`` when sentiment actually ran; the historical
     success + model-less placeholder is reported as ``not_assessed``.
+    `project_ids` (a caller's visible projects; None = no restriction) bounds
+    an unscoped count to articles linked to any of them.
     """
     if not config.DATABASE_URL:
         return {}
     try:
-        if project_id is not None:
+        if project_id is None and project_ids is not None:
+            rows = db.fetch_all(
+                """
+                select case
+                         when a.analysis_status in ('pending', 'processing') then a.analysis_status
+                         when a.analysis_status in ('failed', 'partial') or a.sentiment_status = 'failed' then 'failed'
+                         when a.sentiment_status in ('ran', 'ran_via_llm') then 'success'
+                         else 'not_assessed'
+                       end as analysis_status, count(*)::int as total
+                from articles a
+                where exists (select 1 from article_projects ap
+                              where ap.article_id = a.id and ap.project_id = any(%s))
+                group by 1
+                """,
+                ([int(p) for p in project_ids],),
+            )
+        elif project_id is not None:
             rows = db.fetch_all(
                 """
                 select case
@@ -955,7 +973,7 @@ def get_analysis_status_counts(project_id=None):
         return {}
 
 
-def list_analysis_errors(project_id=None, limit=24, offset=0):
+def list_analysis_errors(project_id=None, limit=24, offset=0, project_ids=None):
     """Paginated list of articles whose most recent analysis run failed
     (analysis_status = 'failed'), with the stored analysis_error. Empty page
     on a database that hasn't had schema.sql re-run yet."""
@@ -970,6 +988,9 @@ def list_analysis_errors(project_id=None, limit=24, offset=0):
     if project_id is not None:
         where += " and exists (select 1 from article_projects ap where ap.article_id = a.id and ap.project_id = %s)"
         params.append(int(project_id))
+    elif project_ids is not None:
+        where += " and exists (select 1 from article_projects ap where ap.article_id = a.id and ap.project_id = any(%s))"
+        params.append([int(p) for p in project_ids])
 
     try:
         rows = db.fetch_all(

@@ -39,6 +39,10 @@ from services.auth.auth import clear_auth_cookies, get_current_user, require_any
 from services.auth.authz import ensure_project_visible as _ensure_project_visible
 from services.auth.authz import visible_project_ids_or_none
 from services.auth.authz import visible_project_ids_or_none as _visible_project_ids_or_none
+from services.auth.authz import ensure_article_visible as _ensure_article_visible
+from services.auth.authz import filter_visible_article_ids as _filter_visible_article_ids
+from services.auth.authz import visible_article_ids as _visible_article_ids
+from services.articles import article_origin
 from services.projects.projects_ai import suggest_project_metadata
 from services.settings import runtime_settings
 from services.events import event_types as event_type_registry
@@ -193,6 +197,10 @@ app.include_router(news_collector_api.router)  # AI News Collector (phase 04)
 # operator enables external providers and the requester opts in per check.
 from services.verify import verify_api  # noqa: E402
 app.include_router(verify_api.router)
+# The unified Runs view (phase 06): analysis and collection runs in one typed
+# list, each entry linking to its own kind's detail page.
+from services.pipeline import runs_api  # noqa: E402
+app.include_router(runs_api.router)
 
 
 @app.exception_handler(HTTPException)
@@ -985,6 +993,15 @@ def remove_project(project_id: int, user: dict = Depends(require_permission("pro
     return {"ok": True}
 
 
+def _ensure_analysis_run_visible(run: dict, user: dict) -> None:
+    """404 unless the caller can see the run's project. A run whose project
+    was deleted is visible to full access only (as collection runs are)."""
+    if run.get("project_id") is not None:
+        _ensure_project_visible(run["project_id"], user)
+    elif _visible_project_ids_or_none(user) is not None:
+        raise HTTPException(status_code=404, detail="Analysis run not found.")
+
+
 @app.get("/api/pipeline-runs")
 def get_pipeline_runs(
     limit: int = 10,
@@ -993,7 +1010,8 @@ def get_pipeline_runs(
 ):
     if project_id is not None:
         _ensure_project_visible(project_id, user)
-    return {"runs": list_pipeline_runs(limit=max(1, min(int(limit), 500)), project_id=project_id)}
+    return {"runs": list_pipeline_runs(limit=max(1, min(int(limit), 500)), project_id=project_id,
+                                       project_ids=_visible_project_ids_or_none(user))}
 
 
 @app.get("/api/pipeline-runs/{run_id}")
@@ -1001,8 +1019,7 @@ def get_pipeline_run_detail(run_id: str, user: dict = Depends(require_permission
     run = get_pipeline_run(run_id)
     if not run:
         raise HTTPException(status_code=404, detail="Analysis run not found.")
-    if run.get("project_id") is not None:
-        _ensure_project_visible(run["project_id"], user)
+    _ensure_analysis_run_visible(run, user)
     return {
         "run": run,
         "documents": get_pipeline_run_documents(run_id) if run.get("has_detail") else [],
@@ -1039,8 +1056,7 @@ def stop_pipeline_run(run_id: str, user: dict = Depends(require_permission("pipe
     run = get_pipeline_run(run_id)
     if not run:
         raise HTTPException(status_code=404, detail="Analysis run not found.")
-    if run.get("project_id") is not None:
-        _ensure_project_visible(run["project_id"], user)
+    _ensure_analysis_run_visible(run, user)
 
     if run["status"] not in ACTIVE_STATUSES:
         return {"run": run, "message": f"Run is already {run['status']}; nothing to stop."}
@@ -1095,8 +1111,7 @@ def delete_pipeline_run_endpoint(
     if not run:
         raise HTTPException(status_code=404, detail="Analysis run not found.")
 
-    if run.get("project_id") is not None:
-        _ensure_project_visible(run["project_id"], user)
+    _ensure_analysis_run_visible(run, user)
 
     snapshots = run_article_count(run_id)
     try:
@@ -1287,6 +1302,27 @@ def _with_incident_filter(project_id: int | None, article_ids: list[int] | None,
     return sorted(incident_ids) if article_ids is None else [i for i in article_ids if i in incident_ids]
 
 
+def _scope_articles(user: dict, project_id: int | None, article_ids: list[int] | None,
+                    origin: str | None) -> list[int] | None:
+    """Narrow an article listing/export to an origin (document/collected,
+    services/articles/article_origin.py) and, when no project_id names the
+    scope, to the caller's visible projects - an unscoped listing used to
+    return every project's articles to any user with articles.view."""
+    try:
+        origin = article_origin.normalize_origin(origin)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    if origin:
+        wanted = article_origin.article_ids_for_origin(origin, project_id=project_id)
+        article_ids = wanted if article_ids is None else [i for i in article_ids if i in set(wanted)]
+    if project_id is None:
+        allowed = _visible_article_ids(user)
+        if allowed is not None:
+            allowed_set = set(allowed)
+            article_ids = allowed if article_ids is None else [i for i in article_ids if i in allowed_set]
+    return article_ids
+
+
 @app.get("/api/articles")
 def get_articles(
     search: str | None = None,
@@ -1330,6 +1366,7 @@ def get_articles(
     incident: str | None = None,
     locale: str | None = None,
     search_event_types: str | None = None,
+    origin: str | None = None,
     user: dict = Depends(require_permission("articles.view")),
 ):
     if project_id is not None:
@@ -1346,6 +1383,7 @@ def get_articles(
     }, with_event_days=by_event_date)
     article_ids = _with_certainty_filter(project_id, match.article_ids if match else None, certainty)
     article_ids = _with_incident_filter(project_id, article_ids, incident)
+    article_ids = _scope_articles(user, project_id, article_ids, origin)
     # `sort=event_date.desc|asc` (the Events page): the day each event
     # happened is not a column, so the evidence match's ids are searched,
     # ordered and paged here. Only over an evidence match without the
@@ -1379,6 +1417,7 @@ def get_articles(
         search_in=search_in,
     )
     evidence_links.overlay_snapshots(result["articles"], match, (run_id or "").strip() or None)
+    article_origin.attach_origins(result["articles"])
     if project_id is not None:
         labels = article_certainty.certainty_by_article(project_id, [row.get("id") for row in result["articles"]])
         for row in result["articles"]:
@@ -1419,6 +1458,7 @@ def _event_date_article_page(project_id: int, article_ids: list[int], match, run
     labels = article_certainty.certainty_by_article(project_id, [row.get("id") for row in rows])
     for row in rows:
         row["certainty"] = labels.get(row.get("id"))
+    article_origin.attach_origins(rows)
     return {
         "articles": rows, "total": len(ordered), "limit": limit, "offset": offset,
         "sort": f"{event_order.EVENT_DATE_SORT_FIELD}.{'desc' if descending else 'asc'}",
@@ -1448,6 +1488,10 @@ def get_articles_stats(
 ):
     if project_id is not None:
         _ensure_project_visible(project_id, user)
+    elif _visible_project_ids_or_none(user) is not None:
+        # A rollup over every project is an administrator's view; anyone
+        # else names the project (the dashboard always does).
+        raise HTTPException(status_code=400, detail="project_id is required.")
     return get_article_stats(search=search, category=category, project_id=project_id, date_from=date_from, date_to=date_to)
 
 
@@ -2813,6 +2857,7 @@ def export_articles_jsonl(
     has: str | None = None,
     sentiment_view: str | None = None,
     search_in: str | None = None,
+    origin: str | None = None,
     user: dict = Depends(require_permission("articles.view")),
 ):
     if project_id is not None:
@@ -2832,6 +2877,7 @@ def export_articles_jsonl(
 
     article_ids = _with_certainty_filter(project_id, match.article_ids if match else None, certainty)
     article_ids = _with_incident_filter(project_id, article_ids, incident)
+    article_ids = _scope_articles(user, project_id, article_ids, origin)
 
     def line_stream():
         # export_articles() is a generator, so rows are read a page at a time
@@ -2886,6 +2932,7 @@ def analyze_article_endpoint(
     articles that already completed successfully unless force=true is
     passed - use POST .../reprocess to always force a fresh run regardless
     of current status."""
+    _ensure_article_visible(article_id, user)
     force = bool((payload or {}).get("force"))
     article = load_article_for_reanalysis(article_id)
     if not article:
@@ -2923,8 +2970,9 @@ def analyze_articles_endpoint(
         raise HTTPException(status_code=400, detail="article_ids must be integers.")
 
     queued, skipped, not_found = [], [], []
+    allowed = set(_filter_visible_article_ids(user, article_ids))
     for article_id in article_ids:
-        if not load_article_for_reanalysis(article_id):
+        if article_id not in allowed or not load_article_for_reanalysis(article_id):
             not_found.append(article_id)
             continue
         current = get_article_analysis(article_id)
@@ -2949,6 +2997,7 @@ def reprocess_article_endpoint(
     """Always forces a fresh analysis run, regardless of current
     analysis_status - distinct from POST .../analyze, which skips articles
     that already succeeded."""
+    _ensure_article_visible(article_id, user)
     if not load_article_for_reanalysis(article_id):
         raise HTTPException(status_code=404, detail="Article not found.")
 
@@ -2974,9 +3023,16 @@ def get_article_analysis_endpoint(
     sentiment/tone/category stay their canonical enum labels regardless (the
     dashboard's own i18n translates those for display); only the free-text
     extraction output is rendered. See services/articles/translation.py."""
+    _ensure_article_visible(article_id, user)
     analysis = get_article_analysis(article_id)
     if not analysis:
         raise HTTPException(status_code=404, detail="Article not found.")
+    visible_projects = _visible_project_ids_or_none(user)
+    if visible_projects is not None and isinstance(analysis.get("projects"), list):
+        # The article's other projects are named only where the caller may see them.
+        allowed = {int(p) for p in visible_projects}
+        analysis = {**analysis, "projects": [
+            p for p in analysis["projects"] if isinstance(p, dict) and int(p.get("id") or 0) in allowed]}
     try:
         resolved_locale = normalize_locale(locale)
     except UnsupportedLocaleError:
@@ -2997,7 +3053,7 @@ def get_analysis_status_endpoint(
     partial), optionally scoped to a project."""
     if project_id is not None:
         _ensure_project_visible(project_id, user)
-    counts = get_analysis_status_counts(project_id=project_id)
+    counts = get_analysis_status_counts(project_id=project_id, project_ids=_visible_project_ids_or_none(user))
     return {"project_id": project_id, "counts": counts, "total": sum(counts.values())}
 
 
@@ -3013,7 +3069,8 @@ def get_analysis_errors_endpoint(
     GET /api/analysis/status."""
     if project_id is not None:
         _ensure_project_visible(project_id, user)
-    return list_analysis_errors(project_id=project_id, limit=limit, offset=offset)
+    return list_analysis_errors(project_id=project_id, limit=limit, offset=offset,
+                                project_ids=_visible_project_ids_or_none(user))
 
 
 @app.get("/api/projects/{project_id}/idea-clusters")

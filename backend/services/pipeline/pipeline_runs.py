@@ -230,16 +230,23 @@ def get_active_run_for_project(project_id):
         return None
 
 
-def list_pipeline_runs(limit=10, project_id=None):
+def list_pipeline_runs(limit=10, project_id=None, project_ids=None):
+    """Newest first. `project_ids` (a caller's visible projects; None = no
+    restriction) leaves out every other project's runs, and runs whose
+    project was deleted."""
     if not config.DATABASE_URL:
         return []
 
     try:
-        where_sql = ""
+        where = []
         params = []
         if project_id is not None:
-            where_sql = "where pr.project_id = %s"
+            where.append("pr.project_id = %s")
             params.append(int(project_id))
+        if project_ids is not None:
+            where.append("pr.project_id = any(%s)")
+            params.append([int(p) for p in project_ids])
+        where_sql = ("where " + " and ".join(where)) if where else ""
         params.append(limit)
         rows = db.fetch_all(
             f"""
