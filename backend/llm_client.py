@@ -236,9 +236,21 @@ def _error_message(resp) -> str:
     return detail or (resp.text or "")[:500]
 
 
+def _url_without_query(url) -> str:
+    from urllib.parse import urlsplit, urlunsplit
+
+    try:
+        parts = urlsplit(str(url or ""))
+        return urlunsplit((parts.scheme, parts.hostname or "", parts.path, "", ""))
+    except ValueError:
+        return ""
+
+
 def _raise_for_status(resp):
     message = _error_message(resp)
-    detail = f"{resp.status_code} error for url: {resp.url} - {message}"
+    # Scheme/host/path only: a provider URL can carry a credential in its
+    # query (e.g. ?api-key=), and this text reaches API responses and rows.
+    detail = f"{resp.status_code} error for url: {_url_without_query(resp.url)} - {message}"
     status = resp.status_code
     if status in (401, 403):
         raise LLMAuthError(detail)
@@ -312,6 +324,9 @@ def _post_once(url, body, timeout, *, api_key):
             },
             json=body,
             timeout=timeout,
+            # Never re-send the prompt (which can hold document text) to
+            # wherever a 307/308 points: a provider answers, it doesn't move.
+            allow_redirects=False,
         )
     except requests.Timeout as exc:
         raise LLMTimeoutError(str(exc)) from exc

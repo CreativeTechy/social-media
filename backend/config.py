@@ -183,6 +183,43 @@ COMPETITOR_LLM_API_KEY_ENV_NAME = _competitor_provider["api_key_env"]
 COMPETITOR_LLM_REASONING_EFFORT = _competitor_values["reasoning_effort"]
 
 
+# Discovery (phase 06): the model the *online* discovery steps call - project
+# discovery (services/projects/project_discovery.py) and the competitor
+# workflow's network steps (website profile, competitor discovery, channel
+# finding). These steps see only what an operator typed for them and public
+# search results, never uploaded documents, so they can use a hosted model
+# while document analysis stays on the local one: setting
+# DISCOVERY_LLM_PROVIDER=openai changes these calls only - LLM_PROVIDER and
+# COMPETITOR_ANALYSIS_LLM_PROVIDER, and so every call that can carry document
+# text, keep their own setting. Unset, discovery keeps calling what it called
+# before (the app provider for project discovery, the competitor provider for
+# the competitor steps), read at call time so a runtime LLM_PROVIDER override
+# still carries it along.
+DISCOVERY_LLM_PROVIDER_EXPLICIT = bool(os.environ.get("DISCOVERY_LLM_PROVIDER", "").strip())
+DISCOVERY_LLM_PROVIDER = os.environ.get("DISCOVERY_LLM_PROVIDER", "").strip().lower()
+if DISCOVERY_LLM_PROVIDER not in _LLM_PROVIDER_DEFAULTS:
+    DISCOVERY_LLM_PROVIDER = ""
+    DISCOVERY_LLM_PROVIDER_EXPLICIT = False
+
+
+def discovery_llm_overrides() -> dict:
+    """llm_client.chat_completion() keyword overrides for a discovery call:
+    the DISCOVERY_LLM_PROVIDER's credentials/base URL/model, or {} when it is
+    not set (the caller then uses its usual provider)."""
+    if not DISCOVERY_LLM_PROVIDER_EXPLICIT or not DISCOVERY_LLM_PROVIDER:
+        return {}
+    provider = _LLM_PROVIDER_DEFAULTS[DISCOVERY_LLM_PROVIDER]
+    values = _LLM_PROVIDER_VALUES[DISCOVERY_LLM_PROVIDER]
+    return {
+        "model": values["model"],
+        "api_key": values["api_key"],
+        "base_url": values["base_url"],
+        "api_style": provider["api_style"],
+        "reasoning_effort": values["reasoning_effort"],
+        "api_key_env_name": provider["api_key_env"],
+    }
+
+
 def apply_llm_provider_override(scope: str, provider: str) -> None:
     """Recompute the provider-neutral attributes llm_client.py actually reads
     (LLM_* for scope="app", COMPETITOR_LLM_* for scope="competitor") for a

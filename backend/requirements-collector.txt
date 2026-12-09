@@ -2,7 +2,7 @@
 # profile `online`). Not needed - and not installed - for the default
 # document-only deployment.
 -r requirements.txt
-scrapy>=2.11
+scrapy>=2.11.1  # 2.11.0 kept Authorization on cross-domain redirects
 trafilatura>=1.9
 # Phase 04: decodes Google News RSS item links (news.google.com/rss/articles/...)
 # to the publisher URL, for `keyword` sources (COLLECTION_GOOGLE_NEWS_ENABLED)

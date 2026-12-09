@@ -19,7 +19,7 @@ from __future__ import annotations
 import json
 import logging
 from datetime import date, datetime, time, timezone
-from urllib.parse import urlparse, urlunparse
+from urllib.parse import urljoin, urlparse, urlunparse
 
 import requests
 
@@ -112,6 +112,28 @@ def _deepseek_fetch(url: str):
     return {"title": data.get("title") or "", "text": data.get("content") or "", "date": None}
 
 
+MAX_REDIRECTS = 5
+
+
+def _get_checked(url: str):
+    """(response, final url), following redirects by hand so every hop is
+    checked with is_url_safe() *before* it is requested - letting requests
+    follow them and checking only the final URL would already have sent a
+    request to an internal address a public page redirected to. (None, url)
+    when a hop is refused."""
+    current = url
+    for _ in range(MAX_REDIRECTS + 1):
+        if not is_url_safe(current):
+            return None, current
+        resp = requests.get(current, headers={"User-Agent": USER_AGENT}, timeout=20, allow_redirects=False)
+        location = resp.headers.get("Location") if resp.status_code in (301, 302, 303, 307, 308) else None
+        if not location:
+            return resp, current
+        resp.close()
+        current = urljoin(current, location)
+    return None, current
+
+
 def fetch_candidate(candidate: Candidate, window: DayWindow) -> FetchedPage | None:
     url = resolve_url(candidate.url)
     if not url or not url.startswith(("http://", "https://")) or not is_url_safe(url):
@@ -119,12 +141,10 @@ def fetch_candidate(candidate: Candidate, window: DayWindow) -> FetchedPage | No
 
     doc, final_url = None, url
     try:
-        resp = requests.get(url, headers={"User-Agent": USER_AGENT}, timeout=20, allow_redirects=True)
+        resp, final_url = _get_checked(url)
+        if resp is None:
+            return None
         if resp.ok and resp.text:
-            final_url = resp.url or url
-            # A redirect may land somewhere the first check never saw.
-            if final_url != url and not is_url_safe(final_url):
-                return None
             doc = _extract(resp.text, final_url)
     except Exception as exc:
         logger.debug("news collector: fetch failed for %s: %s", url, exc)

@@ -408,3 +408,44 @@ class TestDisableFailingAccounts:
         assert competitors_store.get_account(x["id"])["validation_status"] == "rejected"
         assert competitors_store.get_account(keyword["id"])["validation_status"] == "valid"
         assert competitors_store.disable_failing_accounts(study, runs=0) == 0
+
+
+# --- Phase 06: names read out of uploaded documents --------------------------
+
+def test_bulk_channel_search_skips_competitors_named_from_documents(cdb, client, monkeypatch):
+    """A competitor the document analysis named (discovery_source='document')
+    came out of private material: the bulk "find channels" button leaves it
+    out, and only an explicit pick of its id searches for it."""
+    from services.competitors import competitor_discovery, competitors_store
+
+    study = _study(cdb)
+    admin = _user(cdb, "admin-p06", "admin")
+    typed = _competitor(study, name="Typed Co", website="https://typed.example-lb.com")
+    from_doc = competitors_store.upsert_competitor(study, {
+        "name": "Secret Partner", "website": "https://secret.example-lb.com", "status": "tracked",
+        "discovery_source": "document"})
+    started = []
+    monkeypatch.setattr(competitor_discovery, "run_accounts_discovery_job",
+                        lambda run_id, project_id, targets, *rest: started.append([t["id"] for t in targets]))
+
+    response = client.post(f"/api/competitor/studies/{study}/discover-accounts", json={}, headers=admin)
+    assert response.status_code == 200, response.text
+    assert started[-1] == [typed["id"]]
+
+    cdb.execute("delete from competitor_discovery_runs")
+    response = client.post(f"/api/competitor/studies/{study}/discover-accounts",
+                           json={"competitor_ids": [from_doc["id"]]}, headers=admin)
+    assert response.status_code == 200, response.text
+    assert started[-1] == [from_doc["id"]]
+
+
+def test_a_document_read_website_is_never_auto_validated(cdb, model):
+    from services.competitors import competitor_discovery
+
+    model["script"]["replies"] = lambda kwargs: json.dumps({"accounts": [], "hashtags": [], "keywords": []})
+    confirmed = competitor_discovery.discover_accounts("Typed Co", "https://typed.example-lb.com")
+    unconfirmed = competitor_discovery.discover_accounts("Secret Partner", "https://secret.example-lb.com",
+                                                         website_confirmed=False)
+    site = lambda accounts, url: next(a for a in accounts if a["url"] == url)  # noqa: E731
+    assert site(confirmed, "https://typed.example-lb.com")["validation_status"] == "valid"
+    assert site(unconfirmed, "https://secret.example-lb.com")["validation_status"] == "pending"

@@ -116,7 +116,7 @@ def reverse_search(path: Path, source_url: str | None = None, provider: str | No
     try:
         return _PROVIDERS[provider](path, source_url)
     except requests.RequestException as exc:
-        logger.warning("Reverse search %s failed: %s", provider, exc)
+        logger.warning("Reverse search %s failed: %s", provider, exc.__class__.__name__)  # text can carry ?key=
         return _result(provider, error=f"Request failed: {exc.__class__.__name__}")
 
 

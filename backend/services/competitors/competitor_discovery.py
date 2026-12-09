@@ -287,7 +287,7 @@ def _ask_for_competitors(profile_context: str, exclude_domain: str, limit: int,
     for attempt in range(2):
         try:
             raw = competitor_llm.chat(messages, temperature=0.2, max_tokens=6000,
-                                      timeout=config.COMPETITOR_DISCOVERY_LLM_TIMEOUT_SECONDS)
+                                      timeout=config.COMPETITOR_DISCOVERY_LLM_TIMEOUT_SECONDS, online=True)
             parsed = json.loads(competitor_llm.strip_fences(raw))
         except (LLMError, json.JSONDecodeError, ValueError) as exc:
             logger.warning("Competitor discovery model call failed (%s)", type(exc).__name__)
@@ -602,6 +602,7 @@ def _ask_for_accounts(name: str, website: str, target_countries: list[str] | Non
                 {"role": "user", "content": f"Company: {name}\nWebsite: {website or 'unknown'}{directive}"},
             ],
             temperature=0.0, max_tokens=6000, timeout=config.COMPETITOR_DISCOVERY_LLM_TIMEOUT_SECONDS,
+            online=True,
         )
     except (LLMError, json.JSONDecodeError, ValueError) as exc:
         logger.warning("Account discovery model call failed (%s)", type(exc).__name__)
@@ -640,11 +641,13 @@ def _foreign_region_hit(handle: str, url: str, target_countries: list[str] | Non
 
 
 def discover_accounts(name: str, website: str | None, target_countries: list[str] | None = None, log=None,
-                      locale: str = "en", arabic_name: str = "") -> list[dict]:
+                      locale: str = "en", arabic_name: str = "", website_confirmed: bool = True) -> list[dict]:
     """Channels for one competitor, each with a `validation_status`: `valid`
     ones are linked as collection sources once saved, `pending` ones wait for
     a person. `arabic_name` adds the competitor's Arabic name to name matching
-    and keyword coverage."""
+    and keyword coverage. `website_confirmed=False` (a website the model read
+    out of uploaded documents, phase 06) keeps the website itself `pending`,
+    so it is never linked and crawled before a person confirms it."""
     log = log or (lambda _msg: None)
     site = str(website or "").strip()
     names = [name] + ([arabic_name] if arabic_name and arabic_name.casefold() != name.casefold() else [])
@@ -660,7 +663,9 @@ def discover_accounts(name: str, website: str | None, target_countries: list[str
         counts["blog"] = 1
     if site:
         accounts.append({"platform": "news", "url": site, "handle": _domain(site), "confidence": 1.0,
-                         "validation_status": "valid", "validation_reason": "The competitor's own website."})
+                         "validation_status": "valid" if website_confirmed else "pending",
+                         "validation_reason": "The competitor's own website." if website_confirmed
+                         else "Website read from an uploaded document; confirm it before it is collected."})
         seen.add(site.lower())
         counts["news"] = 1
 
@@ -787,7 +792,8 @@ def _discover_accounts_for(targets: list[dict], project_id: int, target_countrie
     with ThreadPoolExecutor(max_workers=min(config.COMPETITOR_DISCOVERY_CONCURRENCY, len(targets))) as pool:
         futures = {
             t["id"]: pool.submit(discover_accounts, t["name"], t.get("website"), target_countries, log,
-                                 locale, arabic.get(t["name"], ""))
+                                 locale, arabic.get(t["name"], ""),
+                                 t.get("discovery_source") != "document")
             for t in targets
         }
     out = {}

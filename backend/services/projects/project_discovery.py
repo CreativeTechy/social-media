@@ -191,6 +191,8 @@ def _ask_model(prompt_file: str, user_content: str, locale: str, *, max_tokens: 
             max_tokens=max_tokens,
             timeout=config.PROJECT_DISCOVERY_LLM_TIMEOUT_SECONDS,
             json_mode=True,
+            # DISCOVERY_LLM_PROVIDER when set; never changes analysis' provider.
+            **config.discovery_llm_overrides(),
         )
     except Exception as exc:
         logger.warning("project discovery: model call failed (%s)", type(exc).__name__)
