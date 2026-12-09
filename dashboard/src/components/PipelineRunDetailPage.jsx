@@ -18,6 +18,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { getPipelineRun, setArticleRelevanceOverride, stopPipelineRun } from '../api/pipelineRunsApi.js';
+import { lookupRun } from '../api/runsApi.js';
 import { useAuth } from '../auth/useAuth.js';
 import { translateApiError } from '../lib/apiError.js';
 import { formatDateTime as formatLocaleDateTime, formatNumber } from '../lib/i18nFormat.js';
@@ -195,6 +196,41 @@ function RelevanceOverrideDialog({ draft, saving, onReasonChange, onCancel, onSa
   );
 }
 
+/**
+ * strata-scraper's /pipeline-runs/:id meant a *scrape* run; here that page is
+ * an analysis run and scrape runs are collection runs. When the id in the
+ * URL also names a collection run the user can see (a legacy bookmark, or two
+ * runs that happen to share an id), say so and link to it instead of letting
+ * the analysis page - or its "not found" - stand alone.
+ */
+function SameIdCollectionRunNote({ runId }) {
+  const { t } = useTranslation('analysis');
+  const { hasPermission } = useAuth();
+  const canSeeCollection = hasPermission('collection.view');
+  const [found, setFound] = useState({ runId: null, match: null });
+
+  useEffect(() => {
+    if (!canSeeCollection || !runId) return undefined;
+    let cancelled = false;
+    lookupRun(runId)
+      .then((body) => {
+        if (cancelled) return;
+        const match = (body.matches || []).find((m) => m.kind === 'collection') || null;
+        setFound({ runId, match });
+      })
+      .catch(() => { if (!cancelled) setFound({ runId, match: null }); });
+    return () => { cancelled = true; };
+  }, [canSeeCollection, runId]);
+
+  if (!canSeeCollection || found.runId !== runId || !found.match) return null;
+  return (
+    <div className="inline-alert" role="note" style={{ marginBottom: 14 }}>
+      {t('unifiedRuns.sameIdCollection')}{' '}
+      <Link to={found.match.detail_path}>{t('unifiedRuns.lookup.open.collection')}</Link>
+    </div>
+  );
+}
+
 export default function PipelineRunDetailPage({ projects = [] }) {
   const { t, i18n } = useTranslation(['analysis', 'common']);
   const { t: tErrors } = useTranslation('errors');
@@ -337,6 +373,7 @@ export default function PipelineRunDetailPage({ projects = [] }) {
         </div>
       </div>
 
+      <SameIdCollectionRunNote runId={runId} />
       {loading ? (
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--text-light)', padding: '24px 0' }}>
           <Loader2 size={18} className="spin" /> {t('runDetail.loading')}

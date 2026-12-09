@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useParams } from 'react-router-dom';
-import { ArrowLeft, AlertTriangle, ExternalLink, FileText, Languages, Loader2, Trash2 } from 'lucide-react';
+import { ArrowLeft, AlertTriangle, ExternalLink, FileText, Languages, Loader2, ScanEye, Trash2 } from 'lucide-react';
 import { getArticleAnalysis, reprocessArticle, removeArticleFromProject, restoreArticleToProject } from '../api/articlesApi.js';
 import { articleSourceLabel, categoryLabel, toneLabel, sentimentBadgeState, isLlmFallbackStatus } from '../lib/articleHelpers.jsx';
 import { useDemographicLabels } from '../lib/demographicLabels.js';
@@ -17,6 +17,7 @@ import BilingualArticleText from './articles/BilingualArticleText.jsx';
 import { useArticleTranslationTarget } from '../lib/articleTranslation.js';
 import { useTranslatedTexts } from '../i18n/useTranslatedTexts.js';
 import { formatStoredMessage } from '../lib/storedMessage.js';
+import { underScopeClaimPath } from '../lib/underScope.js';
 
 // Bounded enum (pending/success/failed) - reuses the shared common:status.*
 // labels rather than duplicating them, keeping data.analysis_status itself
@@ -94,6 +95,8 @@ export default function ArticleDetailPage() {
   const { hasPermission } = useAuth();
   const canReprocess = hasPermission('pipeline.run');
   const canDelete = hasPermission('articles.delete');
+  // Under Scope's claim check, prefilled with this article (phase 06).
+  const canCheckClaims = hasPermission('verify.view', 'verify.run');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [data, setData] = useState(null);
@@ -331,6 +334,16 @@ export default function ArticleDetailPage() {
           <Link to={backTo} className="btn-secondary" style={{ textDecoration: 'none' }}>
             <ArrowLeft size={16} className="rtl-mirror" /> {t('detail.backToArticles')}
           </Link>
+          {canCheckClaims && data ? (
+            <Link
+              to={underScopeClaimPath(data, effectiveProjectId)}
+              className="btn-secondary"
+              style={{ textDecoration: 'none' }}
+              title={t('detail.checkClaimsTitle')}
+            >
+              <ScanEye size={16} aria-hidden="true" /> {t('detail.checkClaims')}
+            </Link>
+          ) : null}
           {canReprocess ? (
             <button type="button" className="btn-secondary" onClick={handleReprocess} disabled={reprocessing || loading}>
               {reprocessing ? t('detail.reprocessingButton') : t('detail.reprocessButton')}

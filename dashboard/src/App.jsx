@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
-import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useDocumentLocaleSync } from './i18n/useLocale.js';
 import AppShell from './components/AppShell';
@@ -34,6 +34,8 @@ import CollectionRunDetailPage from './components/CollectionRunDetailPage';
 import NewsCollectorPage from './components/NewsCollectorPage';
 import CollectionSourcesPage from './components/CollectionSourcesPage';
 import PipelineRunDetailPage from './components/PipelineRunDetailPage';
+import RunsPage from './components/RunsPage';
+import RunLookupPage from './components/RunLookupPage';
 import ArticlesPage from './components/ArticlesPage';
 import ArticleDetailPage from './components/ArticleDetailPage';
 import IdeaComparisonDetailPage from './components/IdeaComparisonDetailPage';
@@ -50,7 +52,7 @@ import SettingsPage from './components/SettingsPage';
 import EventTypesPage from './components/EventTypesPage';
 import ScheduledReportsPage from './components/ScheduledReportsPage';
 import { useAuth } from './auth/useAuth.js';
-import { RequireAuth, RequirePermission } from './routes/RouteGuards.jsx';
+import { HomeRedirect, RequireAuth, RequirePermission } from './routes/RouteGuards.jsx';
 import { listPipelineRuns } from './api/pipelineRunsApi.js';
 import { listLinkableUsers } from './api/adminApi.js';
 import {
@@ -62,7 +64,7 @@ import { clearIntelligenceScope, readIntelligenceScope, writeIntelligenceScope }
 
 // Pages whose own project dropdown writes `?project_id=` (see the effect that
 // syncs it into the app-wide selection).
-const PROJECT_SCOPED_PATH = /^\/(articles|sources|actors|incidents|map|events|newspaper|sunday-report)(\/|$)/;
+const PROJECT_SCOPED_PATH = /^\/(articles|sources|actors|incidents|map|events|newspaper|sunday-report|runs)(\/|$)/;
 
 export default function App() {
   useDocumentLocaleSync();
@@ -494,20 +496,20 @@ export default function App() {
       <Route path="/login" element={<LoginPage />} />
       <Route element={<RequireAuth />}>
         <Route element={<AppShell />}>
-          <Route path="/" element={<Navigate to="/dashboard" replace />} />
-          <Route path="/dashboard" element={renderDashboardView()} />
-          <Route path="/reports" element={renderReportsView()} />
-          <Route path="/newspaper" element={<Suspense fallback={null}><NewspaperPage projectId={selectedProjectId} projects={opinionMonitorProjects} /></Suspense>} />
-          <Route path="/sunday-report" element={<Suspense fallback={null}><SundayReportPage projectId={selectedProjectId} projects={opinionMonitorProjects} /></Suspense>} />
-          <Route path="/articles" element={<ArticlesPage project={selectedProject} projectId={selectedProjectId} projects={projects} />} />
-          <Route path="/articles/:articleId" element={<ArticleDetailPage />} />
-          <Route path="/projects/:projectId/idea-comparisons/:clusterId" element={<IdeaComparisonDetailPage />} />
-          <Route path="/sources" element={<SourcesPage projectId={selectedProjectId} projects={opinionMonitorProjects} />} />
-          <Route path="/actors" element={<ActorsPage projectId={selectedProjectId} projects={opinionMonitorProjects} />} />
-          <Route path="/incidents" element={<IncidentsPage projectId={selectedProjectId} projects={opinionMonitorProjects} />} />
-          <Route path="/incidents/:incidentKey" element={<IncidentDetailPage projectId={selectedProjectId} />} />
-          <Route path="/map" element={<Suspense fallback={null}><NewsMapPage projectId={selectedProjectId} projects={opinionMonitorProjects} /></Suspense>} />
-          <Route path="/events" element={<Suspense fallback={null}><EventsPage projectId={selectedProjectId} projects={opinionMonitorProjects} /></Suspense>} />
+          <Route path="/" element={<HomeRedirect />} />
+          <Route path="/dashboard" element={<RequirePermission permissions={['articles.view']}>{renderDashboardView()}</RequirePermission>} />
+          <Route path="/reports" element={<RequirePermission permissions={['articles.view']}>{renderReportsView()}</RequirePermission>} />
+          <Route path="/newspaper" element={<RequirePermission permissions={['articles.view']}><Suspense fallback={null}><NewspaperPage projectId={selectedProjectId} projects={opinionMonitorProjects} /></Suspense></RequirePermission>} />
+          <Route path="/sunday-report" element={<RequirePermission permissions={['articles.view']}><Suspense fallback={null}><SundayReportPage projectId={selectedProjectId} projects={opinionMonitorProjects} /></Suspense></RequirePermission>} />
+          <Route path="/articles" element={<RequirePermission permissions={['articles.view']}><ArticlesPage project={selectedProject} projectId={selectedProjectId} projects={projects} /></RequirePermission>} />
+          <Route path="/articles/:articleId" element={<RequirePermission permissions={['articles.view']}><ArticleDetailPage /></RequirePermission>} />
+          <Route path="/projects/:projectId/idea-comparisons/:clusterId" element={<RequirePermission permissions={['articles.view']}><IdeaComparisonDetailPage /></RequirePermission>} />
+          <Route path="/sources" element={<RequirePermission permissions={['articles.view']}><SourcesPage projectId={selectedProjectId} projects={opinionMonitorProjects} /></RequirePermission>} />
+          <Route path="/actors" element={<RequirePermission permissions={['articles.view']}><ActorsPage projectId={selectedProjectId} projects={opinionMonitorProjects} /></RequirePermission>} />
+          <Route path="/incidents" element={<RequirePermission permissions={['articles.view']}><IncidentsPage projectId={selectedProjectId} projects={opinionMonitorProjects} /></RequirePermission>} />
+          <Route path="/incidents/:incidentKey" element={<RequirePermission permissions={['articles.view']}><IncidentDetailPage projectId={selectedProjectId} /></RequirePermission>} />
+          <Route path="/map" element={<RequirePermission permissions={['articles.view']}><Suspense fallback={null}><NewsMapPage projectId={selectedProjectId} projects={opinionMonitorProjects} /></Suspense></RequirePermission>} />
+          <Route path="/events" element={<RequirePermission permissions={['articles.view']}><Suspense fallback={null}><EventsPage projectId={selectedProjectId} projects={opinionMonitorProjects} /></Suspense></RequirePermission>} />
           <Route
             path="/collection"
             element={(
@@ -556,19 +558,23 @@ export default function App() {
               </RequirePermission>
             )}
           />
-          <Route path="/pipeline-runs" element={<PipelineRunsPage projects={projects} />} />
-          <Route path="/pipeline-runs/:runId" element={<PipelineRunDetailPage projects={projects} />} />
-          <Route path="/analysis" element={<AnalysisPage projects={projects} />} />
+          <Route path="/pipeline-runs" element={<RequirePermission permissions={['pipeline.view']}><PipelineRunsPage projects={projects} /></RequirePermission>} />
+          <Route path="/pipeline-runs/:runId" element={<RequirePermission permissions={['pipeline.view']}><PipelineRunDetailPage projects={projects} /></RequirePermission>} />
+          <Route path="/runs" element={<RequirePermission anyOf={['pipeline.view', 'collection.view']}><RunsPage projects={projects} /></RequirePermission>} />
+          <Route path="/runs/:runId" element={<RequirePermission anyOf={['pipeline.view', 'collection.view']}><RunLookupPage /></RequirePermission>} />
+          <Route path="/analysis" element={<RequirePermission permissions={['pipeline.view']}><AnalysisPage projects={projects} /></RequirePermission>} />
           <Route
             path="/projects"
             element={(
-              <ProjectsPage
-                projects={opinionMonitorProjects}
-                users={users}
-                onCreateProject={createProject}
-                onUpdateProject={updateProject}
-                isLoadingProjects={isLoadingProjects}
-              />
+              <RequirePermission permissions={['projects.view']}>
+                <ProjectsPage
+                  projects={opinionMonitorProjects}
+                  users={users}
+                  onCreateProject={createProject}
+                  onUpdateProject={updateProject}
+                  isLoadingProjects={isLoadingProjects}
+                />
+              </RequirePermission>
             )}
           />
           <Route
@@ -602,25 +608,29 @@ export default function App() {
           <Route
             path="/projects/:projectId"
             element={(
-              <ProjectDetailPage
-                projects={opinionMonitorProjects}
-                users={users}
-                onDeleteProject={deleteProject}
-              />
+              <RequirePermission permissions={['projects.view']}>
+                <ProjectDetailPage
+                  projects={opinionMonitorProjects}
+                  users={users}
+                  onDeleteProject={deleteProject}
+                />
+              </RequirePermission>
             )}
           />
-          <Route path="/projects/:projectId/topics" element={<TopicDetailPage />} />
-          <Route path="/projects/:projectId/evidence" element={<EvidenceWorkspacePage projects={opinionMonitorProjects} />} />
+          <Route path="/projects/:projectId/topics" element={<RequirePermission permissions={['projects.view']}><TopicDetailPage /></RequirePermission>} />
+          <Route path="/projects/:projectId/evidence" element={<RequirePermission permissions={['projects.view']}><EvidenceWorkspacePage projects={opinionMonitorProjects} /></RequirePermission>} />
           <Route
             path="/intelligence"
-            element={
-              <IntelligencePage
-                key={selectedProjectId ?? 'all'}
-                project={selectedProject}
-                projectId={selectedProjectId}
-                projects={projects}
-              />
-            }
+            element={(
+              <RequirePermission permissions={['articles.view']}>
+                <IntelligencePage
+                  key={selectedProjectId ?? 'all'}
+                  project={selectedProject}
+                  projectId={selectedProjectId}
+                  projects={projects}
+                />
+              </RequirePermission>
+            )}
           />
           {/* Competitor study — a separate experience from the sentiment/opinion
               screens above, so it keeps its own routes and its own project scope
@@ -766,7 +776,7 @@ export default function App() {
               </RequirePermission>
             )}
           />
-          <Route path="*" element={<Navigate to="/dashboard" replace />} />
+          <Route path="*" element={<HomeRedirect />} />
         </Route>
       </Route>
     </Routes>

@@ -34,7 +34,9 @@
     "scheduledReports": "التقارير المجدولة",
     "collection": "الجمع",
     "newsCollector": "جامع الأخبار الذكي",
-    "underScope": "Under Scope"
+    "underScope": "Under Scope",
+    "runs": "عمليات التشغيل",
+    "collectionSources": "مصادر الجمع"
   },
   "toggle": {
     "closeNavigation": "إغلاق التنقل",

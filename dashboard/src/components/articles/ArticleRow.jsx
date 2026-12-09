@@ -7,6 +7,7 @@ import {
 } from '../../lib/articleHelpers.jsx';
 import { useDemographicLabels } from '../../lib/demographicLabels.js';
 import CertaintyBadge from './CertaintyBadge.jsx';
+import OriginBadge from './OriginBadge.jsx';
 import ArticleTranslation from './ArticleTranslation.jsx';
 import { useTranslatedTexts } from '../../i18n/useTranslatedTexts.js';
 import { formatDate, formatDateTime, formatNumber, formatLanguageName } from '../../lib/i18nFormat.js';
@@ -81,6 +82,7 @@ export default function ArticleRow({ article, search, index, isExpanded, isRefre
           {sentimentLabel(t, sentimentState)}
         </span>
         <CertaintyBadge certainty={article.certainty} />
+        <OriginBadge origin={article.origin} />
         <span className="article-row-id" dir="ltr">#{article.id}</span>
         <span className="article-row-title" dir="auto">{highlightMatches(article.title || t('common.untitledArticle'), search)}</span>
         <span className="article-row-source" dir="auto">{articleSourceLabel(article)}</span>

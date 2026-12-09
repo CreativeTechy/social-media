@@ -29,6 +29,8 @@ import {
   ScrollText,
   ClipboardList,
   Sparkles,
+  Layers,
+  ListChecks,
   X,
 } from 'lucide-react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
@@ -51,36 +53,36 @@ function buildNavSections(t) {
       id: 'overview',
       label: t('sections.overview'),
       items: [
-        { to: '/dashboard', label: t('items.dashboard'), icon: LayoutDashboard },
-        { to: '/reports', label: t('items.reports'), icon: BarChart3 },
-        { to: '/newspaper', label: t('items.newspaper'), icon: ScrollText },
-        { to: '/sunday-report', label: t('items.sundayReport'), icon: ClipboardList },
-        { to: '/intelligence', label: t('items.copilot'), icon: MessageSquare },
+        { to: '/dashboard', label: t('items.dashboard'), icon: LayoutDashboard, permission: 'articles.view' },
+        { to: '/reports', label: t('items.reports'), icon: BarChart3, permission: 'articles.view' },
+        { to: '/newspaper', label: t('items.newspaper'), icon: ScrollText, permission: 'articles.view' },
+        { to: '/sunday-report', label: t('items.sundayReport'), icon: ClipboardList, permission: 'articles.view' },
+        { to: '/intelligence', label: t('items.copilot'), icon: MessageSquare, permission: 'articles.view' },
       ],
     },
     {
       id: 'coverage',
       label: t('sections.coverage'),
       items: [
-        { to: '/articles', label: t('items.articles'), icon: Newspaper },
-        { to: '/sources', label: t('items.sources'), icon: Globe2 },
-        { to: '/actors', label: t('items.actors'), icon: UsersRound },
+        { to: '/articles', label: t('items.articles'), icon: Newspaper, permission: 'articles.view' },
+        { to: '/sources', label: t('items.sources'), icon: Globe2, permission: 'articles.view' },
+        { to: '/actors', label: t('items.actors'), icon: UsersRound, permission: 'articles.view' },
       ],
     },
     {
       id: 'events',
       label: t('sections.events'),
       items: [
-        { to: '/incidents', label: t('items.incidents'), icon: Siren },
-        { to: '/events', label: t('items.events'), icon: Swords },
-        { to: '/map', label: t('items.map'), icon: MapIcon },
+        { to: '/incidents', label: t('items.incidents'), icon: Siren, permission: 'articles.view' },
+        { to: '/events', label: t('items.events'), icon: Swords, permission: 'articles.view' },
+        { to: '/map', label: t('items.map'), icon: MapIcon, permission: 'articles.view' },
       ],
     },
     {
       id: 'monitoring',
       label: t('sections.monitoring'),
       items: [
-        { to: '/projects', label: t('items.opinionMonitor'), icon: CalendarDays },
+        { to: '/projects', label: t('items.opinionMonitor'), icon: CalendarDays, permission: 'projects.view' },
         { to: '/competitors', label: t('items.competitorAnalysis'), icon: Radar, permission: 'competitors.view' },
       ],
     },
@@ -88,11 +90,14 @@ function buildNavSections(t) {
       id: 'analysis',
       label: t('sections.analysis'),
       items: [
-        { to: '/collection', label: t('items.collection'), icon: Rss, permission: 'collection.view' },
+        { to: '/collection', label: t('items.collection'), icon: Rss, permission: 'collection.view', end: true },
+        { to: '/collection/sources', label: t('items.collectionSources'), icon: Layers, permission: 'sources.view' },
         { to: '/news-collector', label: t('items.newsCollector'), icon: Sparkles, permission: 'collection.view' },
         { to: '/under-scope', label: t('items.underScope'), icon: ScanEye, permission: 'verify.view' },
-        { to: '/pipeline-runs', label: t('items.analysisRuns'), icon: Database },
-        { to: '/analysis', label: t('items.performanceLogs'), icon: ScanSearch },
+        // Every run of either kind; each row opens its own kind's page.
+        { to: '/runs', label: t('items.runs'), icon: ListChecks, anyPermission: ['pipeline.view', 'collection.view'] },
+        { to: '/pipeline-runs', label: t('items.analysisRuns'), icon: Database, permission: 'pipeline.view' },
+        { to: '/analysis', label: t('items.performanceLogs'), icon: ScanSearch, permission: 'pipeline.view' },
       ],
     },
     {
@@ -196,12 +201,13 @@ export default function Sidebar({
       <nav className="sidebar-nav">
         {navSections.map((section) => {
           // A section with nothing the user may see should not leave a stray heading.
-          const visible = section.items.filter(
-            (item) => !item.permission || hasPermission(item.permission),
-          );
+          const visible = section.items.filter((item) => (
+            (!item.permission || hasPermission(item.permission))
+            && (!item.anyPermission || item.anyPermission.some((key) => hasPermission(key)))
+          ));
           if (!visible.length) return null;
 
-          const links = visible.map(({ to, label, icon: Icon }) => {
+          const links = visible.map(({ to, label, icon: Icon, end }) => {
             const carriesScope = ['/dashboard', '/reports'].includes(to);
             const destination = isScopePage && carriesScope
               ? { pathname: to, search: transferableIntelligenceScope(location.search) }
@@ -210,6 +216,7 @@ export default function Sidebar({
             <NavLink
               key={to}
               to={destination}
+              end={Boolean(end)}
               className={({ isActive }) => `sidebar-nav-link${isActive ? ' sidebar-nav-link-active' : ''}`}
               title={showCollapsed ? label : undefined}
               aria-label={showCollapsed ? label : undefined}

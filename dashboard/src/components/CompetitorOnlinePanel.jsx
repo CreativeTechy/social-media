@@ -21,13 +21,16 @@ import {
   deleteAccount,
   discoverCompetitorAccounts,
   getLatestDiscovery,
+  getStudySchedule,
   listAccounts,
   pollDiscoveryRun,
   runCulturalAnalysis,
+  saveStudySchedule,
   setAccountValidation,
   startDiscovery,
 } from '../api/competitorApi.js';
 import { useAuth } from '../auth/useAuth.js';
+import CollectionScheduleCard from './collection/CollectionScheduleCard.jsx';
 
 const PLATFORMS = ['website', 'news', 'blog', 'x', 'linkedin', 'facebook', 'instagram', 'threads', 'youtube',
   'reddit', 'telegram', 'hashtag', 'keyword'];
@@ -299,6 +302,11 @@ function CulturalCard({ studyId, initial, canRun }) {
   );
 }
 
+// The study's collection schedule: the same settings and card as a
+// project's Collection page, through the competitor routes.
+const loadStudySchedule = (id) => getStudySchedule(id).then((p) => p.schedule);
+const storeStudySchedule = (id, body) => saveStudySchedule(id, body).then((p) => p.schedule);
+
 /** `online` is GET /studies/{id}'s `online` block ({collection_enabled, ...}). */
 export default function CompetitorOnlinePanel({ studyId, online: onlineStatus, profile, culturalAnalysis,
   competitors, onCompetitorsChanged }) {
@@ -317,6 +325,13 @@ export default function CompetitorOnlinePanel({ studyId, online: onlineStatus, p
         onDone={onCompetitorsChanged} />
       <AccountsCard competitors={competitors || []} online={online} canManage={canManage} canRun={canRun} />
       <CulturalCard key={studyId} studyId={studyId} initial={culturalAnalysis} canRun={canRun} />
+      <CollectionScheduleCard
+        projectId={studyId}
+        canEdit={canManage}
+        load={loadStudySchedule}
+        save={storeStudySchedule}
+        note={online ? null : t('online.scheduleOffNote')}
+      />
     </div>
   );
 }

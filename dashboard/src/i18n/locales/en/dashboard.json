@@ -518,5 +518,20 @@
     "notAssessed_one": "{{formattedCount}} article not assessed from {{name}}'s view",
     "notAssessed_other": "{{formattedCount}} articles not assessed from {{name}}'s view",
     "notAssessedHint": "Analyzed before this point of view was set, or under a different one. Re-run analysis to include them."
+  },
+  "collectionPanel": {
+    "title": "Online collection",
+    "lastRun": "Latest collection run",
+    "noRuns": "None yet",
+    "collectedArticles": "Collected articles",
+    "open": "Collection",
+    "allRuns": "All runs",
+    "health": {
+      "ok": "Running",
+      "disabled": "Off",
+      "no_worker": "No worker",
+      "degraded": "Degraded",
+      "unknown": "Unknown"
+    }
   }
 }

@@ -34,7 +34,9 @@
     "scheduledReports": "Scheduled reports",
     "collection": "Collection",
     "newsCollector": "AI News Collector",
-    "underScope": "Under Scope"
+    "underScope": "Under Scope",
+    "runs": "Runs",
+    "collectionSources": "Collection sources"
   },
   "toggle": {
     "closeNavigation": "Close navigation",

@@ -12,6 +12,7 @@ import {
 import { XAxis, YAxis } from './ChartAxes.jsx';
 import '../styles/IntelligenceDashboard.css';
 import CompetitorPulseCard from './CompetitorPulseCard.jsx';
+import DashboardCollectionPanel from './collection/DashboardCollectionPanel.jsx';
 import EventsByTypeCard from './EventsByTypeCard.jsx';
 import IntelligenceEmptyState, { DashboardSkeleton, MetricValueSkeleton, NoProjectsState, PendingAnalysisNotice } from './IntelligenceEmptyState.jsx';
 import ResponsiveContainer from './ResponsiveChartContainer.jsx';
@@ -681,6 +682,7 @@ export default function DashboardOverview({
         <MetricCard icon={<Activity size={18} />} label={t('dashboard:metrics.analysisHealth.label')} value={pipelineHealth?.lastRun?.status ? runStatusLabel(t, pipelineHealth.lastRun.status) : t('dashboard:metrics.analysisHealth.noRuns')} detail={pipelineHealth?.lastFinished ? t('dashboard:metrics.analysisHealth.lastCompleted', { date: formatDate(pipelineHealth.lastFinished.finished_at, locale) }) : t('dashboard:metrics.analysisHealth.noCompletedRuns')} tone="blue" to={pipelineHealth?.lastRun?.id ? `/pipeline-runs/${pipelineHealth.lastRun.id}` : '/pipeline-runs'} linkTitle={t('dashboard:evidence.openRuns')} />
         {showIncidents ? <IncidentsMetricCard projectId={String(selectedProjectId)} /> : null}
       </section>
+      <DashboardCollectionPanel projectId={selectedProjectId} />
 
       {showLoading ? <DashboardSkeleton /> : !isReady ? <IntelligenceEmptyState
         state={scopeState}

@@ -28,8 +28,14 @@ function formFrom(schedule) {
  * A project's repeat collection schedule (strata-scraper's rules: an
  * interval, an optional weekday filter, an optional first run). The worker
  * queues the run when it is due; analysis is not scheduled from here.
+ *
+ * `load`/`save` default to the Collection page's routes; a competitor study
+ * passes its own (`/api/competitor/studies/{id}/schedule`, competitor
+ * permissions) - same settings row, same rules.
  */
-export default function CollectionScheduleCard({ projectId, canEdit }) {
+export default function CollectionScheduleCard({
+  projectId, canEdit, load = getCollectionSchedule, save: saveSchedule = saveCollectionSchedule, note = null,
+}) {
   const { t, i18n } = useTranslation('collection');
   const locale = i18n.language;
   const [loaded, setLoaded] = useState({ projectId: null, schedule: null });
@@ -38,7 +44,7 @@ export default function CollectionScheduleCard({ projectId, canEdit }) {
 
   useEffect(() => {
     let cancelled = false;
-    getCollectionSchedule(projectId)
+    load(projectId)
       .then((schedule) => {
         if (cancelled) return;
         setLoaded({ projectId, schedule });
@@ -46,7 +52,7 @@ export default function CollectionScheduleCard({ projectId, canEdit }) {
       })
       .catch((err) => { if (!cancelled) setStatus({ busy: false, error: err.message, saved: false }); });
     return () => { cancelled = true; };
-  }, [projectId]);
+  }, [projectId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (loaded.projectId !== projectId || !form) return null;
   const schedule = loaded.schedule || {};
@@ -65,7 +71,7 @@ export default function CollectionScheduleCard({ projectId, canEdit }) {
     event.preventDefault();
     setStatus({ busy: true, error: '', saved: false });
     try {
-      const saved = await saveCollectionSchedule(projectId, {
+      const saved = await saveSchedule(projectId, {
         ...form,
         repeat_interval_value: Number(form.repeat_interval_value),
         first_run_at: form.first_run_at ? new Date(form.first_run_at).toISOString() : null,
@@ -93,6 +99,7 @@ export default function CollectionScheduleCard({ projectId, canEdit }) {
           })}`
           : ''}
       </p>
+      {note ? <p className="collection-muted" role="note">{note}</p> : null}
       <form className="collection-schedule-form" onSubmit={save}>
         <label className="collection-inline">
           <input

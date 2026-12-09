@@ -535,5 +535,20 @@
     "notAssessed_many": "{{formattedCount}} مقالة غير مقيَّمة من وجهة نظر {{name}}",
     "notAssessed_other": "{{formattedCount}} مقالة غير مقيَّمة من وجهة نظر {{name}}",
     "notAssessedHint": "حُلِّلت قبل تحديد وجهة النظر هذه أو وفق وجهة نظر أخرى. أعد تشغيل التحليل لإدراجها."
+  },
+  "collectionPanel": {
+    "title": "الجمع عبر الإنترنت",
+    "lastRun": "آخر عملية جمع",
+    "noRuns": "لا يوجد بعد",
+    "collectedArticles": "المقالات المجموعة",
+    "open": "الجمع",
+    "allRuns": "كل العمليات",
+    "health": {
+      "ok": "يعمل",
+      "disabled": "متوقف",
+      "no_worker": "لا يوجد عامل",
+      "degraded": "متدهور",
+      "unknown": "غير معروف"
+    }
   }
 }

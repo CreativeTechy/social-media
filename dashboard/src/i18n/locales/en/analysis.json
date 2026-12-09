@@ -182,5 +182,50 @@
       "savedExclude": "Saved. The article is excluded from dashboards and evidence now, and future analysis runs will reflect it too.",
       "saveFailed": "Unable to save the relevance override."
     }
+  },
+  "unifiedRuns": {
+    "title": "Runs",
+    "subtitle": "Analysis and collection runs together. Each row opens its own kind's page.",
+    "startAnalysis": "Analysis runs",
+    "startCollection": "Collection",
+    "kindFilter": "Run kind",
+    "allKinds": "All kinds",
+    "kinds": {
+      "analysis": "Analysis",
+      "collection": "Collection"
+    },
+    "projectFilter": "Project",
+    "allProjects": "All projects",
+    "empty": "No runs yet.",
+    "loadFailed": "Could not load runs.",
+    "stopFailed": "Could not stop the run.",
+    "scheduled": "Scheduled",
+    "runId": "ID {{id}}",
+    "stopAria": "Stop the {{kind}} run for {{project}}",
+    "status": {
+      "queued": "Queued",
+      "running": "Running",
+      "success": "Completed",
+      "partial": "Partial",
+      "failed": "Failed",
+      "cancelled": "Cancelled"
+    },
+    "counts": {
+      "analysis": "{{selected}} selected · {{analyzed}} analyzed · {{failed}} failed",
+      "collection": "{{sources}} sources ({{failed}} failed) · {{created}} new articles · {{linked}} linked"
+    },
+    "sameIdCollection": "A collection run has the same ID. Older strata-scraper links to /pipeline-runs/ meant collection runs; this page shows the analysis run.",
+    "lookup": {
+      "loading": "Looking up the run…",
+      "ambiguousTitle": "Two runs share this ID",
+      "ambiguousBody": "An analysis run and a collection run have the same ID. Choose the one you meant.",
+      "notFoundTitle": "Run not found",
+      "notFoundBody": "No analysis or collection run you can see has this ID.",
+      "back": "All runs",
+      "open": {
+        "analysis": "Open the analysis run",
+        "collection": "Open the collection run"
+      }
+    }
   }
 }
