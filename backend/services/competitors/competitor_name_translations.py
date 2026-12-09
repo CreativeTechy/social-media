@@ -84,6 +84,38 @@ def _save_cached(project_id: int, locale: str, translations: dict[str, str]) -> 
         )
 
 
+def cached_translations(project_id: int, locale: str, names) -> dict[str, str]:
+    """{name: stored display name} for the names already rendered in `locale`
+    - no model call. Competitor discovery reads a competitor's Arabic name
+    from here for its Arabic search keywords."""
+    distinct = sorted({str(n).strip() for n in names or [] if str(n or "").strip()})
+    if not distinct or locale == config.DEFAULT_LOCALE:
+        return {}
+    return _load_cached(project_id, locale, distinct)
+
+
+def remember_translations(project_id: int, locale: str, translations: dict) -> int:
+    """Store display names another step already produced (competitor discovery
+    asks the model for each company's Arabic name in the same call), so the
+    competitor screens don't pay for a second call. This table stays the one
+    store for competitor display names - no per-competitor column. Only
+    values actually in the locale's script are kept (an echo of the Latin
+    name would otherwise settle the name untranslated)."""
+    from services.news_collector.language import text_matches_output_language
+
+    if locale == config.DEFAULT_LOCALE or not translations:
+        return 0
+    kept = {
+        str(name).strip(): str(value).strip()
+        for name, value in translations.items()
+        if str(name or "").strip() and str(value or "").strip()
+        and str(value).strip() != str(name).strip()
+        and text_matches_output_language(str(value), locale)
+    }
+    _save_cached(project_id, locale, kept)
+    return len(kept)
+
+
 def _translate_names(names: list[str], locale: str) -> list[str]:
     raw = chat_completion(
         messages=[

@@ -473,5 +473,99 @@
     },
     "scope_collected_one": "Scope: {{count}} collected article.",
     "scope_collected_other": "Scope: {{count}} collected articles."
+  },
+  "online": {
+    "offNotice": "Online features are off: finding competitors and their channels needs online collection, which an administrator has not enabled. You can still add channels by hand and run the cultural analysis.",
+    "errors": {
+      "collection_disabled": "Online collection is off.",
+      "profile_required": "Save a business profile first.",
+      "target_countries_required": "Add at least one target country to the business profile first.",
+      "cultural_analysis_failed": "The model could not write the cultural analysis. The previous one is kept.",
+      "website_required": "Enter the business website first.",
+      "account_url_invalid": "That doesn't look like a link or handle for this platform.",
+      "account_platform_invalid": "Pick a platform.",
+      "forbidden": "You don't have permission to do that.",
+      "generic": "Something went wrong."
+    },
+    "discovery": {
+      "title": "Find competitors",
+      "hint": "Suggests competitors from the business profile (and web search, when enabled). Only the profile is sent; uploaded documents never are.",
+      "start": "Find competitors",
+      "running": "Searching...",
+      "failed": "Discovery failed.",
+      "found_one": "{{count}} competitor found",
+      "found_other": "{{count}} competitors found",
+      "rejected_one": "{{count}} suggestion left out",
+      "rejected_other": "{{count}} suggestions left out",
+      "status": {
+        "queued": "Queued",
+        "running": "Running",
+        "success": "Finished",
+        "failed": "Failed",
+        "abandoned": "Stopped responding"
+      },
+      "reasons": {
+        "ownBusiness": "the business itself",
+        "outsideCountries": "not active in the target countries",
+        "duplicate": "already listed",
+        "unreachable": "website unreachable",
+        "notCorroborated": "not confirmed by search results"
+      }
+    },
+    "accounts": {
+      "title": "Channels",
+      "hint": "Validated channels become collection sources for this study only. Rejecting one removes only this study's link.",
+      "noTracked": "Track a competitor to manage its channels.",
+      "competitor": "Competitor",
+      "find": "Find channels",
+      "platform": "Platform",
+      "channel": "Channel",
+      "status": "Status",
+      "actions": "Actions",
+      "empty": "No channels yet.",
+      "validate": "Validate",
+      "reject": "Reject",
+      "validateAria": "Validate {{channel}}",
+      "rejectAria": "Reject {{channel}}",
+      "deleteAria": "Delete {{channel}}",
+      "urlOrHandle": "Link or handle",
+      "add": "Add channel",
+      "statuses": {
+        "pending": "Needs review",
+        "valid": "Valid",
+        "rejected": "Rejected"
+      }
+    },
+    "platforms": {
+      "website": "Website",
+      "news": "News",
+      "blog": "Blog / feed",
+      "x": "X",
+      "linkedin": "LinkedIn",
+      "facebook": "Facebook",
+      "instagram": "Instagram",
+      "threads": "Threads",
+      "youtube": "YouTube",
+      "reddit": "Reddit",
+      "telegram": "Telegram",
+      "hashtag": "Hashtag",
+      "keyword": "Keyword",
+      "social": "Social",
+      "username": "Username",
+      "web": "Web",
+      "rss": "RSS"
+    },
+    "cultural": {
+      "title": "Cultural analysis",
+      "hint": "How well the business fits the culture of its target countries, from the business profile only.",
+      "empty": "No cultural analysis yet.",
+      "generate": "Generate",
+      "regenerate": "Regenerate",
+      "running": "Writing...",
+      "success_factors": "Success factors",
+      "benefits": "Benefits",
+      "challenges": "Challenges",
+      "insights": "Insights"
+    }
   }
 }

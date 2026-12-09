@@ -348,7 +348,27 @@ def execute_run(run: dict, owner: str) -> dict | None:
         schedule.record_completion(final)
     except Exception:
         logger.warning("Could not record run %s on its schedule", run_id, exc_info=True)
+    _disable_failing_competitor_accounts(final)
     return final
+
+
+def _disable_failing_competitor_accounts(run: dict | None) -> None:
+    """After a competitor study's run: reject valid owned social accounts
+    whose recent runs all came back empty (competitors_store.
+    disable_failing_accounts). Never fails the run."""
+    if not run or run.get("project_id") is None or run.get("status") == "cancelled":
+        return
+    try:
+        project = db.fetch_one("select mode from projects where id = %s", (int(run["project_id"]),))
+        if not project or project.get("mode") != "competitor":
+            return
+        from services.competitors import competitors_store
+
+        disabled = competitors_store.disable_failing_accounts(int(run["project_id"]))
+        if disabled:
+            logger.info("Switched off %s competitor account(s) after empty runs (run %s)", disabled, run.get("id"))
+    except Exception:
+        logger.warning("Could not check competitor accounts after run %s", run.get("id"), exc_info=True)
 
 
 def run_once(owner: str | None = None, *, schedule_due: bool = True) -> dict | None:

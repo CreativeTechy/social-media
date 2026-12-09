@@ -36,6 +36,7 @@ import {
 } from './CompetitorRunAnalysis.jsx';
 import { useRunAnalysis } from '../useRunAnalysis.js';
 import { rejectionReasonsList, skipReasonText } from '../lib/competitorAnalysisLog.js';
+import CompetitorOnlinePanel from './CompetitorOnlinePanel.jsx';
 import '../styles/Competitors.css';
 import { formatStoredMessage } from '../lib/storedMessage.js';
 
@@ -207,6 +208,10 @@ export default function CompetitorWorkspace() {
   const [study, setStudy] = useState(null);
   const [profile, setProfile] = useState(null);
   const [competitors, setCompetitors] = useState([]);
+  // Phase 05 online workflow: GET /studies/{id}'s `online` flags and saved
+  // cultural analysis, read by CompetitorOnlinePanel.
+  const [onlineStatus, setOnlineStatus] = useState(null);
+  const [culturalAnalysis, setCulturalAnalysis] = useState(null);
   const [findings, setFindings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -249,6 +254,8 @@ export default function CompetitorWorkspace() {
         if (cancelled) return;
         setStudy(detail.study);
         setProfile(detail.profile);
+        setOnlineStatus(detail.online || null);
+        setCulturalAnalysis(detail.cultural_analysis || null);
         setCompetitors(competitorList.competitors || []);
       } catch (caught) {
         if (!cancelled) setError(caught.message);
@@ -470,6 +477,14 @@ export default function CompetitorWorkspace() {
         <StatTile icon={CalendarClock} label={t('workspace.stats.lastRun')}
           value={study?.last_run_at ? formatRelativeTime(study.last_run_at, locale) : t('workspace.stats.never')} />
       </div>
+
+      {study ? (
+        <CompetitorOnlinePanel studyId={studyId} online={onlineStatus} profile={profile}
+          culturalAnalysis={culturalAnalysis} competitors={competitors}
+          onCompetitorsChanged={() => {
+            listCompetitors(studyId).then((result) => setCompetitors(result.competitors || [])).catch(() => {});
+          }} />
+      ) : null}
 
       {(findings.length > 0 || hasFindingFilters) ? (
         <>

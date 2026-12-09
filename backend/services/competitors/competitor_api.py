@@ -9,6 +9,17 @@ into articles, the companies those articles are about are named by
 document_analysis.py, and analysis writes one card per competitor. Both of the
 long steps - extraction/splitting and analysis - run as background jobs the UI
 polls, since either can run well past a gateway timeout.
+
+Phase 05 adds strata-scraper's online workflow under the same router and the
+same visibility rules (every route resolves its study and calls
+ensure_project_visible, so a study outside the caller's projects is a 404):
+business-website scrape, competitor discovery, channel discovery and account
+validation, cultural analysis, the study's collection schedule. The online
+routes (scrape, discover, discover-accounts, accounts/discover) answer 409
+`collection_disabled` unless COLLECTION_ENABLED is on and never touch the
+network otherwise; everything else only reads/writes the database or calls
+the competitor model with business-profile metadata, so it works offline.
+See docs/competitors.md.
 """
 
 from __future__ import annotations
@@ -18,19 +29,24 @@ import logging
 import re
 
 from services.projects.project_name_translations import localize_project_names
-from fastapi import APIRouter, BackgroundTasks, Depends, File, HTTPException, Response, UploadFile
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Header, HTTPException, Response, UploadFile
 
 import config
+from services.auth import permissions_store
 from services.competitors import analysis_runs_store
 from services.competitors import business_profile_store
 from services.competitors import competitor_analysis
+from services.competitors import competitor_discovery
 from services.competitors import competitor_document_articles
 from services.competitors import competitor_documents_store
 from services.competitors import competitors_store
+from services.competitors import cultural_analysis_store
+from services.competitors import discovery_runs
 from services.competitors import document_analysis
 from services.competitors.competitor_name_translations import (
-    localize_competitors, localize_finding_names, translate_competitor_names,
+    cached_translations, localize_competitors, localize_finding_names, translate_competitor_names,
 )
+from services.competitors.countries import validate_countries
 from services.competitors.finding_translation import localize_finding, localize_findings
 from services.pipeline.pipeline_runs import create_pipeline_run
 from services.auth.auth import require_permission
@@ -73,6 +89,58 @@ def _document_or_404(document_id: int, user: dict) -> dict:
         raise HTTPException(status_code=404, detail="Document not found")
     ensure_project_visible(document["project_id"], user)
     return document
+
+
+def _account_or_404(account_id: int, user: dict) -> dict:
+    """An account resolved to its competitor's study - account -> competitor
+    -> project -> ensure_project_visible - so an account id alone never
+    reaches another study's channels."""
+    account = competitors_store.get_account(account_id)
+    if not account:
+        raise HTTPException(status_code=404, detail="Account not found")
+    competitor = competitors_store.get_competitor(account["competitor_id"])
+    if not competitor:
+        raise HTTPException(status_code=404, detail="Account not found")
+    ensure_project_visible(competitor["project_id"], user)
+    return {**account, "project_id": competitor["project_id"]}
+
+
+def _require_collection() -> None:
+    """The online competitor routes' gate: nothing reaches the network unless
+    an operator enabled collection."""
+    if not config.COLLECTION_ENABLED:
+        raise HTTPException(status_code=409, detail="collection_disabled")
+
+
+def _may_link_sources(user: dict) -> bool:
+    """Linking an account as a collection source creates/links `sources` rows,
+    which the Collection page guards with sources.create + sources.update."""
+    return {"sources.create", "sources.update"}.issubset(permissions_store.user_permission_keys(user))
+
+
+def _require_source_permissions(user: dict) -> None:
+    if not _may_link_sources(user):
+        raise HTTPException(status_code=403, detail="Insufficient permissions.")
+
+
+def _request_locale(locale: str | None, accept_language: str | None) -> str:
+    """An explicit `locale` (validated), else the Accept-Language's first
+    supported language, else the default."""
+    if locale:
+        return _resolve_locale(locale)
+    header = (accept_language or "").split(",")[0].split("-")[0].strip().lower()
+    return header if header in config.SUPPORTED_LOCALES else config.DEFAULT_LOCALE
+
+
+def online_status() -> dict:
+    """What the dashboard needs to show (or explain the absence of) the online
+    competitor features. Flags only - no hosts, keys or URLs."""
+    return {
+        "collection_enabled": bool(config.COLLECTION_ENABLED),
+        "web_search": bool(config.PROJECT_DISCOVERY_SEARCH_ENGINES),
+        "fetch_urls": bool(config.PROJECT_DISCOVERY_RESOLVE_URLS),
+        "verify_x_handles": bool(config.PROJECT_DISCOVERY_VERIFY_X_HANDLES),
+    }
 
 
 # --------------------------------------------------------------------------- #
@@ -136,6 +204,8 @@ def get_study(project_id: int, locale: str | None = None, user: dict = Depends(r
         "findings": localize_finding_names(
             project_id, competitor_analysis.list_findings(project_id), locale=resolved_locale,
         ),
+        "cultural_analysis": cultural_analysis_store.get_analysis(project_id),
+        "online": online_status(),
     }
 
 
@@ -356,16 +426,24 @@ def analyze_documents(project_id: int, user: dict = Depends(require_permission("
 # --------------------------------------------------------------------------- #
 @router.get("/studies/{project_id}/competitors")
 def list_competitors(project_id: int, locale: str | None = None, force: bool = False,
+                     include_accounts: bool = False,
                      user: dict = Depends(require_permission("competitors.view"))):
     """`locale` adds a translated `display_name` to each competitor (see
     services/competitors/competitor_name_translations.py). `force` is the
     competitors card's own language switch: translate missing names now,
-    even if the provider failed within the last few minutes."""
+    even if the provider failed within the last few minutes.
+    `include_accounts` attaches each competitor's channels (`accounts`)."""
     _project_or_404(project_id, user)
     resolved_locale = _resolve_locale(locale)
-    return {"competitors": localize_competitors(
+    competitors = localize_competitors(
         project_id, competitors_store.competitor_overview(project_id), locale=resolved_locale, force=force,
-    )}
+    )
+    if include_accounts:
+        by_competitor: dict[int, list] = {}
+        for account in competitors_store.list_accounts_for_project(project_id):
+            by_competitor.setdefault(int(account["competitor_id"]), []).append(account)
+        competitors = [{**c, "accounts": by_competitor.get(int(c["id"]), [])} for c in competitors]
+    return {"competitors": competitors}
 
 
 @router.post("/studies/{project_id}/competitors")
@@ -457,13 +535,34 @@ def set_status(competitor_id: int, payload: dict, user: dict = Depends(require_p
     Only tracked competitors get a finding: analysis is one LLM call each, and
     a study named from documents can surface companies that are mentioned but
     are not who the user is watching.
+
+    Tracking links the competitor's valid accounts as collection sources of
+    the study (when the caller may link sources); untracking unlinks them.
+    The first time an AI-suggested competitor is tracked with collection on,
+    it is also corroborated against the web (site reachable / known to
+    search, each tier opt-in) - recorded on it, never blocking the track.
     """
-    _competitor_or_404(competitor_id, user)
+    competitor = _competitor_or_404(competitor_id, user)
     status = str((payload or {}).get("status") or "").strip().lower()
     record = competitors_store.set_competitor_status(competitor_id, status)
     if not record:
         raise HTTPException(status_code=400, detail="status must be suggested, tracked, or ignored.")
-    return {"competitor": record}
+
+    verification = None
+    signals = record.get("size_signals") or {}
+    if (status == "tracked" and record.get("discovery_source") == "ai" and config.COLLECTION_ENABLED
+            and not signals.get("checked_live")):
+        verification = competitor_discovery.verify_competitor(record["name"], record.get("website"))
+        if verification["checked"]:
+            record = competitors_store.upsert_competitor(competitor["project_id"], {
+                **record,
+                "website": verification["resolved_website"] or record.get("website"),
+                "size_signals": {**signals, "checked_live": True, "site_reachable": verification["reachable"],
+                                 "search_hits": verification["search_hits"]},
+            }) or record
+    sources = competitors_store.sync_project_sources(
+        competitor["project_id"], link=_may_link_sources(user), created_by=user.get("id"))
+    return {"competitor": record, "sources": sources, "verification": verification}
 
 
 @router.delete("/competitors/{competitor_id}")
@@ -472,6 +571,319 @@ def remove_competitor(competitor_id: int, user: dict = Depends(require_permissio
     competitors_store.delete_competitor(competitor_id)
     competitors_store.rerank_competitors(competitor["project_id"])
     return {"ok": True}
+
+
+@router.post("/studies/{project_id}/competitors/translate-names")
+def translate_names(project_id: int, user: dict = Depends(require_permission("competitors.manage"))):
+    """Render every competitor name in every non-default locale now, retrying
+    names that failed a moment ago (the card's own language switch). Written
+    to competitor_name_translations, the one store for display names."""
+    _project_or_404(project_id, user)
+    names = [row["name"] for row in competitors_store.list_competitors(project_id)]
+    by_locale = {}
+    for locale in config.SUPPORTED_LOCALES:
+        if locale == config.DEFAULT_LOCALE:
+            continue
+        by_locale[locale] = translate_competitor_names(project_id, names, locale=locale, force=True)
+    return {"competitors": [
+        {"id": row["id"], "name": row["name"],
+         "display_names": {locale: mapping.get(row["name"], row["name"]) for locale, mapping in by_locale.items()}}
+        for row in competitors_store.list_competitors(project_id)
+    ]}
+
+
+@router.post("/studies/{project_id}/competitors/manual")
+def add_competitor_manual(project_id: int, payload: dict,
+                          user: dict = Depends(require_permission("competitors.manage"))):
+    """Create (or merge into) a tracked competitor with channels the person
+    typed in themselves, valid immediately - there is no attribution risk to
+    guard against. Every channel is checked before anything is written, so a
+    bad one fails the whole request. Channels need sources.create/update
+    (they become collection sources of this study)."""
+    _project_or_404(project_id, user)
+    payload = payload or {}
+    if not str(payload.get("name") or "").strip():
+        raise HTTPException(status_code=400, detail="A competitor name is required.")
+    raw_sources = payload.get("sources") or []
+    if not isinstance(raw_sources, list):
+        raise HTTPException(status_code=400, detail="sources must be a list.")
+    if raw_sources:
+        _require_source_permissions(user)
+    channels = []
+    for index, source in enumerate(raw_sources, start=1):
+        source = source if isinstance(source, dict) else {}
+        platform = str(source.get("platform") or "").strip().lower()
+        if platform not in competitors_store.PLATFORM_SOURCE_TYPE:
+            raise HTTPException(status_code=400, detail=f"account_platform_invalid:{index}")
+        handle = str(source.get("handle") or "").strip().lstrip("@")
+        kind = str(source.get("kind") or "").strip().lower() or None
+        url = competitors_store.resolve_account_url(platform, source.get("url"), handle, kind)
+        if not url:
+            raise HTTPException(status_code=400, detail=f"account_url_invalid:{index}")
+        channels.append({"platform": platform, "url": url, "handle": handle or None})
+
+    competitor = competitors_store.upsert_competitor(
+        project_id, {**payload, "status": "tracked", "discovery_source": "manual"})
+    if not competitor:
+        raise HTTPException(status_code=400, detail="Could not save the competitor.")
+    accounts = [
+        account for account in (
+            competitors_store.upsert_account(
+                competitor["id"], {**channel, "validation_status": "valid", "confidence": 1.0,
+                                   "validation_reason": "Added by hand."},
+                created_by=user.get("id"))
+            for channel in channels
+        ) if account
+    ]
+    competitors_store.rerank_competitors(project_id)
+    return {"competitor": competitor, "accounts": accounts}
+
+
+# --------------------------------------------------------------------------- #
+# Accounts (channels) - database only, so they work with collection off; a
+# valid account is linked as a collection source of the study's own project.
+# --------------------------------------------------------------------------- #
+@router.get("/competitors/{competitor_id}/accounts")
+def list_accounts(competitor_id: int, user: dict = Depends(require_permission("competitors.view"))):
+    _competitor_or_404(competitor_id, user)
+    return {"accounts": competitors_store.list_accounts(competitor_id)}
+
+
+@router.post("/competitors/{competitor_id}/accounts")
+def add_account(competitor_id: int, payload: dict, user: dict = Depends(require_permission("competitors.manage"))):
+    """Add one channel by hand. It is saved `pending` unless the payload says
+    `validation_status: valid` (which needs sources.create/update, since a
+    valid account of a tracked competitor is linked as a source)."""
+    _competitor_or_404(competitor_id, user)
+    payload = dict(payload or {})
+    status = str(payload.get("validation_status") or "pending").strip().lower()
+    if status not in competitors_store.ACCOUNT_STATUSES:
+        raise HTTPException(status_code=400, detail="validation_status_invalid")
+    if status == "valid":
+        _require_source_permissions(user)
+    platform = str(payload.get("platform") or "").strip().lower()
+    if platform not in competitors_store.PLATFORM_SOURCE_TYPE:
+        raise HTTPException(status_code=400, detail="account_platform_invalid")
+    account = competitors_store.upsert_account(
+        competitor_id, {**payload, "validation_status": status}, created_by=user.get("id"))
+    if not account:
+        raise HTTPException(status_code=400, detail="account_url_invalid")
+    return {"account": account}
+
+
+@router.post("/accounts/{account_id}/validate")
+def validate_account(account_id: int, payload: dict, user: dict = Depends(require_permission("competitors.manage"))):
+    """Accept (`valid`), reject or reset (`pending`) a channel. Accepting links
+    it as a collection source of this study only (an existing source with the
+    same URL is reused untouched); rejecting removes only the link this
+    account made. Nothing is collected on a guess: a misattributed account
+    puts another company's activity into a report someone plans against."""
+    _account_or_404(account_id, user)
+    status = str((payload or {}).get("status") or "").strip().lower()
+    if status not in competitors_store.ACCOUNT_STATUSES:
+        raise HTTPException(status_code=400, detail="status must be pending, valid, or rejected.")
+    if status == "valid":
+        _require_source_permissions(user)
+    account = competitors_store.set_account_validation(
+        account_id, status, str((payload or {}).get("reason") or ""), created_by=user.get("id"))
+    if not account:
+        raise HTTPException(status_code=404, detail="Account not found")
+    return {"account": account}
+
+
+@router.delete("/accounts/{account_id}")
+def remove_account(account_id: int, user: dict = Depends(require_permission("competitors.manage"))):
+    _account_or_404(account_id, user)
+    competitors_store.delete_account(account_id)
+    return {"ok": True}
+
+
+# --------------------------------------------------------------------------- #
+# Online: business-website scrape, competitor discovery, channel discovery.
+# Each answers 409 collection_disabled before doing anything when
+# COLLECTION_ENABLED is off.
+# --------------------------------------------------------------------------- #
+def _validate_profile_payload(payload: dict) -> None:
+    if not str(payload.get("name") or "").strip():
+        raise HTTPException(status_code=400, detail="A business name is required.")
+    if payload.get("target_countries") is not None and not isinstance(payload["target_countries"], list):
+        raise HTTPException(status_code=400, detail="target_countries must be a list of ISO country codes.")
+
+
+@router.post("/studies/{project_id}/profile/scrape")
+def scrape_profile(project_id: int, payload: dict, user: dict = Depends(require_permission("competitors.manage"))):
+    """Read the business's own website (up to 6 pages / 18k characters) and
+    derive the profile from it. The explicit, online counterpart of
+    POST .../profile (typed text only, offline). Returns the scrape outcome
+    so the UI can say how many pages were read."""
+    _require_collection()
+    _project_or_404(project_id, user)
+    payload = payload or {}
+    _validate_profile_payload(payload)
+    if not str(payload.get("website") or "").strip():
+        raise HTTPException(status_code=400, detail="website_required")
+    return business_profile_store.build_profile_from_website(project_id, payload)
+
+
+@router.post("/studies/{project_id}/discover")
+def discover(
+    project_id: int,
+    background_tasks: BackgroundTasks,
+    payload: dict | None = None,
+    locale: str | None = None,
+    user: dict = Depends(require_permission("competitors.analyze")),
+    accept_language: str | None = Header(default=None),
+):
+    """Queue competitor discovery (optionally with channels) as a background
+    job; poll GET .../discover/{run_id}. A second request while one is queued
+    or running attaches to it."""
+    _require_collection()
+    _project_or_404(project_id, user)
+    profile = business_profile_store.get_profile(project_id)
+    if not profile:
+        raise HTTPException(status_code=400, detail="profile_required")
+    payload = payload or {}
+    try:
+        limit = max(3, min(int(payload.get("limit") or competitor_discovery.MAX_COMPETITORS), 20))
+    except (TypeError, ValueError):
+        raise HTTPException(status_code=400, detail="limit_invalid")
+    with_accounts = bool(payload.get("with_accounts"))
+    output_locale = _request_locale(locale or payload.get("locale"), accept_language)
+    run, created = discovery_runs.create_run(
+        project_id, "competitors", output_language=output_locale,
+        options={"limit": limit, "with_accounts": with_accounts}, created_by=user.get("id"))
+    if created:
+        background_tasks.add_task(
+            competitor_discovery.run_discovery_job, run["id"], project_id, profile, limit, with_accounts,
+            output_locale, _may_link_sources(user), user.get("id"))
+    return {"run": run, "run_id": run["id"], "status": run["status"], "deduplicated": not created}
+
+
+@router.get("/studies/{project_id}/discover")
+def latest_discovery(project_id: int, user: dict = Depends(require_permission("competitors.view"))):
+    """The study's most recent discovery job (any kind), for a page reload."""
+    _project_or_404(project_id, user)
+    return {"run": discovery_runs.latest_run(project_id), "online": online_status()}
+
+
+@router.get("/studies/{project_id}/discover/{run_id}")
+def discover_status(project_id: int, run_id: str, user: dict = Depends(require_permission("competitors.view"))):
+    _project_or_404(project_id, user)
+    run = discovery_runs.get_run(run_id)
+    if not run or int(run["project_id"]) != int(project_id):
+        raise HTTPException(status_code=404, detail="Discovery run not found.")
+    return {"run": run}
+
+
+@router.post("/studies/{project_id}/discover-accounts")
+def discover_accounts_bulk(
+    project_id: int,
+    background_tasks: BackgroundTasks,
+    locale: str | None = None,
+    user: dict = Depends(require_permission("competitors.analyze")),
+    accept_language: str | None = Header(default=None),
+):
+    """Find channels for every tracked competitor that has none yet, as a
+    background job - LLM/search calls are spent only on companies the user
+    chose to track."""
+    _require_collection()
+    _project_or_404(project_id, user)
+    targets = [
+        {"id": c["id"], "name": c["name"], "website": c.get("website")}
+        for c in competitors_store.competitor_overview(project_id)
+        if c["status"] == "tracked" and not c.get("account_count")
+    ]
+    if not targets:
+        return {"run": None, "run_id": None, "status": "success", "message": "no_targets"}
+    output_locale = _request_locale(locale, accept_language)
+    run, created = discovery_runs.create_run(
+        project_id, "accounts", output_language=output_locale,
+        options={"competitor_ids": [t["id"] for t in targets]}, created_by=user.get("id"))
+    if created:
+        background_tasks.add_task(
+            competitor_discovery.run_accounts_discovery_job, run["id"], project_id, targets, output_locale,
+            _may_link_sources(user), user.get("id"))
+    return {"run": run, "run_id": run["id"], "status": run["status"], "deduplicated": not created}
+
+
+@router.post("/competitors/{competitor_id}/accounts/discover")
+def discover_competitor_accounts(
+    competitor_id: int,
+    locale: str | None = None,
+    user: dict = Depends(require_permission("competitors.analyze")),
+    accept_language: str | None = Header(default=None),
+):
+    """Find one competitor's channels now (synchronous: one competitor's
+    searches and one model call)."""
+    _require_collection()
+    competitor = _competitor_or_404(competitor_id, user)
+    profile = business_profile_store.get_profile(competitor["project_id"]) or {}
+    arabic = cached_translations(competitor["project_id"], "ar", [competitor["name"]]).get(competitor["name"], "")
+    found = competitor_discovery.discover_accounts(
+        competitor["name"], competitor.get("website"), validate_countries(profile.get("target_countries")),
+        locale=_request_locale(locale, accept_language), arabic_name=arabic,
+    )
+    link = _may_link_sources(user)
+    for account in found:
+        competitors_store.upsert_account(competitor_id, account, link_sources=link, created_by=user.get("id"))
+    return {"accounts": competitors_store.list_accounts(competitor_id)}
+
+
+# --------------------------------------------------------------------------- #
+# Cultural analysis - the competitor model over the business profile only.
+# Not an online feature: works with collection off.
+# --------------------------------------------------------------------------- #
+@router.get("/studies/{project_id}/cultural-analysis")
+def get_cultural_analysis(project_id: int, user: dict = Depends(require_permission("competitors.view"))):
+    _project_or_404(project_id, user)
+    return {"cultural_analysis": cultural_analysis_store.get_analysis(project_id)}
+
+
+@router.post("/studies/{project_id}/cultural-analysis")
+def run_cultural_analysis(
+    project_id: int,
+    locale: str | None = None,
+    user: dict = Depends(require_permission("competitors.analyze")),
+    accept_language: str | None = Header(default=None),
+):
+    """Assess how well the business fits the culture(s) it targets. Needs a
+    profile with target countries (400 `profile_required` /
+    `target_countries_required`); a failed model call is a 502 and leaves the
+    previous analysis in place."""
+    _project_or_404(project_id, user)
+    try:
+        analysis = cultural_analysis_store.build_analysis(project_id, _request_locale(locale, accept_language))
+    except cultural_analysis_store.CulturalAnalysisError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    if analysis.get("regeneration_failed"):
+        raise HTTPException(status_code=502, detail="cultural_analysis_failed")
+    return {"cultural_analysis": analysis}
+
+
+# --------------------------------------------------------------------------- #
+# Schedule - the study's collection schedule, which lives in
+# project_collection_settings (services/collection/schedule.py) like any
+# project's: these are thin wrappers with competitor permissions, the same
+# rules as the Collection page's schedule card. Saving is allowed with
+# collection off; it only fires once collection is enabled and a worker runs.
+# --------------------------------------------------------------------------- #
+@router.get("/studies/{project_id}/schedule")
+def get_schedule(project_id: int, user: dict = Depends(require_permission("competitors.view"))):
+    from services.collection import schedule
+
+    _project_or_404(project_id, user)
+    return {"schedule": schedule.get_settings(project_id), "online": online_status()}
+
+
+@router.put("/studies/{project_id}/schedule")
+def set_schedule(project_id: int, payload: dict, user: dict = Depends(require_permission("competitors.manage"))):
+    from services.collection import schedule
+
+    _project_or_404(project_id, user)
+    try:
+        return {"schedule": schedule.update_schedule(project_id, payload or {})}
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
 
 
 # --------------------------------------------------------------------------- #

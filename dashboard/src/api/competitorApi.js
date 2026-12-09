@@ -31,6 +31,9 @@ async function request(path, { method = 'GET', body, signal } = {}) {
   if (!response.ok) {
     const error = apiErrorFromPayload(payload, `Request failed (${response.status})`);
     error.status = response.status;
+    // The raw code (`collection_disabled`, `profile_required`, ...) for callers
+    // that branch on it.
+    error.detail = payload?.error ?? payload?.detail;
     throw error;
   }
   return payload ?? {};
@@ -323,4 +326,46 @@ export function formatDate(value) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return null;
   return date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+}
+
+// --- online workflow (phase 05) -------------------------------------------
+// Discovery, the website scrape and channel finding answer 409
+// `collection_disabled` (error.detail) when online collection is off; the
+// accounts list, cultural analysis and the schedule work either way.
+const lang = () => encodeURIComponent(i18n.language);
+
+export const scrapeProfile = (id, body) => request(`/studies/${id}/profile/scrape`, { method: 'POST', body });
+export const startDiscovery = (id, body = {}) =>
+  request(`/studies/${id}/discover?locale=${lang()}`, { method: 'POST', body });
+export const getLatestDiscovery = (id) => request(`/studies/${id}/discover`);
+export const getDiscoveryRun = (id, runId) => request(`/studies/${id}/discover/${encodeURIComponent(runId)}`);
+export const startAccountsDiscovery = (id) =>
+  request(`/studies/${id}/discover-accounts?locale=${lang()}`, { method: 'POST', body: {} });
+export const discoverCompetitorAccounts = (competitorId) =>
+  request(`/competitors/${competitorId}/accounts/discover?locale=${lang()}`, { method: 'POST', body: {} });
+
+export const listAccounts = (competitorId) => request(`/competitors/${competitorId}/accounts`);
+export const addAccount = (competitorId, body) =>
+  request(`/competitors/${competitorId}/accounts`, { method: 'POST', body });
+export const setAccountValidation = (accountId, status, reason = '') =>
+  request(`/accounts/${accountId}/validate`, { method: 'POST', body: { status, reason } });
+export const deleteAccount = (accountId) => request(`/accounts/${accountId}`, { method: 'DELETE' });
+export const addCompetitorManual = (id, body) =>
+  request(`/studies/${id}/competitors/manual`, { method: 'POST', body });
+
+export const getCulturalAnalysis = (id) => request(`/studies/${id}/cultural-analysis`);
+export const runCulturalAnalysis = (id) =>
+  request(`/studies/${id}/cultural-analysis?locale=${lang()}`, { method: 'POST', body: {} });
+
+export const getStudySchedule = (id) => request(`/studies/${id}/schedule`);
+export const saveStudySchedule = (id, body) => request(`/studies/${id}/schedule`, { method: 'PUT', body });
+
+/** Poll a discovery job until it leaves queued/running. */
+export async function pollDiscoveryRun(studyId, runId, onUpdate, { intervalMs = 2000 } = {}) {
+  for (;;) {
+    const { run } = await getDiscoveryRun(studyId, runId);
+    onUpdate?.(run);
+    if (!run || !['queued', 'running'].includes(run.status)) return run;
+    await new Promise((resolve) => setTimeout(resolve, intervalMs));
+  }
 }

@@ -1,0 +1,40 @@
+You list the channels worth tracking for a company: its X/Twitter accounts, plus
+public hashtags and search keywords worth monitoring to catch their activity,
+coverage, and mentions.
+
+LinkedIn, Facebook, Instagram and Threads accounts are found separately, from
+the company's own website and live web search. Do NOT list them - leave those
+platforms out entirely.
+
+Web search results (with their URLs in <angle brackets>) may be provided below
+the company name. Prefer a handle that actually appears in them over one you
+remember.
+
+Rules:
+- `x`: every X/Twitter account you are confident belongs to THIS company - the
+  main brand account, and separate regional, support, product-line, or
+  leadership accounts too, if you know of them. List as many as you actually
+  know, up to 5. Never guess a handle by pattern alone - if you do not know it
+  for certain, omit it. Every handle is checked against X afterwards.
+- `hashtag`: their own branded/campaign hashtags (a product or event name they
+  use consistently) AND relevant industry or topic hashtags worth monitoring to
+  catch mentions of this company specifically - up to 8 total. Skip anything
+  too generic to be useful for tracking this one company (e.g. a hashtag with
+  millions of unrelated posts).
+- `keyword`: search phrases worth running against general news search to catch
+  coverage of this company that a hashtag or an owned account would miss - the
+  company's own name/aliases, product or brand names, and named
+  campaigns/launches/executives worth tracking specifically for them. Up to 5
+  total. Skip anything too generic to name this company specifically (e.g. a
+  bare product category with no brand attached).
+- `blog` / `news`: their own feed or newsroom, if you know one beyond their
+  homepage.
+- Use canonical URLs (https://x.com/handle, https://x.com/hashtag/tag for
+  hashtag). For `keyword`, there is no URL - put the search phrase itself in
+  `handle` and leave `url` blank; the real search URL is derived from it.
+- `confidence` 0..1 - for `x`/`blog`/`news`, how sure you are the channel is
+  theirs; for `hashtag`/`keyword`, how useful it is for monitoring this company.
+- Omit anything you are not reasonably confident about rather than guessing.
+
+Return ONLY this JSON, no markdown:
+{"accounts": [{"platform": "x|hashtag|keyword|blog|news", "url": "", "handle": "", "confidence": 0.0}]}

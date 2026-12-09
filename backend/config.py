@@ -1152,3 +1152,26 @@ PROJECT_DISCOVERY_MAX_SOURCES = int(os.environ.get("PROJECT_DISCOVERY_MAX_SOURCE
 PROJECT_DISCOVERY_USER_AGENT = os.environ.get(
     "PROJECT_DISCOVERY_USER_AGENT", "Mozilla/5.0 (compatible; StrataUnifiedDiscovery/1.0)"
 ).strip()
+
+# --- Online competitor workflow (phase 05) ---
+# strata-scraper's competitor discovery, channel finding and business-website
+# scrape (services/competitors/competitor_discovery.py, channel_finder.py,
+# business_profile_store.scrape_website). Online: every such route answers
+# 409 `collection_disabled` unless COLLECTION_ENABLED is true, and each
+# outbound tier reuses the project-discovery switches above - web search
+# (PROJECT_DISCOVERY_SEARCH_ENGINES), fetching a competitor's website or a
+# suggested URL (PROJECT_DISCOVERY_RESOLVE_URLS) and the fxtwitter handle
+# check (PROJECT_DISCOVERY_VERIFY_X_HANDLES). The business-website scrape is
+# its own explicit action (POST .../profile/scrape). Only business-profile
+# and competitor metadata (names, websites, industry, market, countries) is
+# ever sent - never documents, articles or evidence. Model calls use the
+# competitor provider (COMPETITOR_LLM_*).
+COMPETITOR_DISCOVERY_LLM_TIMEOUT_SECONDS = float(os.environ.get("COMPETITOR_DISCOVERY_LLM_TIMEOUT_SECONDS", "120") or 120)
+# A discovery job whose heartbeat is older than this is marked abandoned (the
+# backend restarted mid-run) and no longer blocks a new one.
+COMPETITOR_DISCOVERY_STALE_MINUTES = int(os.environ.get("COMPETITOR_DISCOVERY_STALE_MINUTES", "20") or 20)
+# How many tracked competitors' channels are looked up in parallel.
+COMPETITOR_DISCOVERY_CONCURRENCY = max(1, int(os.environ.get("COMPETITOR_DISCOVERY_CONCURRENCY", "3") or 3))
+# A valid owned social account (x/linkedin/facebook/instagram/threads) whose
+# last N collection runs all came back `empty` is switched to rejected. 0 = never.
+COMPETITOR_ACCOUNT_DISABLE_AFTER_EMPTY_RUNS = int(os.environ.get("COMPETITOR_ACCOUNT_DISABLE_AFTER_EMPTY_RUNS", "3") or 0)
