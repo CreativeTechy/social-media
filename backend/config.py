@@ -1175,3 +1175,77 @@ COMPETITOR_DISCOVERY_CONCURRENCY = max(1, int(os.environ.get("COMPETITOR_DISCOVE
 # A valid owned social account (x/linkedin/facebook/instagram/threads) whose
 # last N collection runs all came back `empty` is switched to rejected. 0 = never.
 COMPETITOR_ACCOUNT_DISABLE_AFTER_EMPTY_RUNS = int(os.environ.get("COMPETITOR_ACCOUNT_DISABLE_AFTER_EMPTY_RUNS", "3") or 0)
+
+# --- Under Scope verification (phase 05) ---
+# Media checks (is this image/video AI-generated or manipulated? where did it
+# first appear?) and claim checks (services/verify/, routes under /api/verify,
+# dashboard /under-scope). See docs/under-scope.md.
+#
+# Offline by default: with nothing below set, a media check runs only local
+# forensics (embedded metadata, C2PA when c2pa-python is installed, EXIF,
+# perceptual hash, ffmpeg keyframes when ffmpeg is installed) and a claim
+# check searches only articles in projects the requester can see, judged by
+# the configured LLM (LLM_PROVIDER). An external provider needs THREE things
+# before it receives anything: this master switch, its own setting or
+# credential, and the requester ticking "use external providers" on that
+# one check (services/verify/providers.py).
+VERIFY_EXTERNAL_PROVIDERS_ENABLED = _env_bool("VERIFY_EXTERNAL_PROVIDERS_ENABLED", False)
+
+# AI-media detectors (receive the image, or a video's keyframes).
+# auto = the first one with credentials; none = off.
+VERIFY_DETECTOR_PROVIDER = (os.environ.get("VERIFY_DETECTOR_PROVIDER", "") or "auto").strip().lower()
+SIGHTENGINE_API_USER = os.environ.get("SIGHTENGINE_API_USER", "").strip()
+SIGHTENGINE_API_SECRET = os.environ.get("SIGHTENGINE_API_SECRET", "").strip()
+HIVE_API_KEY = os.environ.get("HIVE_API_KEY", "").strip()
+
+# Reverse image search. Google Vision receives the image bytes; SerpApi's
+# Google Lens only the media link of a check started from a URL.
+VERIFY_REVERSE_SEARCH_PROVIDER = (os.environ.get("VERIFY_REVERSE_SEARCH_PROVIDER", "") or "auto").strip().lower()
+GOOGLE_VISION_API_KEY = os.environ.get("GOOGLE_VISION_API_KEY", "").strip()
+SERPAPI_API_KEY = os.environ.get("SERPAPI_API_KEY", "").strip()
+
+# Claim evidence beyond the local corpus (each receives the claim's search
+# queries): Google Fact Check Tools (its key), SerpApi web search
+# (SERPAPI_API_KEY plus this switch) and GDELT's DOC API (keyless, this switch).
+GOOGLE_FACTCHECK_API_KEY = os.environ.get("GOOGLE_FACTCHECK_API_KEY", "").strip()
+VERIFY_WEB_SEARCH_ENABLED = _env_bool("VERIFY_WEB_SEARCH_ENABLED", False)
+VERIFY_GDELT_ENABLED = _env_bool("VERIFY_GDELT_ENABLED", False)
+
+# Fetching from the web: a pasted link (a direct file, else the page's
+# og:image / og:video), X posts through fxtwitter's public API, platform
+# posts through yt-dlp (optional install) and reading the pages a reverse or
+# web search found (to date or quote them). Each is its own opt-in.
+VERIFY_URL_FETCH_ENABLED = _env_bool("VERIFY_URL_FETCH_ENABLED", False)
+VERIFY_FXTWITTER_ENABLED = _env_bool("VERIFY_FXTWITTER_ENABLED", False)
+VERIFY_YTDLP_ENABLED = _env_bool("VERIFY_YTDLP_ENABLED", False)
+VERIFY_PAGE_FETCH_ENABLED = _env_bool("VERIFY_PAGE_FETCH_ENABLED", False)
+
+
+def _verify_int(name: str, default: int, minimum: int = 0) -> int:
+    try:
+        return max(minimum, int(os.environ.get(name, "") or default))
+    except ValueError:
+        return default
+
+
+VERIFY_MAX_UPLOAD_MB = _verify_int("VERIFY_MAX_UPLOAD_MB", 50, 1)
+VERIFY_MAX_VIDEO_SECONDS = _verify_int("VERIFY_MAX_VIDEO_SECONDS", 180, 1)
+VERIFY_MAX_KEYFRAMES = _verify_int("VERIFY_MAX_KEYFRAMES", 8, 1)
+# Reverse search is billed per image, so only the first few keyframes of a
+# video are searched (detection still covers every keyframe).
+VERIFY_REVERSE_SEARCH_FRAMES = _verify_int("VERIFY_REVERSE_SEARCH_FRAMES", 3, 1)
+# 0 = no quota. Reviewers (verify.review / full access) are never limited.
+VERIFY_DAILY_QUOTA_PER_USER = _verify_int("VERIFY_DAILY_QUOTA_PER_USER", 50)
+VERIFY_MEDIA_RETENTION_DAYS = _verify_int("VERIFY_MEDIA_RETENTION_DAYS", 30, 1)
+VERIFY_CACHE_DAYS = _verify_int("VERIFY_CACHE_DAYS", 7)
+# A queued/running check whose row hasn't moved for this long is marked
+# failed (at startup and when it is read) - only those, so restarting one
+# backend process never fails a check another process is still running.
+VERIFY_STALE_MINUTES = _verify_int("VERIFY_STALE_MINUTES", 30, 1)
+VERIFY_STORAGE_DIR = Path(os.environ.get("VERIFY_STORAGE_DIR", "").strip() or (BASE_DIR.parent / "storage" / "verify"))
+FFMPEG_PATH = os.environ.get("FFMPEG_PATH", "ffmpeg").strip() or "ffmpeg"
+FFPROBE_PATH = os.environ.get("FFPROBE_PATH", "ffprobe").strip() or "ffprobe"
+VERIFY_HTTP_USER_AGENT = os.environ.get(
+    "VERIFY_HTTP_USER_AGENT", "Mozilla/5.0 (compatible; StrataUnifiedVerify/1.0)"
+).strip()
+# --- end Under Scope verification (phase 05) ---

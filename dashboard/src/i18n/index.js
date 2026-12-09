@@ -42,6 +42,7 @@ import enSundayReport from './locales/en/sundayReport.json';
 import enCollection from './locales/en/collection.json';
 import enNewsCollector from './locales/en/newsCollector.json';
 import enCollectionSources from './locales/en/collectionSources.json';
+import enVerify from './locales/en/verify.json';
 
 import arCommon from './locales/ar/common.json';
 import arAuth from './locales/ar/auth.json';
@@ -66,6 +67,7 @@ import arSundayReport from './locales/ar/sundayReport.json';
 import arCollection from './locales/ar/collection.json';
 import arNewsCollector from './locales/ar/newsCollector.json';
 import arCollectionSources from './locales/ar/collectionSources.json';
+import arVerify from './locales/ar/verify.json';
 
 export const LOCALE_STORAGE_KEY = 'strata.locale';
 
@@ -73,6 +75,7 @@ export const NAMESPACES = [
   'common', 'auth', 'nav', 'dashboard', 'projects', 'documents', 'articles',
   'analysis', 'reports', 'sources', 'competitors', 'copilot', 'admin', 'errors', 'map', 'actors',
   'incidents', 'events', 'newspaper', 'sundayReport', 'collection', 'newsCollector', 'collectionSources',
+  'verify',
 ];
 
 const resources = {
@@ -89,6 +92,7 @@ const resources = {
     collection: enCollection,
     newsCollector: enNewsCollector,
     collectionSources: enCollectionSources,
+    verify: enVerify,
   },
   ar: {
     common: arCommon, auth: arAuth, nav: arNav, dashboard: arDashboard, projects: arProjects,
@@ -103,6 +107,7 @@ const resources = {
     collection: arCollection,
     newsCollector: arNewsCollector,
     collectionSources: arCollectionSources,
+    verify: arVerify,
   },
 };
 

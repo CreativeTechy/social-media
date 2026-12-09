@@ -106,5 +106,29 @@
   "scope_empty_pending": "Every document has already been analyzed by a previous run.",
   "scope_empty": "No documents with approved articles to analyze.",
   "backfill_failed": "Locating articles failed.",
-  "unknown": "An unexpected error occurred."
+  "unknown": "An unexpected error occurred.",
+  "verify": {
+    "input_required": "Upload a file or paste a link to check.",
+    "input_ambiguous": "Upload a file or paste a link, not both.",
+    "empty_file": "The file is empty.",
+    "file_too_large": "The file is larger than the {{limit_mb}} MB limit.",
+    "unsupported_type": "Unsupported file type. Upload a JPEG, PNG, WebP or GIF image, or an MP4, MOV, WebM or MKV video.",
+    "unsafe_url": "That link points to an address that can't be fetched.",
+    "url_needs_external": "Checking a link contacts that site: tick \"Use external providers\" to allow it.",
+    "url_fetch_disabled": "Fetching links is switched off on this deployment. Upload the file instead.",
+    "external_unavailable": "No external provider is available for this kind of check on this deployment. Run it without external providers.",
+    "claim_too_short": "Enter the news or claim to check (at least {{min}} characters).",
+    "claim_too_long": "The claim is too long (maximum {{max}} characters).",
+    "quota_exceeded": "You have reached the daily limit of {{limit}} checks. Try again tomorrow.",
+    "not_found": "Verification not found.",
+    "invalid_review_verdict": "Invalid review verdict.",
+    "no_thumbnail": "No thumbnail is available for this check.",
+    "invalid_project": "Invalid project.",
+    "invalid_article": "Invalid article.",
+    "article_not_found": "Article not found.",
+    "delete_forbidden": "Only the person who ran this check or a reviewer can delete it.",
+    "not_ready": "This check has no result to translate yet.",
+    "translation_failed": "The summary could not be written in this language right now. Try again later.",
+    "invalid_language": "Invalid language."
+  }
 }

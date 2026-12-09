@@ -1,0 +1,27 @@
+{
+  "search_metadata": {
+    "id": "test",
+    "status": "Success"
+  },
+  "visual_matches": [
+    {
+      "position": 1,
+      "title": "Similar flood photo",
+      "link": "https://lookalike.example/x",
+      "source": "lookalike.example"
+    }
+  ],
+  "exact_matches": [
+    {
+      "position": 1,
+      "title": "Flood in town",
+      "link": "https://www.reuters.com/world/flood-2019",
+      "source": "Reuters"
+    }
+  ],
+  "knowledge_graph": [
+    {
+      "title": "2019 flood"
+    }
+  ]
+}

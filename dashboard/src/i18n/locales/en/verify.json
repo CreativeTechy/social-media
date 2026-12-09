@@ -1,0 +1,372 @@
+{
+  "kicker": "Verification",
+  "title": "Under Scope",
+  "subtitle": "Check whether an image or video is AI-generated or edited, and fact-check news or claims against your projects' articles. Runs on this server unless you choose to use external providers for a check.",
+  "tabs": {
+    "media": "Image or video",
+    "claim": "News or claim"
+  },
+  "media": {
+    "heading": "Check an image or video",
+    "dropTitle": "Drop a file here, or click to choose one",
+    "dropHint": "JPEG, PNG, WebP, GIF, MP4, MOV, WebM or MKV, up to {{mb}}MB. For videos, the first {{seconds}} seconds are analyzed.",
+    "or": "or",
+    "urlLabel": "Link to a post or media file",
+    "urlPlaceholder": "https://x.com/…/status/… or a direct image/video link",
+    "urlHint": "Fetching a link contacts that site, so it needs \"Use external providers\" ticked below.",
+    "selected": "Selected: {{name}}",
+    "clear": "Remove file",
+    "submit": "Check media",
+    "urlNeedsOptIn": "To check a link, tick \"Use external providers\": fetching it contacts the site.",
+    "seconds": "{{n}} s"
+  },
+  "claim": {
+    "heading": "Check a news item or claim",
+    "label": "Paste the news, the post's text, or the claim",
+    "placeholder": "For example: \"The airport was closed today after a fire in the main terminal.\"",
+    "hint": "Longer text is split into up to 4 separate claims, each checked on its own. {{min}}–{{max}} characters.",
+    "sourceLabel": "Taken from article",
+    "submit": "Check claim",
+    "fromArticle": "Linked article"
+  },
+  "project": {
+    "label": "File under project (optional)",
+    "none": "No project",
+    "hint": "Claim checks look for evidence in the articles of the projects you can see; picking a project limits it to that project."
+  },
+  "submitting": "Starting…",
+  "quota": "{{used}} of {{limit}} checks used in the last 24 hours",
+  "history": {
+    "title": "Recent checks",
+    "empty": "No checks yet. Start one above.",
+    "search": "Search checks",
+    "allKinds": "All types",
+    "by": "by {{user}}",
+    "cached": "Reused",
+    "reviewed": "Reviewed",
+    "loadMore": "Load more",
+    "loadFailed": "Could not load recent checks.",
+    "external": "Used external providers"
+  },
+  "kinds": {
+    "media": "Media",
+    "claim": "Claim"
+  },
+  "status": {
+    "queued": "Queued",
+    "running": "Running",
+    "success": "Done",
+    "failed": "Failed"
+  },
+  "stages": {
+    "queued": "Waiting to start",
+    "ingest": "Fetching the media",
+    "forensics": "Reading metadata",
+    "detect": "Checking for AI generation",
+    "trace": "Tracing the source",
+    "verdict": "Weighing the signals",
+    "decompose": "Finding the claims",
+    "evidence": "Gathering evidence",
+    "judge": "Weighing the evidence",
+    "explain": "Writing the summary",
+    "done": "Done",
+    "failed": "Failed"
+  },
+  "verdicts": {
+    "likely_ai_generated": "Likely AI-generated",
+    "manipulated": "Likely manipulated",
+    "likely_authentic": "Likely authentic",
+    "inconclusive": "Inconclusive",
+    "supported": "Supported",
+    "refuted": "False",
+    "misleading": "Misleading",
+    "mixed": "Partly supported",
+    "unverified": "Unverified"
+  },
+  "verdictHelp": {
+    "likely_ai_generated": "The signals point to this being created by an AI tool.",
+    "manipulated": "A face or part of the media appears to have been altered.",
+    "likely_authentic": "No sign of AI generation was found. This can't prove the media is real, or that it's shown in its original context.",
+    "inconclusive": "The available signals don't settle it either way.",
+    "supported": "The evidence found confirms this.",
+    "refuted": "The evidence found contradicts this, or fact-checkers rated it false.",
+    "misleading": "Real facts, presented in a distorted or wrong context.",
+    "mixed": "Some parts are confirmed; others aren't, or are contradicted.",
+    "unverified": "Not enough evidence was found to confirm or deny it."
+  },
+  "confidence": {
+    "label": "Confidence",
+    "high": "High",
+    "medium": "Medium",
+    "low": "Low",
+    "none": "Not rated"
+  },
+  "result": {
+    "back": "Back to Under Scope",
+    "loadFailed": "Could not load this check.",
+    "errorContext": "Under Scope",
+    "running": "Checking…",
+    "progress": "Progress",
+    "summary": "Summary",
+    "noSummary": "No written summary is available. See the details below.",
+    "disclaimer": "Automated verification is probabilistic. Treat this as a lead to investigate, not a final ruling, especially before publishing anything or accusing anyone.",
+    "conflict": "The signals disagree with each other. Weigh the details below before relying on the verdict.",
+    "cached": "This exact file was checked recently, so that result was reused.",
+    "unavailable": "Not included in this check: {{list}}",
+    "checkedBy": "Checked by {{user}} · {{date}}",
+    "delete": "Delete",
+    "deleteTitle": "Delete this check?",
+    "deleteMessage": "The check and its result are removed for everyone. This can't be undone.",
+    "newCheck": "New check",
+    "failedTitle": "The check failed",
+    "copyLink": "Copy link",
+    "copied": "Link copied",
+    "translating": "Writing the summary in your language…",
+    "translationUnavailable": "The summary couldn't be written in your language right now, so it's shown as originally written.",
+    "verdictLabel": "Under Scope verdict",
+    "verdictDistinct": "This is Under Scope's automated verdict (or a reviewer's override of it). It is separate from the analysts' evidence assessment of articles and never changes it.",
+    "localOnly": "Ran on this server only: nothing was sent to external providers.",
+    "externalSent": "Sent to external providers:",
+    "retry": "Try again"
+  },
+  "mediaResult": {
+    "preview": "Preview",
+    "noPreview": "No preview available",
+    "file": "File",
+    "type": "Type",
+    "size": "Size",
+    "dimensions": "Dimensions",
+    "duration": "Duration",
+    "frames": "Frames analyzed",
+    "signals": "Signals",
+    "noSignals": "No signals were found in this file.",
+    "detector": "AI detector",
+    "aiScore": "AI-generated probability",
+    "deepfakeScore": "Face manipulation probability",
+    "generator": "Most likely generator",
+    "detectorError": "The detector failed: {{error}}",
+    "frameScores": "Per-frame scores",
+    "source": "Source trace",
+    "earliest": "Earliest known appearance",
+    "earliestNote": "The oldest dated page we found showing this media. An older copy may exist that search engines haven't indexed.",
+    "noEarliest": "No dated appearance was found.",
+    "appearances": "Where it appears online ({{n}})",
+    "noAppearances": "No matching pages were found.",
+    "match": {
+      "full": "Exact match",
+      "partial": "Partial match",
+      "similar": "Visually similar"
+    },
+    "trusted": "Trusted publisher",
+    "undated": "Date unknown",
+    "bestGuess": "Search engines describe it as: {{labels}}",
+    "contextFlag": {
+      "older_than_post": "This media was online {{days}} days before the post that shared it. It may be reused out of context.",
+      "previously_published": "This media has been online for at least {{days}} days. Check that it's being shown in its original context."
+    },
+    "origin": "Shared in",
+    "postedBy": "Posted by {{author}}",
+    "postedAt": "Posted {{date}}",
+    "openPost": "Open post",
+    "previous": "This picture was checked before",
+    "previousItem": "Check #{{id}} · {{date}}",
+    "metadata": "Technical metadata",
+    "c2pa": "Content Credentials (C2PA)",
+    "c2paNone": "No Content Credentials found.",
+    "c2paUnknown": "Content Credentials weren't checked on this server.",
+    "c2paGenerator": "Created with",
+    "c2paIssuer": "Signed by",
+    "c2paInvalid": "The signature doesn't validate, so the file was changed after signing.",
+    "traceError": "The reverse image search failed: {{error}}",
+    "providerErrors": {
+      "noFrame": "No frame could be analyzed.",
+      "lensNeedsUrl": "Google Lens can only search images that have a public link, so uploaded files can't be searched with this provider."
+    },
+    "c2paSignature": "Signature"
+  },
+  "signals": {
+    "c2pa_ai": "Content Credentials say an AI tool made this",
+    "c2pa_capture": "Content Credentials say a camera captured this",
+    "c2pa_present": "Content Credentials are present",
+    "c2pa_unread": "Content Credentials are present but couldn't be read",
+    "iptc_ai": "Embedded metadata marks it as AI-generated",
+    "xmp_ai_tool": "Embedded metadata names an AI tool",
+    "software_ai_tool": "The file's software tag names an AI generator",
+    "generation_parameters": "AI generation settings are embedded in the file",
+    "encoder_ai_tool": "The video's encoder tag names an AI generator",
+    "edit_software": "Edited with image or video software",
+    "camera_metadata": "Camera information is present",
+    "no_camera_metadata": "No camera information (normal after sharing on social media)",
+    "detector_ai": "AI detector score",
+    "detector_deepfake": "Face-manipulation detector score"
+  },
+  "direction": {
+    "ai": "Points to AI",
+    "authentic": "Points to authentic",
+    "edited": "Points to editing",
+    "neutral": "Neutral"
+  },
+  "strength": {
+    "strong": "Strong",
+    "medium": "Medium",
+    "weak": "Weak"
+  },
+  "claimResult": {
+    "input": "Checked text",
+    "sourceArticle": "From article",
+    "claims": "Claims checked",
+    "claimN": "Claim {{n}}",
+    "reasoning": "Why",
+    "citations": "Key evidence",
+    "noCitations": "No evidence settled this claim.",
+    "evidence": "All evidence found ({{n}})",
+    "noEvidence": "No evidence was found.",
+    "stance": {
+      "supports": "Supports",
+      "refutes": "Contradicts",
+      "context": "Context"
+    },
+    "evidenceType": {
+      "fact_check": "Fact-check",
+      "news": "News",
+      "web": "Web",
+      "local_article": "Project article"
+    },
+    "rating": "Rated: {{rating}}",
+    "reasoningCode": {
+      "no_evidence": "No evidence about this claim could be found.",
+      "not_assessed": "The evidence could not be assessed."
+    }
+  },
+  "unavailableSignals": {
+    "detector": "AI detector",
+    "reverse_search": "reverse image search",
+    "ffmpeg": "video frame analysis",
+    "c2pa": "Content Credentials",
+    "google_factcheck": "fact-check database",
+    "serpapi_web": "web search",
+    "gdelt": "news search (GDELT)"
+  },
+  "review": {
+    "title": "Reviewer verdict",
+    "hint": "Override the automated verdict once you've checked it yourself. Everyone who can see this check will see your verdict.",
+    "verdict": "Verdict",
+    "keep": "Keep the automated verdict",
+    "note": "Note",
+    "notePlaceholder": "What did you check?",
+    "save": "Save review",
+    "saved": "Review saved",
+    "by": "Reviewed by {{user}} · {{date}}",
+    "automated": "Automated verdict: {{verdict}}",
+    "historyTitle": "Override history",
+    "historyEmpty": "No reviewer has changed the verdict.",
+    "historyItem": "{{user}} changed the verdict from {{from}} to {{to}}",
+    "automatedShort": "the automated verdict"
+  },
+  "values": {
+    "yes": "Yes",
+    "no": "No"
+  },
+  "signalDetail": {
+    "generator": "Generator",
+    "issuer": "Issuer",
+    "valid": "Signature valid",
+    "actions": "Actions",
+    "source_type": "Source type",
+    "tool": "Tool",
+    "keys": "Parameters",
+    "make": "Camera make",
+    "model": "Camera model",
+    "taken_at": "Taken",
+    "score": "Score",
+    "provider": "Provider",
+    "frames": "Frames analyzed"
+  },
+  "logs": {
+    "fetching_media": "Fetching the media",
+    "preparing_upload": "Preparing the upload",
+    "downloaded_image": "Downloaded the image ({{kb}} KB)",
+    "downloaded_video": "Downloaded the video ({{kb}} KB)",
+    "reused": "The same file was checked recently (check #{{id}}), so that result was reused",
+    "reading_metadata": "Reading metadata and Content Credentials",
+    "no_ffmpeg": "ffmpeg isn't installed, so video frames can't be analyzed",
+    "keyframes": "Keyframes extracted: {{total}}",
+    "detecting": "Running the AI-generation detector",
+    "no_detector": "No AI detector is in use for this check; skipped",
+    "detector_error": "Detector error: {{error}}",
+    "tracing": "Searching where this media appeared online",
+    "no_reverse_search": "No reverse image search is in use for this check; skipped",
+    "pages_found": "Pages with matching images: {{total}}",
+    "writing_summary": "Writing the summary",
+    "done": "Done",
+    "finding_claims": "Identifying the checkable claims",
+    "claims_found": "Claims to check: {{total}}",
+    "gathering_evidence": "Gathering evidence for claim {{n}}",
+    "weighing_evidence": "Weighing the evidence for claim {{n}} (items: {{total}})",
+    "fact_checks_found": "Fact-checks found: {{total}}",
+    "articles_found": "Matching project articles: {{total}}",
+    "reading_pages": "Reading news and web pages: {{total}}",
+    "direct_failed": "Direct download failed: {{error}}",
+    "fxtwitter_failed": "Looking up the X post failed: {{error}}",
+    "no_media_in_post": "The post has no photo or video attached",
+    "ytdlp_missing": "yt-dlp isn't installed; skipped the platform download",
+    "ytdlp_nothing": "yt-dlp found no downloadable media (it may exceed the size limit)",
+    "ytdlp_failed": "yt-dlp couldn't download this link: {{error}}"
+  },
+  "capabilities": {
+    "title": "What this deployment can check",
+    "on": "Available",
+    "off": "Not available",
+    "localSummary": "{{on}} of {{total}} local checks",
+    "externalSummary": "{{on}} external providers configured",
+    "externalOffShort": "External providers off",
+    "localTitle": "Runs on this server",
+    "localNote": "Always used. Nothing in these checks leaves the server (the summary uses the configured LLM).",
+    "externalTitle": "External providers (opt-in per check)",
+    "externalOn": "Used only for a check where you tick \"Use external providers\"; each check records which providers it used.",
+    "externalOff": "Switched off on this deployment (VERIFY_EXTERNAL_PROVIDERS_ENABLED). Every check stays on this server.",
+    "missingNote": "Anything not available is skipped and listed on the result as not included. It never counts as evidence either way.",
+    "local": {
+      "forensics": "File forensics",
+      "c2pa": "Content Credentials (C2PA)",
+      "ffmpeg": "Video frames (ffmpeg)",
+      "local_articles": "Your projects' articles",
+      "llm": "Written summaries (LLM)"
+    },
+    "localDesc": {
+      "forensics": "Reads EXIF/XMP metadata, AI-tool markers and the file's hashes.",
+      "c2pa": "Reads signed Content Credentials added by cameras and editing tools.",
+      "ffmpeg": "Pulls keyframes out of videos so they can be checked.",
+      "local_articles": "Searches the articles of projects you can see for evidence about a claim.",
+      "llm": "Splits text into claims, weighs the evidence and writes the summary."
+    }
+  },
+  "providers": {
+    "url_fetch": "Link fetching",
+    "page_fetch": "Reading found pages"
+  },
+  "sends": {
+    "media": "receives the uploaded image or video",
+    "media_url": "receives the media's public link",
+    "claim_queries": "receives search queries made from the claim's text",
+    "link": "receives the link you pasted",
+    "found_links": "fetches the pages the search found"
+  },
+  "external": {
+    "label": "Use external providers for this check",
+    "hint": "Off by default. If ticked, this check sends material to these outside services:",
+    "listLabel": "Providers that would receive material",
+    "never": "Your project documents, evidence and prompts are never sent. Only what is listed above.",
+    "none": "No external provider applies to this kind of check here, so it runs on this server only.",
+    "disabled": "External providers are switched off on this deployment, so this check runs on this server only."
+  },
+  "failure": {
+    "failed": "The check failed unexpectedly. Try again, or contact your administrator if it keeps failing.",
+    "interrupted": "The check was interrupted because the server restarted. Run it again.",
+    "upload_missing": "The uploaded file is no longer available. Upload it again.",
+    "external_not_allowed": "This check needed an external provider that it wasn't allowed to use.",
+    "ingest_failed": "No image or video could be read from that input.",
+    "unsafe_url": "That link points to an address that can't be fetched.",
+    "llm_unavailable": "The language model is unavailable, so the claim couldn't be checked. Try again later."
+  }
+}

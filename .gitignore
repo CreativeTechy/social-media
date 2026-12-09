@@ -30,6 +30,8 @@ storage/runs/
 storage/logs/
 storage/competitor_documents/
 storage/project_documents/
+# Under Scope uploads/thumbnails (phase 05): user media, never committed.
+storage/verify/
 # Offline map tiles (.pmtiles + glyphs) - large, operator-supplied.
 storage/map-tiles/*
 # ...but keep the empty directory: compose.yaml bind-mounts it into nginx, and

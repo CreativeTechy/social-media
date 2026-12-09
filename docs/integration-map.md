@@ -53,7 +53,7 @@ Legend: **A** = data-analysis only, **B** = strata-scraper only, **A+B** = both 
 | users.*, roles.*, settings.view/update | ✓ | ✓ | keep | — |
 | sources.view/create/update/delete | — | ✓ | add (collection source management) | 02 |
 | collection.view/run/stop | — | (B uses pipeline.*) | add, granted like pipeline.* | 02 |
-| verify.view/run/review | — | ✓ (0011) | add | 05 |
+| verify.view/run/review | — | ✓ (0011) | added (`0081`) | 05 ✅ |
 
 Default grants follow B for the added keys (editor: sources.*, verify.view/run/review; operator: sources.view, verify.view/run, collection.*; viewer: sources.view, verify.view, collection.view).
 
@@ -102,7 +102,7 @@ Default grants follow B for the added keys (editor: sources.*, verify.view/run/r
 | **Scheduled reports** | `/api/admin/report-schedules*`, `report-scheduler` thread | — | A; stays independent of collection scheduling | 04 (independence) |
 | **Competitor workflow A** (documents → naming → findings) | `/api/competitor/studies/{id}/documents`, `analyze-documents`, `analyze`, findings, reports, `competitor_analysis_runs` | — | keep | 05 |
 | **Competitor workflow B** (profile scrape → discovery → accounts/channel validation → cultural analysis → schedule) | — | `/api/competitor/studies/{id}/profile` (POST scrapes), `discover`, `discover-accounts`, `accounts/*`, `cultural-analysis`, `schedule`, `translate-names` | port, online-only | 05 |
-| **Under Scope** (media/claim verification) | — | `/api/verify/*` | port | 05 |
+| **Under Scope** (media/claim verification) | — | `/api/verify/*` | ported: `/under-scope`, `/under-scope/:id`; local checks by default, external providers behind `VERIFY_EXTERNAL_PROVIDERS_ENABLED` + per-check opt-in (`docs/under-scope.md`) | 05 ✅ |
 | Admin settings | `/api/settings*` | `/api/settings/apify[/pricing]`, `/api/settings/screening` | merged | 04 |
 | Dashboard summary | `/api/projects/{id}/intelligence` | `/api/dashboard/summary` | A | 06 |
 | Health | `/api/health` | `/api/health` | A + worker health | 04 / 06 |
@@ -120,7 +120,7 @@ Default grants follow B for the added keys (editor: sources.*, verify.view/run/r
 | Collection scheduler | B | asyncio loop + atomic `claim_due_project` | worker-owned, same atomic claim, stale/interrupted handling | 04 |
 | News Collector | B | thread inside scrape run or `pipeline='briefing'` run | worker job | 04 |
 | Competitor discovery / account discovery | B | in-memory `JobRegistry` | worker job | 05 |
-| Under Scope media/claim jobs, media purge | B | BackgroundTasks, `fail_stale_running` at startup | port | 05 |
+| Under Scope media/claim jobs, media purge | B | BackgroundTasks, `fail_stale_running` at startup | ported; startup fails only rows idle past `VERIFY_STALE_MINUTES` | 05 ✅ |
 
 ## 6. Data tables
 
@@ -138,7 +138,7 @@ A's tables (see `backend/schema.sql` and `backend/migrations/0002..0074`) are ca
 | `briefing_runs`, `briefing_items` | News Collector | port | 04 |
 | `app_settings` | Apify/screening overrides | → `runtime_settings` | 04 |
 | `competitor_accounts`, `cultural_analyses` | competitor workflow B | port | 05 |
-| `media_assets`, `verification_requests`, `verification_usage` | Under Scope | port | 05 |
+| `media_assets`, `verification_requests`, `verification_usage` | Under Scope | ported (`0081`), plus append-only `verification_reviews` and `verification_requests.article_id`/`use_external_providers`/`external_calls` | 05 ✅ |
 | `projects.repeat_*`, `next_run_at`, `ai_briefing_*`, `uses_default_sources` | scheduling/News Collector settings | additive columns | 02 / 04 |
 | `articles.search_vector` | generated tsvector | optional, additive | 04 |
 
@@ -155,7 +155,7 @@ A's tables (see `backend/schema.sql` and `backend/migrations/0002..0074`) are ca
 | `storage/prompts/` | 36 prompts | B's prompt set (discovery, News Collector, verify, profile, cultural analysis) | A's; B's added per phase |
 | `storage/project_documents/`, `competitor_documents/`, `scheduled_reports/` | ✓ | — | keep |
 | `storage/runs/`, `storage/logs/` | (gitignored) | scrape temp dirs, logs | keep |
-| `storage/verify/` | — | Under Scope media | add (05) |
+| `storage/verify/` | — | Under Scope media | added (05, gitignored) |
 | `storage/map-tiles/`, `geo-downloads/` | ✓ | — | keep |
 | `services/sources/default_sources.json` | — | default source pack | port (03/04) |
 | Models | bge-m3, mDeBERTa classifier, language detector, optional reranker, Ollama chat model, Tesseract eng+ara | bge-m3, optional reranker, hosted LLM | A's set |
@@ -181,4 +181,4 @@ Everything here is **off** in the default (document-only) configuration and only
 | 02 persistence / ingestion contract / RBAC | `feature/phase-02-data-contract` | done - `docs/data-contract.md` |
 | 03 RSS collection → analysis | `feature/phase-03-rss-workflow` | done - `docs/collection.md`. Feeds (`rss`/`web`) per project on `/collection`, `POST /api/collection-runs` queues, the `collector` worker (compose profile `online`, `backend/collector/`) claims and crawls, `/collection-runs/:id` shows per-source outcomes, the article page shows provenance. Analysis still starts from Analysis Runs. |
 | 04 collection operations | `feature/phase-04-collection-ops` | done - `docs/collection.md`, report `docs/phase-reports/phase-04.md`. Every strata-scraper source type in `SourceSpider` (each provider behind its own setting), `source_types.py` validation; worker-owned scheduling with an atomic due claim (`schedule.py`), one active run per project, worker heartbeats and `GET /api/collection/health`, stale-run recovery, retry of failed sources; collection relevance screening (observe/enforce/off) protecting human decisions, uploads, reviewed documents and evidence; AI News Collector as a run step (`services/news_collector/`, `/news-collector`); project discovery and the default source pack (opt-in), source diagnostics, `/collection/sources`. Scheduled reports stay independent. |
-| 05 competitors + Under Scope | `feature/phase-05-competitors-verification` | in progress - `docs/competitors.md`. Collected articles as competitor evidence with origin/scope/review on every citation and independent-origin counts (`0080`); strata-scraper's online competitor workflow behind `COLLECTION_ENABLED` + `PROJECT_DISCOVERY_*`: website profile scrape, DB-backed discovery jobs, channels that become project-linked sources when validated, cultural analysis, study schedule (`0082`). |
+| 05 competitors + Under Scope | `feature/phase-05-competitors-verification` | in progress - `docs/competitors.md`. Collected articles as competitor evidence with origin/scope/review on every citation and independent-origin counts (`0080`); strata-scraper's online competitor workflow behind `COLLECTION_ENABLED` + `PROJECT_DISCOVERY_*`: website profile scrape, DB-backed discovery jobs, channels that become project-linked sources when validated, cultural analysis, study schedule (`0082`). Under Scope: `docs/under-scope.md`. Media and claim checks run locally (forensics, C2PA/EXIF, hashes, the projects' own articles, the configured LLM); every external provider needs the master switch, its own setting and the check's explicit opt-in, and each check records which providers got what. Visibility: owner, project members, reviewers (`verify.review`). |

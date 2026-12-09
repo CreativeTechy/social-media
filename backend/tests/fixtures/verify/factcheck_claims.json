@@ -1,0 +1,22 @@
+{
+  "claims": [
+    {
+      "text": "The bridge collapsed on Monday",
+      "claimant": "a social media page",
+      "claimDate": "2026-11-30T00:00:00Z",
+      "claimReview": [
+        {
+          "publisher": {
+            "name": "AFP Fact Check",
+            "site": "factcheck.afp.com"
+          },
+          "url": "https://factcheck.afp.com/bridge",
+          "title": "No, the bridge did not collapse",
+          "reviewDate": "2026-12-01T00:00:00Z",
+          "textualRating": "False",
+          "languageCode": "en"
+        }
+      ]
+    }
+  ]
+}

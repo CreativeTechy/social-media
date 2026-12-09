@@ -1,0 +1,46 @@
+{
+  "responses": [
+    {
+      "webDetection": {
+        "pagesWithMatchingImages": [
+          {
+            "url": "https://www.reuters.com/world/flood-2019",
+            "pageTitle": "<b>Flood</b> in town",
+            "fullMatchingImages": [
+              {
+                "url": "https://www.reuters.com/img/1.jpg"
+              }
+            ]
+          },
+          {
+            "url": "https://blog.example/repost",
+            "pageTitle": "Repost",
+            "partialMatchingImages": [
+              {
+                "url": "https://blog.example/1.jpg"
+              }
+            ]
+          }
+        ],
+        "bestGuessLabels": [
+          {
+            "label": "flood 2019",
+            "languageCode": "en"
+          }
+        ],
+        "webEntities": [
+          {
+            "entityId": "/m/0",
+            "description": "Flood",
+            "score": 0.9
+          },
+          {
+            "entityId": "/m/1",
+            "description": "noise",
+            "score": 0.1
+          }
+        ]
+      }
+    }
+  ]
+}

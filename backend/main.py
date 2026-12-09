@@ -189,6 +189,10 @@ app.include_router(project_discovery_api.router)
 # project links, collection runs and article provenance reads.
 app.include_router(collection_api.router)
 app.include_router(news_collector_api.router)  # AI News Collector (phase 04)
+# Under Scope media/claim verification (phase 05) - local-only unless an
+# operator enables external providers and the requester opts in per check.
+from services.verify import verify_api  # noqa: E402
+app.include_router(verify_api.router)
 
 
 @app.exception_handler(HTTPException)
@@ -288,6 +292,14 @@ async def _load_runtime_settings():
     if not config.DATABASE_URL:
         return
     runtime_settings.load_overrides_on_startup()
+
+
+@app.on_event("startup")
+async def _verify_housekeeping():
+    """Under Scope: fail checks abandoned longer than VERIFY_STALE_MINUTES
+    (never ones another process may still be running) and purge media past
+    retention. After _apply_migrations, which creates the tables."""
+    verify_api.startup_housekeeping()
 
 
 @app.on_event("startup")

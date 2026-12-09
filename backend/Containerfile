@@ -37,6 +37,10 @@ RUN sed -i \
     tesseract-ocr-ara \
     && rm -rf /var/lib/apt/lists/*
 
+# Under Scope's optional extras (requirements-verify.txt: c2pa-python,
+# trafilatura, yt-dlp) and the ffmpeg binary for video keyframes are not
+# installed here; every check degrades to "unavailable" without them. See
+# docs/under-scope.md.
 COPY requirements.txt ./requirements.txt
 
 RUN --mount=type=cache,target=/root/.cache/pip \

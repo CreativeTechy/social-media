@@ -1,0 +1,16 @@
+{
+  "status": "success",
+  "request": {
+    "id": "req_test_1",
+    "timestamp": 1764000000.0,
+    "operations": 2
+  },
+  "type": {
+    "ai_generated": 0.97,
+    "deepfake": 0.02
+  },
+  "media": {
+    "id": "med_test_1",
+    "uri": "media.png"
+  }
+}

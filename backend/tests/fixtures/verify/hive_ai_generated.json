@@ -1,0 +1,49 @@
+{
+  "id": "task_test_1",
+  "code": 200,
+  "project_id": 1,
+  "user_id": 1,
+  "status": [
+    {
+      "status": {
+        "code": "0",
+        "message": "SUCCESS"
+      },
+      "response": {
+        "input": {
+          "id": "in_1",
+          "media": {
+            "type": "PHOTO"
+          }
+        },
+        "output": [
+          {
+            "time": 0,
+            "classes": [
+              {
+                "class": "ai_generated",
+                "score": 0.91
+              },
+              {
+                "class": "not_ai_generated",
+                "score": 0.09
+              },
+              {
+                "class": "midjourney",
+                "score": 0.8
+              },
+              {
+                "class": "dalle",
+                "score": 0.1
+              },
+              {
+                "class": "deepfake",
+                "score": 0.05
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

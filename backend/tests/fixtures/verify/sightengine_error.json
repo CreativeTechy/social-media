@@ -1,0 +1,11 @@
+{
+  "status": "failure",
+  "request": {
+    "id": "req_test_2"
+  },
+  "error": {
+    "type": "credentials_error",
+    "code": 1,
+    "message": "Incorrect API user or API secret"
+  }
+}
