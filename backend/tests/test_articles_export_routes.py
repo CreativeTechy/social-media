@@ -84,6 +84,9 @@ class ExportRouteTests(unittest.TestCase):
         main.app.dependency_overrides[auth.get_current_user] = _fake_get_current_user
         cls._patchers = [
             patch("services.auth.auth._enforce_csrf"),
+            # These rows are fakes: never enrich them from whatever
+            # article_origins rows another test left in the database.
+            patch("services.collection.portable.collection_origins", return_value={}),
             patch("services.auth.permissions_store.user_permission_keys", return_value={"articles.view"}),
             patch("services.auth.permissions_store.user_is_full_access", return_value=True),
         ]
