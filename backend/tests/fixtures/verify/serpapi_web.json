@@ -1,0 +1,18 @@
+{
+  "search_metadata": {
+    "id": "test",
+    "status": "Success"
+  },
+  "organic_results": [
+    {
+      "position": 1,
+      "title": "Bridge opens to traffic",
+      "link": "https://news.example/bridge",
+      "snippet": "The new bridge opened to traffic on Monday morning, officials said."
+    },
+    {
+      "position": 2,
+      "title": "No link here"
+    }
+  ]
+}

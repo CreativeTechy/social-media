@@ -18,6 +18,9 @@ os.environ["RERANKER_ENABLED"] = "false"
 os.environ["SENTIMENT_LLM_ENABLED"] = "false"
 # Never start the scheduled-reports thread from a TestClient startup.
 os.environ["SCHEDULED_REPORTS_ENABLED"] = "false"
+# Under Scope's external providers stay off even if backend/.env enables them;
+# its tests turn them on (with fake transports) where they need them.
+os.environ["VERIFY_EXTERNAL_PROVIDERS_ENABLED"] = "false"
 
 
 @pytest.fixture(autouse=True)
