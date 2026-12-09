@@ -93,7 +93,7 @@ Each stack ran from a clean worktree of the branch under its own compose project
 | Ports | 8413 / 8414 | 8423 / 8424 |
 | Health | db, backend, frontend, nginx, ollama all `healthy`; nginx started only after the backend's `/api/health` passed | same, plus `collector` `healthy` ("worker … idle, last beat 1s ago"), started only after a healthy backend |
 | Egress from backend | none: `pypi.org` does not resolve, `1.1.1.1` unreachable; `ollama:11434` reachable | allowed (collector profile) |
-| Driver (`acceptance.py`; script, logs and stub kept outside the repo in `D:	mpsu-p06-data`) | **36/36** | **36/36** |
+| Driver (`acceptance.py`; script, logs and stub kept outside the repo in `D:/tmp/su-p06-data`) | **36/36** | **36/36** |
 
 The driver logs in through nginx as a bootstrap admin and as a `viewer` linked to one project. It checks:
 - sign-in, and that an unauthenticated call is refused;
