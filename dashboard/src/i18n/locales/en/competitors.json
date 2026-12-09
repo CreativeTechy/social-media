@@ -5,7 +5,10 @@
     "translating": "Translating..."
   },
   "shared": {
-    "viewModes": { "card": "Cards", "list": "List" },
+    "viewModes": {
+      "card": "Cards",
+      "list": "List"
+    },
     "clearFilters": "Clear filters",
     "to": "to",
     "businessProfileNotSetUp": "Business profile not set up yet",
@@ -354,7 +357,28 @@
       "filteredOut": "Filtered out",
       "model": "Model"
     },
-    "earlierReportsHeading": "Earlier reports"
+    "earlierReportsHeading": "Earlier reports",
+    "provenance": {
+      "independentOrigins_one": "Backed by {{count}} independent origin.",
+      "independentOrigins_other": "Backed by {{count}} independent origins.",
+      "origin": {
+        "document": "Uploaded document",
+        "collection": "Collected online"
+      },
+      "alsoIn": {
+        "document": "Also in a document",
+        "collection": "Also collected"
+      },
+      "documentStatus": {
+        "approved": "Document: approved",
+        "pending": "Document: pending review",
+        "rejected": "Document: rejected"
+      },
+      "relevance": {
+        "include": "Kept by an analyst",
+        "exclude": "Excluded by an analyst"
+      }
+    }
   },
   "runAnalysis": {
     "runAnalysisLabel": "Run analysis",
@@ -378,7 +402,12 @@
     "previouslyAnalyzed": "previously analyzed",
     "noEligibleDocuments": "No documents with approved articles yet.",
     "analyzeDocuments_one": "Analyze {{count}} document",
-    "analyzeDocuments_other": "Analyze {{count}} documents"
+    "analyzeDocuments_other": "Analyze {{count}} documents",
+    "includeCollected_one": "Include {{count}} collected article",
+    "includeCollected_other": "Include {{count}} collected articles",
+    "includeCollectedHint": "Articles online collection added to this project and still linked to it. Excluded ones and those from a rejected document stay out.",
+    "analyzeWithCollected_one": "Analyze {{count}} document and collected articles",
+    "analyzeWithCollected_other": "Analyze {{count}} documents and collected articles"
   },
   "pulseCard": {
     "eyebrow": "Competitor intelligence",
@@ -394,7 +423,10 @@
       "pipelineRun": "the selected pipeline run",
       "days_one": "the last {{count}} day",
       "days_other": "the last {{count}} days",
-      "allTime": "all time"
+      "allTime": "all time",
+      "documentsAndCollected_one": "the selected document and collected articles",
+      "documentsAndCollected_other": "the selected documents and collected articles",
+      "collected": "collected articles"
     },
     "scope_documents_one": "Scope: {{count}} document.",
     "scope_documents_other": "Scope: {{count}} documents.",
@@ -438,6 +470,8 @@
       "generic_name": "Name is too generic to identify in article text. Add a website or a more specific name.",
       "no_evidence": "No validated evidence in this period.",
       "not_generated": "Analysis could not be generated."
-    }
+    },
+    "scope_collected_one": "Scope: {{count}} collected article.",
+    "scope_collected_other": "Scope: {{count}} collected articles."
   }
 }

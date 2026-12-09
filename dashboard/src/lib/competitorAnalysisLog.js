@@ -38,7 +38,11 @@ export function skipReasonText(t, { reason_code: reasonCode, reason } = {}) {
 }
 
 function windowText(t, params) {
+  if (params.window === 'documents' && params.collected) {
+    return t('competitors:analysisLog.window.documentsAndCollected', { count: params.documents || 0 });
+  }
   if (params.window === 'documents') return t('competitors:analysisLog.window.documents', { count: params.documents || 0 });
+  if (params.window === 'collected') return t('competitors:analysisLog.window.collected');
   if (params.window === 'pipeline_run') return t('competitors:analysisLog.window.pipelineRun');
   if (params.window === 'days') return t('competitors:analysisLog.window.days', { count: params.days || 0 });
   return t('competitors:analysisLog.window.allTime');

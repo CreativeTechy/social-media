@@ -80,6 +80,7 @@ export function RunAnalysisChoiceModal({ run, lastRunAt }) {
   };
 
   const count = scopeCount(run.scope);
+  const collected = run.includeCollected && run.collectedCount > 0;
   const close = () => run.setShowRunChoice(false);
 
   return (
@@ -142,14 +143,31 @@ export function RunAnalysisChoiceModal({ run, lastRunAt }) {
         </div>
       ) : null}
 
+      {run.collectedCount > 0 ? (
+        <label className="cs-row" style={{ cursor: 'pointer', alignItems: 'flex-start', marginBottom: 12 }}>
+          <input
+            type="checkbox"
+            checked={run.includeCollected}
+            onChange={(event) => run.setIncludeCollected(event.target.checked)}
+            style={{ marginTop: 3 }}
+          />
+          <div className="cs-row-main">
+            <div className="cs-row-name">{t('runAnalysis.includeCollected', { count: run.collectedCount })}</div>
+            <div className="cs-row-desc">{t('runAnalysis.includeCollectedHint')}</div>
+          </div>
+        </label>
+      ) : null}
+
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10, margin: '4px 0 6px' }}>
         <button type="button" onClick={run.runAnalysis}
           className="cs-btn cs-btn-primary"
-          disabled={count === 0}
+          disabled={count === 0 && !collected}
           style={{ justifyContent: 'flex-start', width: '100%' }}>
           <Sparkles size={15} />
           <span style={{ textAlign: 'left', flex: 1 }}>
-            {t('runAnalysis.analyzeDocuments', { count })}
+            {collected
+              ? t('runAnalysis.analyzeWithCollected', { count, collected: run.collectedCount })
+              : t('runAnalysis.analyzeDocuments', { count })}
           </span>
         </button>
       </div>

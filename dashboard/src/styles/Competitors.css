@@ -1284,3 +1284,13 @@
   .cs-spinner { animation-duration: 2s; }
   .cs-skeleton { animation: none; }
 }
+
+/* Phase 05: where a cited article came from and how it was reviewed. */
+.cs-evidence-provenance { margin-top: 4px; }
+.cs-evidence-badge {
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle, transparent);
+}
+.cs-evidence-origins { color: var(--text-light); font-size: 0.82rem; margin: 0 0 8px; }

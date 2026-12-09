@@ -486,7 +486,14 @@ def analysis_scope(project_id: int, user: dict = Depends(require_permission("com
     whether a completed run already analyzed each - what the run-analysis
     dialog renders its scope choices (and the hand-pick checklist) from."""
     _project_or_404(project_id, user)
-    return {"documents": analysis_runs_store.documents_with_scope(project_id)}
+    from services.competitors import evidence_scope
+
+    return {
+        "documents": analysis_runs_store.documents_with_scope(project_id),
+        # Articles this study's project collected online that a run may add
+        # with include_collected (services/competitors/evidence_scope.py).
+        "collected_articles": evidence_scope.collected_count(project_id),
+    }
 
 
 @router.get("/studies/{project_id}/analysis-runs")
@@ -524,7 +531,8 @@ def analyze(
     if scope not in ANALYSIS_SCOPES:
         raise HTTPException(status_code=400, detail="scope must be pending, all, or selected.")
     document_ids = payload.get("document_ids") if scope == "selected" else None
-    if scope == "selected" and not document_ids:
+    include_collected = payload.get("include_collected") is True
+    if scope == "selected" and not document_ids and not include_collected:
         raise HTTPException(status_code=400, detail="Select at least one document.")
 
     if not project_has_articles(project_id):
@@ -539,7 +547,7 @@ def analyze(
     if active:
         return {"run_id": active["id"], "status": active["status"]}
 
-    run = analysis_runs_store.create_run(project_id, scope)
+    run = analysis_runs_store.create_run(project_id, scope, include_collected=include_collected)
     # Mirrored into pipeline_runs (same id, pipeline='competitor-analysis') so
     # this run shows up on the main Analysis Runs dashboard alongside
     # opinion-monitor runs instead of only in this study's own run history.
@@ -547,6 +555,7 @@ def analyze(
                         status="queued", stage="queued", message=encode(message("run_queued")))
     background_tasks.add_task(
         competitor_analysis.run_analysis_job, run["id"], project_id, scope, document_ids,
+        include_collected,
     )
     return {"run_id": run["id"], "sequence_number": run["sequence_number"], "status": "queued"}
 
@@ -644,6 +653,44 @@ def get_finding(finding_id: int, locale: str | None = None,
         "finding": finding,
         "rejected_evidence": competitor_analysis.rejected_evidence(finding["competitor_id"]),
         "history": history,
+    }
+
+
+@router.get("/findings/{finding_id}/citations")
+def finding_citations(finding_id: int, user: dict = Depends(require_permission("competitors.view"))):
+    """Each citation of a finding as it was cited (the stored snapshot: origin,
+    scope, review state) next to where it stands now - still linked to the
+    study, still eligible, its current review state - so a citation to an
+    article excluded or rejected since keeps working and says so. `open`
+    is the article page a citation opens; every cited article belongs to the
+    finding's own project, which the caller can already see."""
+    from services.competitors import evidence_scope
+
+    finding = competitor_analysis.get_finding(finding_id)
+    if not finding:
+        raise HTTPException(status_code=404, detail="Finding not found")
+    ensure_project_visible(finding["project_id"], user)
+    cited = [item for item in (finding.get("evidence") or []) if isinstance(item, dict)]
+    ids = [int(item["article_id"]) for item in cited if item.get("article_id") is not None]
+    live = evidence_scope.citation_context(int(finding["project_id"]), ids)
+    citations = []
+    for item in cited:
+        article_id = item.get("article_id")
+        now = live.get(int(article_id)) if article_id is not None else None
+        citations.append({
+            "article_id": article_id,
+            "title": item.get("title"),
+            "url": item.get("url"),
+            "cited": {key: item.get(key) for key in ("origin", "scope", "review", "origin_key")},
+            "current": now,
+            "exists": now is not None,
+            "still_eligible": bool(now and now["scope"]["kinds"]),
+            "open": f"/articles/{article_id}" if now is not None else None,
+        })
+    return {
+        "finding_id": finding["id"],
+        "independent_origins": finding.get("independent_origins"),
+        "citations": citations,
     }
 
 

@@ -322,7 +322,8 @@ def _effective_date(article: dict) -> datetime | None:
 
 
 def _candidate_articles(project_id: int, pipeline_run_id: str | None = None,
-                        document_ids: list[int] | None = None) -> list[dict]:
+                        document_ids: list[int] | None = None,
+                        include_collected: bool = False) -> list[dict]:
     """Project articles that could plausibly concern a competitor.
 
     Scoped to a specific set of uploaded documents when `document_ids` is
@@ -334,7 +335,21 @@ def _candidate_articles(project_id: int, pipeline_run_id: str | None = None,
     Otherwise scoped to one pipeline run when `pipeline_run_id` is given -
     the (now-legacy) "Pipeline run" choice, mirroring the same filter Reports
     offers over `articles.pipeline_run_id`.
+
+    `include_collected` adds the study's eligible collected articles
+    (services/competitors/evidence_scope.py) to the document pool - same
+    article ids, never copies - deduplicated against the document rows.
     """
+    if include_collected:
+        from services.competitors import evidence_scope
+
+        pool = _candidate_articles(project_id, document_ids=document_ids) if document_ids else []
+        seen = {int(row["id"]) for row in pool}
+        for row in evidence_scope.collected_candidates(project_id):
+            if int(row["id"]) not in seen:
+                seen.add(int(row["id"]))
+                pool.append(row)
+        return pool
     if document_ids:
         # distinct: the same article can be approved more than once under a
         # document (re-extraction, a document re-uploaded under a new id with
@@ -447,7 +462,8 @@ def validate_competitor_articles(project_id: int, competitors: list[dict],
                                  pipeline_run_id: str | None = None,
                                  document_ids: list[int] | None = None, log=None,
                                  profile: dict | None = None,
-                                 analysis_run_id: int | None = None) -> dict:
+                                 analysis_run_id: int | None = None,
+                                 include_collected: bool = False) -> dict:
     """Attribute articles to competitors, recording accept/reject reasons.
 
     Returns per-competitor counts plus an aggregate rejection breakdown, so the
@@ -473,7 +489,7 @@ def validate_competitor_articles(project_id: int, competitors: list[dict],
     study) or this isn't tied to a persisted run (e.g. a non-UI caller).
     """
     log = log or (lambda *_args, **_kwargs: None)
-    articles = _candidate_articles(project_id, pipeline_run_id, document_ids)
+    articles = _candidate_articles(project_id, pipeline_run_id, document_ids, include_collected)
 
     screening = None
     scope_text = (business_profile_store.build_scope_text(profile)
@@ -509,7 +525,7 @@ def validate_competitor_articles(project_id: int, competitors: list[dict],
                 "excluded_irrelevant", {"count": excluded_count})
 
     since = None
-    if not pipeline_run_id and not document_ids:
+    if not pipeline_run_id and not document_ids and not include_collected:
         since = datetime.now(timezone.utc) - timedelta(days=period_days) if period_days else None
         if since is not None:
             articles = [a for a in articles if (_effective_date(a) or since) >= since]
@@ -518,6 +534,12 @@ def validate_competitor_articles(project_id: int, competitors: list[dict],
     if document_ids:
         window = f"the selected document{'' if len(document_ids) == 1 else 's'}"
         window_params = {"window": "documents", "documents": len(document_ids)}
+        if include_collected:
+            window += " and collected articles"
+            window_params["collected"] = True
+    elif include_collected:
+        window = "collected articles"
+        window_params = {"window": "collected"}
     elif pipeline_run_id:
         window = "the selected pipeline run"
         window_params = {"window": "pipeline_run"}
@@ -660,7 +682,8 @@ def validate_competitor_articles(project_id: int, competitors: list[dict],
             for competitor_id, stats in per_competitor.items()
         },
         "rejection_reasons": rejection_reasons,
-        "period_days": None if (pipeline_run_id or document_ids) else period_days,
+        "period_days": None if (pipeline_run_id or document_ids or include_collected) else period_days,
+        "include_collected": bool(include_collected),
         "pipeline_run_id": pipeline_run_id,
         "document_ids": document_ids,
         "screening": screening,
@@ -955,8 +978,17 @@ def generate_finding(business_profile: dict, competitor: dict, period_days: int 
 
     signals = [str(s).strip().lower() for s in (parsed.get("signals") or []) if str(s).strip()][:8]
 
+    from services.competitors import evidence_scope
+
+    context = evidence_scope.citation_context(int(competitor["project_id"]), [row["id"] for row in evidence])
     evidence_payload = [
         {
+            **(lambda c: {
+                "origin": c.get("origin"),
+                "scope": c.get("scope"),
+                "review": c.get("review"),
+                "origin_key": c.get("origin_key"),
+            })(context.get(int(row["id"]), {})),
             "article_id": row["id"],
             "url": row.get("url"),
             "title": row.get("title"),
@@ -975,14 +1007,15 @@ def generate_finding(business_profile: dict, competitor: dict, period_days: int 
             whats_up, impact, impact_level, actions, signals, evidence,
             confidence, confidence_reason, article_count, story_count,
             validation_status, analysis_model, prompt_version, generated_at,
-            pipeline_run_id, analysis_run_id
+            pipeline_run_id, analysis_run_id, independent_origins
         )
-        values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+        values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
         returning id, project_id, competitor_id, period_start, period_end, headline,
                   whats_up, impact, impact_level, actions, signals, evidence,
                   confidence, confidence_reason, article_count, story_count,
                   validation_status, validation_notes, analysis_model,
-                  prompt_version, generated_at, pipeline_run_id, analysis_run_id
+                  prompt_version, generated_at, pipeline_run_id, analysis_run_id,
+                  independent_origins
         """,
         (
             int(competitor["project_id"]),
@@ -1006,6 +1039,7 @@ def generate_finding(business_profile: dict, competitor: dict, period_days: int 
             now,
             pipeline_run_id,
             int(analysis_run_id) if analysis_run_id is not None else None,
+            evidence_scope.independent_origin_count(context),
         ),
     )
 
@@ -1018,7 +1052,7 @@ def generate_findings(project_id: int, period_days: int = DEFAULT_PERIOD_DAYS,
                       pipeline_run_id: str | None = None,
                       document_ids: list[int] | None = None,
                       analysis_run_id: int | None = None, log=None,
-                      should_cancel=None) -> dict:
+                      should_cancel=None, include_collected: bool = False) -> dict:
     """Validate evidence then produce one card per tracked competitor.
 
     `log` receives one human-readable progress line per step. It exists because
@@ -1056,11 +1090,12 @@ def generate_findings(project_id: int, period_days: int = DEFAULT_PERIOD_DAYS,
         "analyzing_competitors", {"count": len(competitors)})
     validation = validate_competitor_articles(project_id, competitors, period_days,
                                               pipeline_run_id, document_ids, log=log,
-                                              profile=profile, analysis_run_id=analysis_run_id)
+                                              profile=profile, analysis_run_id=analysis_run_id,
+                                              include_collected=include_collected)
     _checkpoint()
 
     period_start = period_end = None
-    if document_ids:
+    if document_ids or include_collected:
         period_days = None  # not a time window - the document set already fixes the evidence pool
     elif pipeline_run_id:
         from services.pipeline.pipeline_runs import get_pipeline_run
@@ -1215,7 +1250,8 @@ def _regenerate_idea_comparisons(project_id: int) -> None:
 # persisted run (see analysis_runs_store) instead, streaming progress lines
 # the UI polls for.
 def run_analysis_job(run_id: int, project_id: int, scope: str,
-                     document_ids: list[int] | None = None) -> None:
+                     document_ids: list[int] | None = None,
+                     include_collected: bool = False) -> None:
     """Resolve the scope to a concrete document set, then validate the stored
     evidence and write one card per competitor.
 
@@ -1240,7 +1276,14 @@ def run_analysis_job(run_id: int, project_id: int, scope: str,
 
     try:
         resolved = analysis_runs_store.resolve_scope(project_id, scope, document_ids)
-        if not resolved:
+        collected = 0
+        if include_collected:
+            from services.competitors import evidence_scope
+
+            collected = evidence_scope.collected_count(project_id)
+            log(f"Scope: {collected} collected article{'' if collected == 1 else 's'}.",
+                "scope_collected", {"count": collected})
+        if not resolved and not collected:
             code, message = (
                 ("scope_empty_selected", "No documents matched this selection.")
                 if scope == "selected"
@@ -1254,8 +1297,9 @@ def run_analysis_job(run_id: int, project_id: int, scope: str,
             update_pipeline_run(str(run_id), status="failed", stage="error", error=stored)
             return
 
-        log(f"Scope: {len(resolved)} document{'' if len(resolved) == 1 else 's'}.",
-            "scope_documents", {"count": len(resolved)})
+        if resolved:
+            log(f"Scope: {len(resolved)} document{'' if len(resolved) == 1 else 's'}.",
+                "scope_documents", {"count": len(resolved)})
         resolved_set = set(resolved)
         upsert_pipeline_run_document_stats(str(run_id), {
             doc["original_filename"] or f"Document {doc['id']}": {
@@ -1269,11 +1313,12 @@ def run_analysis_job(run_id: int, project_id: int, scope: str,
         })
         if should_cancel():
             raise AnalysisCancelled()
-        extract_frequent_ideas_for_documents(project_id, resolved, log=log)
+        if resolved:
+            extract_frequent_ideas_for_documents(project_id, resolved, log=log)
         if should_cancel():
             raise AnalysisCancelled()
-        result = generate_findings(project_id, document_ids=resolved, analysis_run_id=run_id, log=log,
-                                   should_cancel=should_cancel)
+        result = generate_findings(project_id, document_ids=resolved or None, analysis_run_id=run_id, log=log,
+                                   should_cancel=should_cancel, include_collected=bool(collected))
 
         # A provider failure is a failed run, not a run that generated zero
         # reports - same distinction generate_findings itself draws.
@@ -1380,7 +1425,7 @@ FINDING_COLUMNS = """
     whats_up, impact, impact_level, actions, signals, evidence, confidence,
     confidence_reason, article_count, story_count, validation_status,
     validation_notes, analysis_model, prompt_version, generated_at,
-    pipeline_run_id, analysis_run_id
+    pipeline_run_id, analysis_run_id, independent_origins
 """
 
 _IMPACT_ORDER = "case impact_level when 'high' then 0 when 'medium' then 1 else 2 end"

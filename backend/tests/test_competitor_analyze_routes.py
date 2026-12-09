@@ -28,13 +28,14 @@ class _FakeAnalysisRuns:
         self._next_id = 1
         self._sequence: dict[int, int] = {}
 
-    def create_run(self, project_id, scope):
+    def create_run(self, project_id, scope, include_collected=False):
         run_id = self._next_id
         self._next_id += 1
         self._sequence[project_id] = self._sequence.get(project_id, 0) + 1
         run = {
             "id": run_id, "project_id": project_id, "sequence_number": self._sequence[project_id],
-            "status": "queued", "scope": scope, "generated": 0, "skipped": [],
+            "status": "queued", "scope": scope, "include_collected": include_collected,
+            "generated": 0, "skipped": [],
             "validation": None, "error": None, "logs": [],
             "started_at": None, "finished_at": None,
         }
@@ -112,7 +113,7 @@ class AnalyzeRouteTests(unittest.TestCase):
         findings = [{"id": 1, "headline": "Opens third roastery", "confidence": 0.8,
                      "confidence_reason": "Three independent outlets carried it."}]
 
-        def fake_job(run_id, project_id, scope, document_ids=None):
+        def fake_job(run_id, project_id, scope, document_ids=None, include_collected=False):
             log = self.fake.logger(run_id)
             log("Checking 23 article(s) from the selected documents against each competitor...")
             log("Cafe Younes: high impact - Opens third roastery")
@@ -146,7 +147,7 @@ class AnalyzeRouteTests(unittest.TestCase):
         findings = [{"id": 1, "competitor_name": "Cafe Younes", "headline": "Opens third roastery"}]
         skipped = [{"competitor_id": 9, "name": "Bean Co", "reason": "no evidence", "reason_code": "no_evidence"}]
 
-        def fake_job(run_id, project_id, scope, document_ids=None):
+        def fake_job(run_id, project_id, scope, document_ids=None, include_collected=False):
             self.fake.mark_success(run_id, 1, skipped, {"scanned": 3})
 
         names = {"Cafe Younes": "مقهى يونس", "Bean Co": "بين كو"}
@@ -169,7 +170,7 @@ class AnalyzeRouteTests(unittest.TestCase):
     def test_second_click_attaches_to_the_run_already_in_flight(self):
         """Double-clicking "Run analysis" must not start a second round of LLM
         calls against the same competitors."""
-        with patch.object(competitor_analysis, "run_analysis_job", side_effect=lambda *a: None), \
+        with patch.object(competitor_analysis, "run_analysis_job", side_effect=lambda *a, **k: None), \
              patch("services.competitors.competitor_api.project_has_articles", return_value=True):
             first = self.client.post("/api/competitor/studies/5/analyze", json={})
             self.fake._runs[first.json()["run_id"]]["status"] = "running"
@@ -208,6 +209,17 @@ class AnalyzeRouteTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(job.call_args[0][2], "selected")
         self.assertEqual(job.call_args[0][3], [7, 9])
+
+    def test_include_collected_reaches_the_job_and_needs_no_document(self):
+        response, job = self._queued_scope({"scope": "selected", "include_collected": True})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(job.call_args[0][2], "selected")
+        self.assertIs(job.call_args[0][4], True)
+
+    def test_include_collected_must_be_a_real_true(self):
+        response, job = self._queued_scope({"scope": "all", "include_collected": "yes"})
+        self.assertEqual(response.status_code, 200)
+        self.assertIs(job.call_args[0][4], False)
 
     def test_selected_scope_without_document_ids_is_rejected(self):
         response, job = self._queued_scope({"scope": "selected"})

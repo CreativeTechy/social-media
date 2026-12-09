@@ -100,6 +100,10 @@ export function useRunAnalysis(studyId, { onSuccess, onError } = {}) {
   const [scope, setScope] = useState('pending');
   const [documents, setDocuments] = useState([]);
   const [selectedDocumentIds, setSelectedDocumentIds] = useState([]);
+  // Collected (online) articles still linked to the study's project: opt-in
+  // per run, never part of a run unless this box is ticked.
+  const [collectedCount, setCollectedCount] = useState(0);
+  const [includeCollected, setIncludeCollected] = useState(false);
   const [analysisRuns, setAnalysisRuns] = useState([]);
   const [stopping, setStopping] = useState(false);
 
@@ -126,8 +130,10 @@ export function useRunAnalysis(studyId, { onSuccess, onError } = {}) {
     try {
       const result = await getAnalysisScope(studyId);
       setDocuments(result.documents || []);
+      setCollectedCount(result.collected_articles || 0);
     } catch {
       setDocuments([]);
+      setCollectedCount(0);
     }
   }, [studyId]);
 
@@ -155,6 +161,7 @@ export function useRunAnalysis(studyId, { onSuccess, onError } = {}) {
         ]);
         if (cancelled) return;
         setDocuments(scopeResult.documents || []);
+        setCollectedCount(scopeResult.collected_articles || 0);
         setAnalysisRuns(runsResult.runs || []);
         // A run started elsewhere (another page, another user, or this page
         // having been reloaded mid-run) is still queued/running in the
@@ -210,6 +217,7 @@ export function useRunAnalysis(studyId, { onSuccess, onError } = {}) {
       const queued = await analyze(studyId, {
         scope,
         document_ids: scope === 'selected' ? selectedDocumentIds : undefined,
+        include_collected: includeCollected && collectedCount > 0 ? true : undefined,
       });
       watchRun(studyId, queued.run_id);
     } catch (caught) {
@@ -235,6 +243,7 @@ export function useRunAnalysis(studyId, { onSuccess, onError } = {}) {
     analyzing: watchState.analyzing, stopping, stopAnalysis, showRunChoice, setShowRunChoice,
     scope, setScope, documents, eligibleDocuments, pendingDocuments,
     selectedDocumentIds, setSelectedDocumentIds,
+    collectedCount, includeCollected, setIncludeCollected,
     analysisRuns, analysisLogs: watchState.logs, runAnalysis,
   };
 }

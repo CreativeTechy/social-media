@@ -5,9 +5,10 @@ import { RunAnalysisButton, RunAnalysisChoiceModal } from './CompetitorRunAnalys
 
 // The real `run` comes from useRunAnalysis; only the pieces the trigger and
 // the dialog read are needed here.
-function Harness({ runAnalysis = vi.fn() }) {
+function Harness({ runAnalysis = vi.fn(), collectedCount = 0, documents = null }) {
   const [showRunChoice, setShowRunChoice] = useState(false)
   const [scope, setScope] = useState('all')
+  const [includeCollected, setIncludeCollected] = useState(false)
   const run = {
     analyzing: false,
     showRunChoice,
@@ -15,7 +16,10 @@ function Harness({ runAnalysis = vi.fn() }) {
     scope,
     setScope,
     pendingDocuments: [],
-    eligibleDocuments: [{ id: 1, original_filename: 'report.pdf', approved_article_count: 3 }],
+    eligibleDocuments: documents ?? [{ id: 1, original_filename: 'report.pdf', approved_article_count: 3 }],
+    collectedCount,
+    includeCollected,
+    setIncludeCollected,
     selectedDocumentIds: [],
     setSelectedDocumentIds: vi.fn(),
     runAnalysis,
@@ -67,5 +71,23 @@ describe('RunAnalysisChoiceModal', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(trigger).toHaveFocus()
     expect(runAnalysis).not.toHaveBeenCalled()
+  })
+})
+
+describe('collected articles in a competitor run', () => {
+  it('offers no collected option when the project has none', () => {
+    render(<Harness />)
+    openFromTrigger()
+    expect(screen.queryByRole('checkbox', { name: /collected/i })).not.toBeInTheDocument()
+  })
+
+  it('is off by default and lets a study with no documents run on collected articles', () => {
+    render(<Harness collectedCount={4} documents={[]} />)
+    openFromTrigger()
+    const box = screen.getByRole('checkbox', { name: /Include 4 collected articles/ })
+    expect(box).not.toBeChecked()
+    expect(screen.getByRole('button', { name: /Analyze 0 documents/ })).toBeDisabled()
+    fireEvent.click(box)
+    expect(screen.getByRole('button', { name: /and collected articles/ })).toBeEnabled()
   })
 })

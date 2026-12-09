@@ -21,7 +21,7 @@ import config
 import db
 
 RUN_COLUMNS = """
-    id, project_id, sequence_number, status, scope, generated, skipped,
+    id, project_id, sequence_number, status, scope, include_collected, generated, skipped,
     validation, error, logs, started_at, finished_at
 """
 
@@ -32,20 +32,20 @@ def _now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
-def create_run(project_id: int, scope: str) -> dict:
+def create_run(project_id: int, scope: str, include_collected: bool = False) -> dict:
     return db.fetch_one(
         f"""
-        insert into competitor_analysis_runs (project_id, sequence_number, status, scope)
+        insert into competitor_analysis_runs (project_id, sequence_number, status, scope, include_collected)
         values (
             %s,
             coalesce(
                 (select max(sequence_number) from competitor_analysis_runs where project_id = %s), 0
             ) + 1,
-            'queued', %s
+            'queued', %s, %s
         )
         returning {RUN_COLUMNS}
         """,
-        (int(project_id), int(project_id), scope),
+        (int(project_id), int(project_id), scope, bool(include_collected)),
     )
 
 

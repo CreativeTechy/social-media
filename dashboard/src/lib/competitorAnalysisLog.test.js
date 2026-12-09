@@ -59,3 +59,19 @@ describe('workspace notice helpers', () => {
     expect(skipReasonText(t, { reason: 'Old reason.' })).toBe('Old reason.');
   });
 });
+
+describe('collected evidence log lines', () => {
+  it('words the collected scope and window in both languages', () => {
+    expect(analysisLogText(tFor('en'), { code: 'scope_collected', params: { count: 2 }, message: 'x' }))
+      .toBe('Scope: 2 collected articles.');
+    expect(analysisLogText(tFor('ar'), { code: 'scope_collected', params: { count: 1 }, message: 'x' }))
+      .toBe('النطاق: مقال مجمّع واحد.');
+    expect(analysisLogText(tFor('en'), {
+      code: 'checking_articles', params: { count: 3, window: 'documents', documents: 1, collected: true }, message: 'x',
+    })).toContain('the selected document and collected articles');
+    expect(analysisLogText(tFor('en'), {
+      code: 'checking_articles', params: { count: 3, window: 'collected' }, message: 'x',
+    })).toContain('from collected articles');
+  });
+});
+

@@ -51,6 +51,33 @@ function validationStatusLabel(t, status) {
   return t(`labels.validationStatus.${status}`, { defaultValue: status });
 }
 
+// Where a cited article came from (an uploaded document or online
+// collection), which scope it was cited under and its review state at the
+// time - recorded on the finding when it was written. Older findings carry
+// none of it and show nothing extra.
+function CitationProvenance({ item, t }) {
+  const origin = item.origin?.kind;
+  const scope = Array.isArray(item.scope?.kinds) ? item.scope.kinds : [];
+  const review = item.review || {};
+  if (!origin && !scope.length) return null;
+  const badges = [];
+  if (origin) badges.push(t(`reportPage.provenance.origin.${origin}`, { defaultValue: origin }));
+  scope.filter((kind) => kind !== origin).forEach((kind) => {
+    badges.push(t(`reportPage.provenance.alsoIn.${kind}`, { defaultValue: kind }));
+  });
+  if (review.document_status) {
+    badges.push(t(`reportPage.provenance.documentStatus.${review.document_status}`, { defaultValue: review.document_status }));
+  }
+  if (review.relevance_override) {
+    badges.push(t(`reportPage.provenance.relevance.${review.relevance_override}`, { defaultValue: review.relevance_override }));
+  }
+  return (
+    <div className="cs-evidence-meta cs-evidence-provenance">
+      {badges.map((badge) => <span key={badge} className="cs-evidence-badge">{badge}</span>)}
+    </div>
+  );
+}
+
 export default function CompetitorReportPage() {
   const { t, i18n } = useTranslation('competitors');
   const locale = i18n.language;
@@ -328,6 +355,11 @@ export default function CompetitorReportPage() {
 
           <div className="cs-answer-block">
             <h2><FileText size={13} /> {t('reportPage.evidenceHeading')}</h2>
+            {Number.isInteger(finding.independent_origins) && evidence.length ? (
+              <p className="cs-evidence-origins">
+                {t('reportPage.provenance.independentOrigins', { count: finding.independent_origins })}
+              </p>
+            ) : null}
             {evidence.length ? (
               <div className="cs-evidence">
                 {evidence.map((item, index) => (
@@ -340,6 +372,7 @@ export default function CompetitorReportPage() {
                         {t('reportPage.openLink')} <ExternalLink size={10} />
                       </span>
                     </div>
+                    <CitationProvenance item={item} t={t} />
                     {item.excerpt ? <p className="cs-evidence-excerpt" dir="auto">{item.excerpt}</p> : null}
                   </a>
                 ))}

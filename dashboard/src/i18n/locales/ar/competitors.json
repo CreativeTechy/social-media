@@ -5,7 +5,10 @@
     "translating": "جارٍ الترجمة..."
   },
   "shared": {
-    "viewModes": { "card": "بطاقات", "list": "قائمة" },
+    "viewModes": {
+      "card": "بطاقات",
+      "list": "قائمة"
+    },
     "clearFilters": "مسح عوامل التصفية",
     "to": "إلى",
     "businessProfileNotSetUp": "لم يتم إعداد الملف التجاري بعد",
@@ -446,7 +449,32 @@
       "filteredOut": "المستبعد",
       "model": "النموذج"
     },
-    "earlierReportsHeading": "تقارير سابقة"
+    "earlierReportsHeading": "تقارير سابقة",
+    "provenance": {
+      "independentOrigins_zero": "لا يستند إلى أي مصدر مستقل.",
+      "independentOrigins_one": "يستند إلى مصدر مستقل واحد.",
+      "independentOrigins_two": "يستند إلى مصدرين مستقلين.",
+      "independentOrigins_few": "يستند إلى {{count}} مصادر مستقلة.",
+      "independentOrigins_many": "يستند إلى {{count}} مصدرًا مستقلًا.",
+      "independentOrigins_other": "يستند إلى {{count}} مصدر مستقل.",
+      "origin": {
+        "document": "مستند مرفوع",
+        "collection": "جُمع عبر الإنترنت"
+      },
+      "alsoIn": {
+        "document": "موجود أيضًا في مستند",
+        "collection": "جُمع أيضًا"
+      },
+      "documentStatus": {
+        "approved": "المستند: معتمد",
+        "pending": "المستند: بانتظار المراجعة",
+        "rejected": "المستند: مرفوض"
+      },
+      "relevance": {
+        "include": "أبقاه محلل",
+        "exclude": "استبعده محلل"
+      }
+    }
   },
   "runAnalysis": {
     "runAnalysisLabel": "تشغيل التحليل",
@@ -482,7 +510,20 @@
     "analyzeDocuments_two": "تحليل مستندين",
     "analyzeDocuments_few": "تحليل {{count}} مستندات",
     "analyzeDocuments_many": "تحليل {{count}} مستندًا",
-    "analyzeDocuments_other": "تحليل {{count}} مستند"
+    "analyzeDocuments_other": "تحليل {{count}} مستند",
+    "includeCollected_zero": "تضمين المقالات المجمّعة ({{count}})",
+    "includeCollected_one": "تضمين مقال مجمّع واحد",
+    "includeCollected_two": "تضمين مقالين مجمّعين",
+    "includeCollected_few": "تضمين {{count}} مقالات مجمّعة",
+    "includeCollected_many": "تضمين {{count}} مقالًا مجمّعًا",
+    "includeCollected_other": "تضمين {{count}} مقال مجمّع",
+    "includeCollectedHint": "مقالات أضافها الجمع عبر الإنترنت إلى هذا المشروع وما زالت مرتبطة به. تبقى المقالات المستبعدة ومقالات المستندات المرفوضة خارج التحليل.",
+    "analyzeWithCollected_zero": "تحليل المقالات المجمّعة",
+    "analyzeWithCollected_one": "تحليل مستند واحد والمقالات المجمّعة",
+    "analyzeWithCollected_two": "تحليل مستندين والمقالات المجمّعة",
+    "analyzeWithCollected_few": "تحليل {{count}} مستندات والمقالات المجمّعة",
+    "analyzeWithCollected_many": "تحليل {{count}} مستندًا والمقالات المجمّعة",
+    "analyzeWithCollected_other": "تحليل {{count}} مستند والمقالات المجمّعة"
   },
   "pulseCard": {
     "eyebrow": "معلومات استخباراتية عن المنافسين",
@@ -506,7 +547,14 @@
       "days_few": "آخر {{count}} أيام",
       "days_many": "آخر {{count}} يومًا",
       "days_other": "آخر {{count}} يوم",
-      "allTime": "كل الفترات"
+      "allTime": "كل الفترات",
+      "documentsAndCollected_zero": "المستندات المحددة والمقالات المجمّعة",
+      "documentsAndCollected_one": "المستند المحدد والمقالات المجمّعة",
+      "documentsAndCollected_two": "المستندين المحددين والمقالات المجمّعة",
+      "documentsAndCollected_few": "المستندات المحددة والمقالات المجمّعة",
+      "documentsAndCollected_many": "المستندات المحددة والمقالات المجمّعة",
+      "documentsAndCollected_other": "المستندات المحددة والمقالات المجمّعة",
+      "collected": "المقالات المجمّعة"
     },
     "scope_documents_zero": "النطاق: لا توجد مستندات.",
     "scope_documents_one": "النطاق: مستند واحد.",
@@ -602,6 +650,12 @@
       "generic_name": "الاسم عام جدًا بحيث يتعذر تمييزه في نص المقالات. أضف موقعًا إلكترونيًا أو اسمًا أكثر تحديدًا.",
       "no_evidence": "لا توجد أدلة موثَّقة في هذه الفترة.",
       "not_generated": "تعذّر إنشاء التحليل."
-    }
+    },
+    "scope_collected_zero": "النطاق: لا توجد مقالات مجمّعة.",
+    "scope_collected_one": "النطاق: مقال مجمّع واحد.",
+    "scope_collected_two": "النطاق: مقالان مجمّعان.",
+    "scope_collected_few": "النطاق: {{count}} مقالات مجمّعة.",
+    "scope_collected_many": "النطاق: {{count}} مقالًا مجمّعًا.",
+    "scope_collected_other": "النطاق: {{count}} مقال مجمّع."
   }
 }
