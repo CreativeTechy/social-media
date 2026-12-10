@@ -511,38 +511,6 @@ export default function App() {
           <Route path="/map" element={<RequirePermission permissions={['articles.view']}><Suspense fallback={null}><NewsMapPage projectId={selectedProjectId} projects={opinionMonitorProjects} /></Suspense></RequirePermission>} />
           <Route path="/events" element={<RequirePermission permissions={['articles.view']}><Suspense fallback={null}><EventsPage projectId={selectedProjectId} projects={opinionMonitorProjects} /></Suspense></RequirePermission>} />
           <Route
-            path="/collection"
-            element={(
-              <RequirePermission permissions={['collection.view']}>
-                <CollectionPage projectId={selectedProjectId} projects={projects} />
-              </RequirePermission>
-            )}
-          />
-          <Route
-            path="/collection/sources"
-            element={(
-              <RequirePermission permissions={['sources.view']}>
-                <CollectionSourcesPage projects={projects} />
-              </RequirePermission>
-            )}
-          />
-          <Route
-            path="/collection-runs/:runId"
-            element={(
-              <RequirePermission permissions={['collection.view']}>
-                <CollectionRunDetailPage />
-              </RequirePermission>
-            )}
-          />
-          <Route
-            path="/news-collector"
-            element={(
-              <RequirePermission permissions={['collection.view']}>
-                <NewsCollectorPage projectId={selectedProjectId} projects={projects} />
-              </RequirePermission>
-            )}
-          />
-          <Route
             path="/under-scope"
             element={(
               <RequirePermission permissions={['verify.view']}>

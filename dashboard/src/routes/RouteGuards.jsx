@@ -48,7 +48,6 @@ const HOME_CANDIDATES = [
   ['/dashboard', 'articles.view'],
   ['/projects', 'projects.view'],
   ['/competitors', 'competitors.view'],
-  ['/collection', 'collection.view'],
   ['/under-scope', 'verify.view'],
   ['/runs', 'pipeline.view'],
   ['/admin/settings', 'settings.view'],

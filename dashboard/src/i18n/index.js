@@ -39,9 +39,6 @@ import enIncidents from './locales/en/incidents.json';
 import enEvents from './locales/en/events.json';
 import enNewspaper from './locales/en/newspaper.json';
 import enSundayReport from './locales/en/sundayReport.json';
-import enCollection from './locales/en/collection.json';
-import enNewsCollector from './locales/en/newsCollector.json';
-import enCollectionSources from './locales/en/collectionSources.json';
 import enVerify from './locales/en/verify.json';
 
 import arCommon from './locales/ar/common.json';
@@ -64,9 +61,6 @@ import arIncidents from './locales/ar/incidents.json';
 import arEvents from './locales/ar/events.json';
 import arNewspaper from './locales/ar/newspaper.json';
 import arSundayReport from './locales/ar/sundayReport.json';
-import arCollection from './locales/ar/collection.json';
-import arNewsCollector from './locales/ar/newsCollector.json';
-import arCollectionSources from './locales/ar/collectionSources.json';
 import arVerify from './locales/ar/verify.json';
 
 export const LOCALE_STORAGE_KEY = 'strata.locale';
@@ -74,7 +68,7 @@ export const LOCALE_STORAGE_KEY = 'strata.locale';
 export const NAMESPACES = [
   'common', 'auth', 'nav', 'dashboard', 'projects', 'documents', 'articles',
   'analysis', 'reports', 'sources', 'competitors', 'copilot', 'admin', 'errors', 'map', 'actors',
-  'incidents', 'events', 'newspaper', 'sundayReport', 'collection', 'newsCollector', 'collectionSources',
+  'incidents', 'events', 'newspaper', 'sundayReport',
   'verify',
 ];
 
@@ -89,9 +83,6 @@ const resources = {
     events: enEvents,
     newspaper: enNewspaper,
     sundayReport: enSundayReport,
-    collection: enCollection,
-    newsCollector: enNewsCollector,
-    collectionSources: enCollectionSources,
     verify: enVerify,
   },
   ar: {
@@ -104,9 +95,6 @@ const resources = {
     events: arEvents,
     newspaper: arNewspaper,
     sundayReport: arSundayReport,
-    collection: arCollection,
-    newsCollector: arNewsCollector,
-    collectionSources: arCollectionSources,
     verify: arVerify,
   },
 };
