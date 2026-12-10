@@ -4,6 +4,11 @@ import { useTranslation } from 'react-i18next';
 import ConfirmModal from './ConfirmModal';
 import ErrorBanner from './project-wizard/ErrorBanner.jsx';
 import UserAssignField from './project-wizard/UserAssignField.jsx';
+import DiscoveryStep from './project-wizard/DiscoveryStep.jsx';
+import RunAutomaticallyCard from './project-wizard/RunAutomaticallyCard.jsx';
+import { scheduleFormFrom, schedulePayloadFrom, scheduleFormValid } from './project-wizard/scheduleForm.js';
+import SourcesStep from './project-wizard/SourcesStep.jsx';
+import { getCollectionHealth, getCollectionSchedule, saveCollectionSchedule } from '../api/collectionApi.js';
 import { useAuth } from '../auth/useAuth.js';
 import { translateApiError } from '../lib/apiError.js';
 import { formatNumber } from '../lib/i18nFormat.js';
@@ -55,8 +60,9 @@ export default function ProjectWizard({ projects = [], users = [], onCreateProje
   const locale = i18n.language;
   const { hasPermission } = useAuth();
   const canLinkUsers = hasPermission('projects.link_users');
+  const canEditSources = hasPermission('sources.create') && hasPermission('sources.update');
   const STEP = useMemo(() => {
-    const keys = ['basics', ...(canLinkUsers ? ['users'] : []), 'upload', 'review', 'finish'];
+    const keys = ['basics', ...(canLinkUsers ? ['users'] : []), 'discovery', 'sources', 'upload', 'review', 'finish'];
     return Object.fromEntries(keys.map((key, index) => [key, index + 1]));
   }, [canLinkUsers]);
   const isEditRoute = location.pathname.endsWith('/edit');
@@ -211,6 +217,8 @@ export default function ProjectWizard({ projects = [], users = [], onCreateProje
         location_type: currentProject.location_type || '',
         target_audience: currentProject.target_audience || '',
         keywords: sanitizeTermArray(currentProject.keywords),
+        hashtags: sanitizeTermArray(currentProject.hashtags),
+        usernames: sanitizeTermArray(currentProject.usernames),
         start_date: toDateInput(currentProject.start_date),
         end_date: toDateInput(currentProject.end_date),
         user_ids: Array.isArray(currentProject.user_ids) ? currentProject.user_ids.map(Number) : [],
@@ -276,6 +284,8 @@ export default function ProjectWizard({ projects = [], users = [], onCreateProje
         location_type: draft.location_type || null,
         target_audience: draft.target_audience.trim(),
         keywords: sanitizeTermArray(draft.keywords),
+        hashtags: sanitizeTermArray(draft.hashtags),
+        usernames: sanitizeTermArray(draft.usernames),
         start_date: draft.start_date || null,
         end_date: draft.end_date || null,
         ...(canLinkUsers ? { user_ids: draft.user_ids } : {}),
@@ -445,11 +455,69 @@ export default function ProjectWizard({ projects = [], users = [], onCreateProje
     };
   }, [wizardStep, offlineProjectId, STEP.review, STEP.finish]);
 
+  // Whether the online tier is on. Discovery, schedule and sources are the
+  // scraper wizard's steps and stay in the flow either way; with collection
+  // off they say so instead of failing with a 409 (nothing here ever fetches).
+  const [collectionEnabled, setCollectionEnabled] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    getCollectionHealth()
+      .then((health) => { if (!cancelled) setCollectionEnabled(Boolean(health?.collection_enabled)); })
+      .catch(() => { if (!cancelled) setCollectionEnabled(false); });
+    return () => { cancelled = true; };
+  }, []);
+
+  // Discovery step "Continue": save the terms the person filled or accepted.
+  const [isSavingDiscovery, setIsSavingDiscovery] = useState(false);
+  const saveDiscoveryAndContinue = async () => {
+    if (!offlineProjectId) return;
+    setIsSavingDiscovery(true);
+    setMetadataError('');
+    try {
+      await onUpdateProject?.(offlineProjectId, {
+        target_audience: draft.target_audience.trim(),
+        keywords: sanitizeTermArray(draft.keywords),
+        hashtags: sanitizeTermArray(draft.hashtags),
+        usernames: sanitizeTermArray(draft.usernames),
+      });
+      setWizardStep(STEP.sources);
+    } catch (error) {
+      setMetadataError(error?.code ? translateApiError(tErrors, error) : (error?.message || t('wizard.errors.finishProjectFailed')));
+    } finally {
+      setIsSavingDiscovery(false);
+    }
+  };
+
+  // Finish step "Run automatically" (strata-scraper's step 4): the project's
+  // repeat collection schedule, loaded when the step opens and saved on Finish.
+  const canEditSchedule = hasPermission('projects.update');
+  const [scheduleForm, setScheduleForm] = useState(null);
+  const [scheduleLoadedFor, setScheduleLoadedFor] = useState(null);
+  const [scheduleDirty, setScheduleDirty] = useState(false);
+  useEffect(() => {
+    if (wizardStep !== STEP.finish || !offlineProjectId || scheduleLoadedFor === offlineProjectId) return undefined;
+    let cancelled = false;
+    getCollectionSchedule(offlineProjectId)
+      .then((schedule) => {
+        if (cancelled) return;
+        setScheduleForm(scheduleFormFrom(schedule));
+        setScheduleLoadedFor(offlineProjectId);
+        setScheduleDirty(false);
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [wizardStep, offlineProjectId, scheduleLoadedFor, STEP.finish]);
+
   const finishOffline = async () => {
     if (isSaving || !offlineProjectId) return;
+    if (scheduleForm && !scheduleFormValid(scheduleForm)) return;
     setIsSaving(true);
     setMetadataError('');
     try {
+      if (canEditSchedule && scheduleForm && scheduleDirty) {
+        await saveCollectionSchedule(offlineProjectId, schedulePayloadFrom(scheduleForm));
+        setScheduleDirty(false);
+      }
       const payload = {
         name: draft.name.trim(),
         status: draft.status,
@@ -458,6 +526,8 @@ export default function ProjectWizard({ projects = [], users = [], onCreateProje
         location_type: draft.location_type || null,
         target_audience: draft.target_audience.trim(),
         keywords: sanitizeTermArray(draft.keywords),
+        hashtags: sanitizeTermArray(draft.hashtags),
+        usernames: sanitizeTermArray(draft.usernames),
         start_date: draft.start_date || null,
         end_date: draft.end_date || null,
         ...(canLinkUsers ? { user_ids: draft.user_ids } : {}),
@@ -489,6 +559,8 @@ export default function ProjectWizard({ projects = [], users = [], onCreateProje
   const stepMeta = {
     basics: { label: t('wizard.stepNav.basics.label'), detail: t('wizard.stepNav.basics.detail'), complete: step1Complete },
     users: { label: t('wizard.stepNav.users.label'), detail: t('wizard.stepNav.users.detail'), complete: true },
+    discovery: { label: t('wizard.stepNav.discovery.label'), detail: t('wizard.stepNav.discovery.detail'), complete: true },
+    sources: { label: t('wizard.stepNav.sources.label'), detail: t('wizard.stepNav.sources.detail'), complete: true },
     upload: { label: t('documents:wizard.stepNav.upload.label'), detail: t('documents:wizard.stepNav.upload.detail'), complete: true },
     review: { label: t('documents:wizard.stepNav.review.label'), detail: t('documents:wizard.stepNav.review.detail'), complete: true },
     finish: { label: t('wizard.stepNav.finish.label'), detail: t('wizard.stepNav.finish.detail'), complete: true },
@@ -602,7 +674,7 @@ export default function ProjectWizard({ projects = [], users = [], onCreateProje
                       return;
                     }
                     const id = await ensureOfflineProject();
-                    if (id) setWizardStep(STEP.upload);
+                    if (id) setWizardStep(STEP.discovery);
                   }}
                   disabled={!step1Complete || isSaving || isCreatingOfflineProject}
                 >
@@ -645,7 +717,7 @@ export default function ProjectWizard({ projects = [], users = [], onCreateProje
                 className="btn-primary wizard-btn-continue"
                 onClick={async () => {
                   const id = await ensureOfflineProject();
-                  if (id) setWizardStep(STEP.upload);
+                  if (id) setWizardStep(STEP.discovery);
                 }}
                 disabled={isSaving || isCreatingOfflineProject}
               >
@@ -660,6 +732,37 @@ export default function ProjectWizard({ projects = [], users = [], onCreateProje
             </div>
           </div>
         </div>
+        )}
+
+        {wizardStep === STEP.discovery && (
+          <DiscoveryStep
+            stepNumber={STEP.discovery}
+            draft={draft}
+            setDraft={setDraft}
+            projectId={offlineProjectId}
+            collectionEnabled={collectionEnabled}
+            disabled={isSaving}
+            saving={isSavingDiscovery}
+            error={metadataError}
+            onError={setMetadataError}
+            onBack={() => setWizardStep(STEP.users || STEP.basics)}
+            onContinue={saveDiscoveryAndContinue}
+          />
+        )}
+
+        {wizardStep === STEP.sources && (
+          <SourcesStep
+            stepNumber={STEP.sources}
+            draft={draft}
+            setDraft={setDraft}
+            projectId={offlineProjectId}
+            isEditRoute={isEditRoute}
+            canEditSources={canEditSources}
+            canEditNewsCollector={hasPermission('projects.update')}
+            disabled={isSaving}
+            onBack={() => setWizardStep(STEP.discovery)}
+            onContinue={() => setWizardStep(STEP.upload)}
+          />
         )}
 
         {wizardStep === STEP.upload && (
@@ -855,7 +958,7 @@ export default function ProjectWizard({ projects = [], users = [], onCreateProje
           ) : null}
 
           <div className="project-wizard-nav-row" style={{ marginTop: 16 }}>
-            <button type="button" className="btn-secondary wizard-btn-back" onClick={() => setWizardStep(STEP.users || STEP.basics)} disabled={uploadingDocs}>
+            <button type="button" className="btn-secondary wizard-btn-back" onClick={() => setWizardStep(STEP.sources)} disabled={uploadingDocs}>
               {t('common:actions.back')}
             </button>
             <button
@@ -1062,64 +1165,101 @@ export default function ProjectWizard({ projects = [], users = [], onCreateProje
 
         {wizardStep === STEP.finish && (
         <div className="glass-card project-wizard-panel">
-          <div className="panel-header-tight" style={{ marginBottom: 12 }}>
+          <div className="panel-header-tight project-wizard-panel-header">
             <strong style={{ fontSize: '1rem' }}>{t('wizard.finish.stepHeading', { step: STEP.finish })}</strong>
+            <span className="panel-chip">{draft.name}</span>
           </div>
-          <p style={{ color: 'var(--text-light)', fontSize: '0.85rem', marginTop: 0, marginBottom: 14, lineHeight: 1.5 }}>
-            {t('documents:wizard.finish.summary.documentsUploaded', { count: documents.length, formattedCount: formatNumber(documents.length, locale) })}
-            {', '}
-            {t('documents:wizard.finish.summary.articlesApproved', { count: approvedCandidateCount, formattedCount: formatNumber(approvedCandidateCount, locale) })}
-            {'.'}
-            {analyzedCandidateCount > 0 ? t('documents:wizard.finish.summary.analyzedSuffix', { count: analyzedCandidateCount, formattedCount: formatNumber(analyzedCandidateCount, locale) }) : ''}
-            {failedAnalysisCandidateCount > 0 ? t('documents:wizard.finish.summary.failedSuffix', { count: failedAnalysisCandidateCount, formattedCount: formatNumber(failedAnalysisCandidateCount, locale) }) : ''}
-            {notYetAnalyzedCandidateCount > 0 ? t('documents:wizard.finish.summary.notAnalyzedSuffix', { count: notYetAnalyzedCandidateCount, formattedCount: formatNumber(notYetAnalyzedCandidateCount, locale) }) : ''}
-          </p>
+
+          <div className="fstep-stats">
+            <div className="fstep-stat">
+              <FileCheck size={18} aria-hidden="true" />
+              <strong>{formatNumber(documents.length, locale)}</strong>
+              <span>{t('wizard.finish.stats.documents')}</span>
+            </div>
+            <div className="fstep-stat">
+              <ListChecks size={18} aria-hidden="true" />
+              <strong>{formatNumber(approvedCandidateCount, locale)}</strong>
+              <span>{t('wizard.finish.stats.articles')}</span>
+            </div>
+            <div className="fstep-stat">
+              <ScanText size={18} aria-hidden="true" />
+              <strong>{formatNumber(analyzedCandidateCount, locale)}</strong>
+              <span>{t('wizard.finish.stats.analyzed')}</span>
+            </div>
+            {(failedAnalysisCandidateCount > 0 || notYetAnalyzedCandidateCount > 0) && (
+              <div className="fstep-stat is-warn">
+                <AlertTriangle size={18} aria-hidden="true" />
+                <strong>{formatNumber(failedAnalysisCandidateCount + notYetAnalyzedCandidateCount, locale)}</strong>
+                <span>{t('wizard.finish.stats.pending')}</span>
+              </div>
+            )}
+          </div>
 
           <ErrorBanner message={metadataError} />
 
-          {!isEditRoute && (
-            <div className="project-status-choice">
-              <label className="project-status-choice-label" htmlFor="project-status-choice-select">{t('wizard.finish.statusChoice.label')}</label>
-              <select
-                id="project-status-choice-select"
-                className="filter-select project-status-choice-select"
-                value={draft.status}
-                onChange={(event) => setDraft((prev) => ({ ...prev, status: event.target.value }))}
-                disabled={isSaving}
-                aria-describedby="project-status-choice-help"
-              >
-                <option value="draft">{t('wizard.finish.statusChoice.draftOption')}</option>
-                <option value="active">{t('wizard.finish.statusChoice.activeOption')}</option>
-              </select>
-              <span id="project-status-choice-help" className="project-status-choice-help">
-                {draft.status === 'active'
-                  ? t('wizard.finish.statusChoice.activeHelp')
-                  : t('wizard.finish.statusChoice.draftHelp')}
+          {(failedAnalysisCandidateCount > 0 || notYetAnalyzedCandidateCount > 0) && (
+            <div className="dstep-notice dstep-notice-warn" role="note" style={{ marginBottom: 14, alignItems: 'center' }}>
+              <AlertTriangle size={16} aria-hidden="true" />
+              <span style={{ flex: 1 }}>
+                {failedAnalysisCandidateCount > 0 ? t('documents:wizard.finish.summary.failedSuffix', { count: failedAnalysisCandidateCount, formattedCount: formatNumber(failedAnalysisCandidateCount, locale) }) : ''}
+                {notYetAnalyzedCandidateCount > 0 ? t('documents:wizard.finish.summary.notAnalyzedSuffix', { count: notYetAnalyzedCandidateCount, formattedCount: formatNumber(notYetAnalyzedCandidateCount, locale) }) : ''}
               </span>
+              <button type="button" className="btn-secondary" onClick={runAnalysis} disabled={reanalyzing}>
+                {reanalyzing ? (
+                  <>
+                    <RefreshCw size={16} className="spin" /> {t('documents:wizard.finish.running')}
+                  </>
+                ) : (
+                  failedAnalysisCandidateCount > 0 && notYetAnalyzedCandidateCount === 0
+                    ? t('documents:wizard.finish.rerunButton')
+                    : t('documents:wizard.finish.runAnalysisButton')
+                )}
+              </button>
             </div>
           )}
 
-          {(failedAnalysisCandidateCount > 0 || notYetAnalyzedCandidateCount > 0) && (
-            <button
-              type="button"
-              className="btn-secondary"
-              onClick={runAnalysis}
-              disabled={reanalyzing}
-              style={{ marginBottom: 14 }}
-            >
-              {reanalyzing ? (
-                <>
-                  <RefreshCw size={16} className="spin" /> {t('documents:wizard.finish.running')}
-                </>
-              ) : (
-                <>
-                  <ScanText size={16} />
-                  {failedAnalysisCandidateCount > 0 && notYetAnalyzedCandidateCount === 0
-                    ? t('documents:wizard.finish.rerunButton')
-                    : t('documents:wizard.finish.runAnalysisButton')}
-                </>
+          {!isEditRoute && (
+            <section className="dstep-card" style={{ marginBottom: 14 }} aria-labelledby="project-status-choice-label">
+              <div className="dstep-card-head">
+                <strong id="project-status-choice-label">{t('wizard.finish.statusChoice.label')}</strong>
+              </div>
+              <div className="dstep-modes" role="radiogroup" aria-labelledby="project-status-choice-label" style={{ marginBottom: 0 }}>
+                {['draft', 'active'].map((status) => (
+                  <button
+                    key={status}
+                    type="button"
+                    role="radio"
+                    aria-checked={draft.status === status}
+                    className={`dstep-mode${draft.status === status ? ' is-active' : ''}`}
+                    onClick={() => setDraft((prev) => ({ ...prev, status }))}
+                    disabled={isSaving}
+                  >
+                    <span className="dstep-mode-text">
+                      <strong>{t(`wizard.finish.statusChoice.${status}Option`)}</strong>
+                      <span>{t(`wizard.finish.statusChoice.${status}Help`)}</span>
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {offlineProjectId && (
+            <div style={{ marginBottom: 14 }}>
+              {!collectionEnabled && (
+                <div className="dstep-notice" role="note">
+                  <AlertTriangle size={16} aria-hidden="true" />
+                  <span>{t('wizard.collectionOff.scheduleNotice')}</span>
+                </div>
               )}
-            </button>
+              {scheduleForm && (
+                <RunAutomaticallyCard
+                  form={scheduleForm}
+                  onChange={(next) => { setScheduleForm(next); setScheduleDirty(true); }}
+                  disabled={isSaving || !canEditSchedule}
+                />
+              )}
+            </div>
           )}
 
           <div className="project-wizard-final-actions">
@@ -1131,22 +1271,26 @@ export default function ProjectWizard({ projects = [], users = [], onCreateProje
             >
               {t('common:actions.back')}
             </button>
-            <button className="btn-primary wizard-btn-grow" onClick={finishOffline} disabled={isSaving}>
+            <button
+              className="btn-primary wizard-btn-grow"
+              onClick={finishOffline}
+              disabled={isSaving || (scheduleForm != null && !scheduleFormValid(scheduleForm))}
+            >
               {isSaving ? (
                 <>
                   <RefreshCw size={18} className="spin" />
                   {t('wizard.finish.saving')}
                 </>
-                ) : (
-                  <>
-                    <Check size={18} />
-                    {isEditRoute
-                      ? t('wizard.finish.openWorkspace')
-                      : draft.status === 'active'
-                        ? t('wizard.finish.activateAndOpen')
-                        : t('wizard.finish.saveDraftAndOpen')}
-                  </>
-                )}
+              ) : (
+                <>
+                  <Check size={18} />
+                  {isEditRoute
+                    ? t('wizard.finish.openWorkspace')
+                    : draft.status === 'active'
+                      ? t('wizard.finish.activateAndOpen')
+                      : t('wizard.finish.saveDraftAndOpen')}
+                </>
+              )}
             </button>
             <button className="btn-secondary wizard-btn-fixed" type="button" onClick={handleCancel}>
               <X size={18} /> {t('common:actions.cancel')}

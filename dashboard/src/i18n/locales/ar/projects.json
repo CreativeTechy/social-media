@@ -203,9 +203,26 @@
     },
     "stepNav": {
       "done": "تم",
-      "basics": { "label": "أساسيات المشروع", "detail": "الاسم والوصف" },
-      "users": { "label": "المستخدمون المرتبطون", "detail": "اختر مستخدمي لوحة التحكم المطلوب ربطهم" },
-      "finish": { "label": "الإنهاء", "detail": "راجع التحليل وافتح مساحة العمل" }
+      "basics": {
+        "label": "أساسيات المشروع",
+        "detail": "الاسم والوصف"
+      },
+      "users": {
+        "label": "المستخدمون المرتبطون",
+        "detail": "اختر مستخدمي لوحة التحكم المطلوب ربطهم"
+      },
+      "finish": {
+        "label": "الإنهاء",
+        "detail": "راجع التحليل وافتح مساحة العمل"
+      },
+      "discovery": {
+        "label": "تفاصيل الاستكشاف",
+        "detail": "تعبئة يدوية أو بالذكاء الاصطناعي"
+      },
+      "sources": {
+        "label": "المصادر",
+        "detail": "تعيين المصادر ونافذة البيانات"
+      }
     },
     "actions": {
       "continue": "متابعة",
@@ -236,7 +253,13 @@
       "saving": "جارٍ الحفظ...",
       "openWorkspace": "فتح مساحة العمل",
       "activateAndOpen": "تفعيل وفتح مساحة العمل",
-      "saveDraftAndOpen": "حفظ كمسودة وفتح مساحة العمل"
+      "saveDraftAndOpen": "حفظ كمسودة وفتح مساحة العمل",
+      "stats": {
+        "documents": "المستندات المرفوعة",
+        "articles": "المقالات المعتمدة",
+        "analyzed": "تم تحليلها",
+        "pending": "بحاجة إلى تحليل"
+      }
     },
     "cancelModal": {
       "title": "تجاهل التغييرات؟",
@@ -247,6 +270,207 @@
     "errors": {
       "createProjectFailed": "فشل إنشاء المشروع.",
       "finishProjectFailed": "فشل إنهاء المشروع."
+    },
+    "discovery": {
+      "fillManual": "تعبئة يدوية",
+      "fillAi": "تعبئة بالذكاء الاصطناعي",
+      "generating": "جارٍ الإنشاء بالذكاء الاصطناعي…",
+      "targetAudienceLabel": "الجمهور المستهدف",
+      "targetAudiencePlaceholder": "الجمهور المستهدف",
+      "xAccountsLabel": "حسابات إكس",
+      "xAccountsPlaceholder": "أضف حساب إكس بدون @",
+      "pendingUsernamesHint": "حسابات إكس غير مؤكدة - تحقّق من أن كل حساب يخص المشروع فعلاً قبل إضافته:",
+      "pendingUsernameReason": {
+        "not_matched": "هذا الحساب موجود لكن اسمه لا يطابق المشروع بوضوح.",
+        "unchecked": "تعذّر التحقق من هذا الحساب حالياً."
+      },
+      "hashtagsLabel": "الوسوم",
+      "hashtagsPlaceholder": "أضف وسمًا بدون #",
+      "keywordsLabel": "الكلمات المفتاحية",
+      "keywordsPlaceholder": "أضف كلمة مفتاحية أو عبارة",
+      "keywordHint": "يُبحث عن كل كلمة مفتاحية مقرونةً باسم المشروع، لتبقى النتائج خاصة بهذا المشروع.",
+      "aiNote": "تمنحك خطوة الذكاء الاصطناعي نقطة انطلاق، ويظل بإمكانك تعديل الحسابات والوسوم والكلمات المفتاحية قبل إنشاء المشروع.",
+      "syncing": "جارٍ مزامنة المصادر…",
+      "stepHeading": "الخطوة {{step}}: تفاصيل الاستكشاف",
+      "aiFailed": "فشلت التعبئة بالذكاء الاصطناعي. حاول مجددًا أو املأ المصطلحات يدويًا.",
+      "saving": "جارٍ الحفظ…",
+      "manualHint": "اكتب الجمهور والحسابات والوسوم والكلمات المفتاحية بنفسك.",
+      "aiHint": "اقتراحها من اسم المشروع ووصفه. تراجعها قبل المتابعة."
+    },
+    "sources": {
+      "stepHeading": "الخطوة {{step}}: تعيين المصادر",
+      "loadFailed": "تعذّر تحميل المصادر.",
+      "linkFailed": "تعذّر تغيير المصدر.",
+      "createFailed": "تعذّر إنشاء المصدر.",
+      "allTab": "الكل",
+      "noSources": "لا توجد مصادر بعد. أضف المصادر أولًا، ثم اربطها بالمشاريع.",
+      "noMatches": "لا توجد مصادر مطابقة.",
+      "newSource": "مصدر جديد",
+      "windowTitle": "نافذة جلب البيانات",
+      "startDate": "تاريخ البدء",
+      "endDate": "تاريخ الانتهاء",
+      "windowHint": "تحدد هذه التواريخ نطاق تواريخ نشر المقالات التي تُجلب عند جمع المصادر أدناه، ولا تحدد مدة تشغيل المشروع نفسه.",
+      "filterByType": "تصفية المصادر حسب النوع",
+      "filterPlaceholder": "تصفية المصادر حسب الاسم أو الرابط",
+      "selected": "المحدد: {{n}}",
+      "defaultsTitle": "مصادر الأخبار الافتراضية",
+      "defaultsHint": "أضف حزمة المصادر الافتراضية إلى هذا المشروع. يمكن تكرارها: تُربط المفقودة فقط.",
+      "listTitle": "المصادر المتاحة",
+      "shown": "المعروض: {{n}}",
+      "kicker": "تعيين المصادر",
+      "heading": "اختر المصادر التي يعتمد عليها هذا المشروع",
+      "selectVisible": "تحديد المعروض",
+      "clearVisible": "مسح المعروض",
+      "noMatchesTitle": "لا توجد مصادر مطابقة",
+      "tryDifferentSearch": "جرّب عبارة بحث مختلفة في مربع التعيين هذا.",
+      "noneAvailable": "لا توجد مصادر متاحة للتعيين بعد.",
+      "noneOfType": "لا توجد مصادر من نوع {{type}} بعد. انتقل إلى تبويب آخر أو أضف مصدرًا أدناه.",
+      "projectCount_zero": "غير مرتبط بأي مشروع",
+      "projectCount_one": "مشروع واحد",
+      "projectCount_two": "مشروعان",
+      "projectCount_few": "{{count}} مشاريع",
+      "projectCount_many": "{{count}} مشروعًا",
+      "projectCount_other": "{{count}} مشروع",
+      "titleEdit": "تعيين المصادر والحفظ",
+      "titleCreate": "تعيين المصادر والإنشاء",
+      "selectedSources_zero": "لم يُحدَّد أي مصدر",
+      "selectedSources_one": "مصدر واحد محدد",
+      "selectedSources_two": "مصدران محددان",
+      "selectedSources_few": "{{count}} مصادر محددة",
+      "selectedSources_many": "{{count}} مصدرًا محددًا",
+      "selectedSources_other": "{{count}} مصدر محدد",
+      "defaultsCount_zero": "لا مصادر",
+      "defaultsCount_one": "مصدر واحد",
+      "defaultsCount_two": "مصدران",
+      "defaultsCount_few": "{{count}} مصادر",
+      "defaultsCount_many": "{{count}} مصدرًا",
+      "defaultsCount_other": "{{count}} مصدر",
+      "defaultsToggle": "إضافة مصادر الأخبار الافتراضية إلى هذا المشروع",
+      "defaultsShow": "عرض المصادر الافتراضية"
+    },
+    "collectionOff": {
+      "notice": "الجمع عبر الإنترنت متوقف على هذا الخادم، لذا التعبئة بالذكاء الاصطناعي غير متاحة. يمكنك ملء المصطلحات يدويًا وستُحفظ مع المشروع.",
+      "aiDisabled": "تتطلب التعبئة بالذكاء الاصطناعي الجمع عبر الإنترنت وهو متوقف على هذا الخادم.",
+      "scheduleNotice": "الجمع عبر الإنترنت متوقف على هذا الخادم: تُحفظ الجدولة لكن لن يعمل شيء حتى يُفعَّل."
+    },
+    "newSource": {
+      "title": "إنشاء مصدر جديد",
+      "typeLabel": "نوع المصدر",
+      "chooseType": "اختر نوع المصدر",
+      "twitterKind": "نوع مصدر إكس",
+      "redditKind": "نوع مصدر ريديت",
+      "redditKinds": {
+        "subreddit": "مجتمع (Subreddit)",
+        "user": "مستخدم / ملف شخصي",
+        "search": "كلمة مفتاحية / بحث (في كل ريديت)",
+        "subreddit_search": "كلمة مفتاحية داخل مجتمع فرعي (Subreddit)"
+      },
+      "redditHint": "يُستخدم فقط لتفسير كلمة مجردة أدناه (مثل \"ev\" كمجتمع أو كعبارة بحث). أما الإدخال المسبوق ببادئة (r/... أو u/...) وروابط reddit.com الكاملة فلا لبس فيها في كل الأحوال.",
+      "linkedinKind": "نوع مصدر لينكدإن",
+      "linkedinKinds": {
+        "company": "صفحة شركة",
+        "profile": "ملف شخصي",
+        "search": "بحث بكلمة مفتاحية / وسم"
+      },
+      "linkedinHint": "يُستخدم فقط لتفسير معرّف مختصر أو عبارة أدناه (مثل \"google\" كصفحة شركة أو كعبارة بحث). أما رابط linkedin.com الكامل فلا لبس فيه في كل الأحوال. يتطلب APIFY_API_TOKEN.",
+      "threadsKind": "نوع مصدر ثريدز",
+      "threadsKinds": {
+        "profile": "ملف شخصي",
+        "search": "كلمة مفتاحية / بحث"
+      },
+      "facebookKind": "نوع مصدر فيسبوك",
+      "facebookKinds": {
+        "page": "صفحة",
+        "group": "مجموعة",
+        "profile": "ملف شخصي",
+        "search": "كلمة مفتاحية / بحث"
+      },
+      "facebookHint": "يُستخدم فقط لتفسير معرّف مختصر أدناه (صفحة أو ملف شخصي)، إذ يستخدم فيسبوك الشكل نفسه للرابط في الحالتين. أما المجموعات والبحث وروابط profile.php/people/... الكاملة فلا لبس فيها في كل الأحوال. يتطلب APIFY_API_TOKEN.",
+      "instagramKind": "نوع مصدر إنستغرام",
+      "instagramKinds": {
+        "profile": "ملف شخصي",
+        "hashtag": "وسم",
+        "search": "كلمة مفتاحية / بحث"
+      },
+      "requiresApify": "يتطلب APIFY_API_TOKEN.",
+      "urlPlaceholders": {
+        "reddit": "r/subreddit أو u/username أو عبارة بحث أو رابط reddit.com",
+        "telegram": "@channelname أو channelname أو https://t.me/channelname",
+        "linkedin": "معرّف الشركة/الملف الشخصي أو عبارة بحث أو رابط linkedin.com",
+        "tweet": "رابط التغريدة الكامل (مثل https://x.com/elonmusk/status/1234567890)",
+        "threads": "اسم المستخدم (بدون @) أو عبارة بحث أو رابط threads.com",
+        "facebook": "معرّف الصفحة/المجموعة/الملف الشخصي أو عبارة بحث أو رابط facebook.com",
+        "instagram": "اسم المستخدم (بدون @) أو وسم أو عبارة بحث أو رابط instagram.com"
+      },
+      "urlPlaceholderDefault": "رابط المصدر",
+      "termPlaceholders": {
+        "hashtag": "الوسم بدون # (مثل EVSummit)",
+        "username": "حساب إكس بدون @ (مثل elonmusk)",
+        "keyword": "كلمة مفتاحية أو عبارة (مثل السيارات الكهربائية)"
+      },
+      "namePlaceholderDefault": "الاسم المعروض",
+      "creating": "جارٍ الإنشاء…",
+      "create": "إنشاء المصدر",
+      "redditSubredditSearchHint": "أدخل المجتمع الفرعي ثم الكلمة المفتاحية أدناه، مثل \"lebanon protest\" أو \"r/lebanon protest\".",
+      "urlPlaceholderRedditSubredditSearch": "المجتمع الفرعي والكلمة المفتاحية (مثل lebanon protest)"
+    },
+    "newsCollector": {
+      "title": "جامع الأخبار الذكي",
+      "on": "مفعّل",
+      "off": "معطّل",
+      "toggle": "جمع أهم أخبار اليوم لهذا المشروع بنموذج لغوي وبحث على الويب",
+      "hint": "إلى جانب المصادر أعلاه، يبحث التطبيق على الويب عن أهم تطورات اليوم، ويتحقق من كل مقال، ويحفظ ملخصًا قصيرًا لكل منها. كل رابط يشير إلى مقال جلبه التطبيق فعلًا.",
+      "language": "لغة الملخصات",
+      "count": "عدد المقالات",
+      "date": "تاريخ الجمع",
+      "dateToday": "فارغ = اليوم (بتوقيت بيروت) في كل تشغيل",
+      "dateFixed": "كل تشغيل يجمع أخبار هذا اليوم تحديدًا",
+      "topics": {
+        "summary_zero": "المواضيع (لا شيء مفعّل)",
+        "summary_one": "المواضيع (موضوع واحد مفعّل)",
+        "summary_two": "المواضيع (موضوعان مفعّلان)",
+        "summary_few": "المواضيع ({{count}} مفعّلة)",
+        "summary_many": "المواضيع ({{count}} مفعّلًا)",
+        "summary_other": "المواضيع ({{count}} مفعّل)",
+        "customized": "مخصّصة",
+        "hint": "ما يغطيه الجامع. لكل موضوع عمليات بحث خاصة به، ولا يتجاوز أي موضوع حصته من المقالات. يمكنك تعطيل المواضيع الافتراضية أو تعديلها أو إضافة مواضيعك.",
+        "kindNews": "أخبار",
+        "kindIndicators": "مؤشرات",
+        "label": "الاسم",
+        "description": "ما الذي يغطيه",
+        "maxShare": "الحد الأقصى لحصة المقالات (%)",
+        "queries_en": "عمليات البحث بالإنجليزية",
+        "queries_ar": "عمليات البحث بالعربية",
+        "addQuery": "اكتب عبارة بحث واضغط Enter",
+        "removeQuery": "إزالة \"{{term}}\"",
+        "targets": "المؤشرات المشمولة",
+        "add": "إضافة موضوع",
+        "remove": "إزالة {{label}}",
+        "reset": "استعادة الافتراضي",
+        "newLabel": "موضوع جديد"
+      },
+      "indicators": {
+        "gold": "الذهب",
+        "brent": "خام برنت",
+        "wti": "خام غرب تكساس",
+        "lebanon_fuel": "أسعار المحروقات في لبنان",
+        "syria_fuel": "أسعار المحروقات في سوريا",
+        "iran_fuel": "أسعار المحروقات في إيران",
+        "usd_lbp": "الدولار / الليرة اللبنانية",
+        "usd_syp": "الدولار / الليرة السورية",
+        "usd_irr": "الدولار / الريال الإيراني"
+      }
+    },
+    "schedule": {
+      "title": "الجدولة والتشغيل التلقائي",
+      "repeatOn": "التكرار مفعّل",
+      "repeatOff": "التكرار متوقف",
+      "statusLabel": "الحالة",
+      "firstRunAt": "بدء أول تشغيل في",
+      "runAutomatically": "التشغيل التلقائي",
+      "autoRerun": "إعادة تشغيل سير عمل هذا المشروع تلقائيًا بعد كل اكتمال",
+      "repeatEvery": "التكرار كل",
+      "unit": "الوحدة"
     }
   },
   "userAssign": {
@@ -262,5 +486,83 @@
   "termChips": {
     "removeAria": "إزالة {{value}}",
     "addSuggested": "أضف عنصرًا مقترحًا..."
+  },
+  "statuses": {
+    "draft": "مسودة",
+    "active": "نشط",
+    "archived": "مؤرشف"
+  },
+  "sourceTypes": {
+    "rss": "RSS",
+    "web": "ويب",
+    "keyword": "كلمة مفتاحية",
+    "hashtag": "وسم",
+    "username": "حساب إكس",
+    "tweet": "تغريدة",
+    "reddit": "ريديت",
+    "telegram": "تيليجرام",
+    "facebook": "فيسبوك",
+    "instagram": "إنستغرام",
+    "linkedin": "لينكدإن",
+    "threads": "ثريدز",
+    "social": "اجتماعي"
+  },
+  "sourceState": {
+    "enabled": "مفعّل",
+    "disabled": "معطّل"
+  },
+  "errors": {
+    "createSourceFailed": "تعذّر إنشاء المصدر."
+  },
+  "schedule": {
+    "repeatSummary": "يُعاد التشغيل كل {{interval}} بعد الاكتمال",
+    "repeatSummaryOnDays": "يُعاد التشغيل كل {{interval}} بعد الاكتمال في أيام: {{days}}",
+    "repeatEvery": "كل {{interval}}",
+    "repeatOnDays": "التكرار في هذه الأيام",
+    "restrictedDays_zero": "لا يقتصر التشغيل على أيام محددة.",
+    "restrictedDays_one": "يقتصر التشغيل على يوم واحد في الأسبوع.",
+    "restrictedDays_two": "يقتصر التشغيل على يومين في الأسبوع.",
+    "restrictedDays_few": "يقتصر التشغيل على {{count}} أيام في الأسبوع.",
+    "restrictedDays_many": "يقتصر التشغيل على {{count}} يومًا في الأسبوع.",
+    "restrictedDays_other": "يقتصر التشغيل على {{count}} يوم في الأسبوع.",
+    "anyDay": "يعمل في أي يوم يصادفه الفاصل الزمني."
+  },
+  "weekdays": {
+    "monday": "الاثنين",
+    "tuesday": "الثلاثاء",
+    "wednesday": "الأربعاء",
+    "thursday": "الخميس",
+    "friday": "الجمعة",
+    "saturday": "السبت",
+    "sunday": "الأحد"
+  },
+  "weekdaysShort": {
+    "monday": "الاثنين",
+    "tuesday": "الثلاثاء",
+    "wednesday": "الأربعاء",
+    "thursday": "الخميس",
+    "friday": "الجمعة",
+    "saturday": "السبت",
+    "sunday": "الأحد"
+  },
+  "intervalUnits": {
+    "minutes_zero": "{{count}} دقيقة",
+    "minutes_one": "دقيقة",
+    "minutes_two": "دقيقتين",
+    "minutes_few": "{{count}} دقائق",
+    "minutes_many": "{{count}} دقيقة",
+    "minutes_other": "{{count}} دقيقة",
+    "hours_zero": "{{count}} ساعة",
+    "hours_one": "ساعة",
+    "hours_two": "ساعتين",
+    "hours_few": "{{count}} ساعات",
+    "hours_many": "{{count}} ساعة",
+    "hours_other": "{{count}} ساعة",
+    "days_zero": "{{count}} يوم",
+    "days_one": "يوم",
+    "days_two": "يومين",
+    "days_few": "{{count}} أيام",
+    "days_many": "{{count}} يومًا",
+    "days_other": "{{count}} يوم"
   }
 }

@@ -8,6 +8,8 @@ export const emptyDraft = {
   location: '',
   location_type: '',
   target_audience: '',
+  usernames: [],
+  hashtags: [],
   keywords: [],
   start_date: '',
   end_date: '',

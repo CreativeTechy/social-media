@@ -187,9 +187,26 @@
     },
     "stepNav": {
       "done": "Done",
-      "basics": { "label": "Project basics", "detail": "Name and description" },
-      "users": { "label": "Linked users", "detail": "Choose dashboard users to link" },
-      "finish": { "label": "Finish", "detail": "Review analysis and open workspace" }
+      "basics": {
+        "label": "Project basics",
+        "detail": "Name and description"
+      },
+      "users": {
+        "label": "Linked users",
+        "detail": "Choose dashboard users to link"
+      },
+      "finish": {
+        "label": "Finish",
+        "detail": "Review analysis and open workspace"
+      },
+      "discovery": {
+        "label": "Discovery details",
+        "detail": "Manual or AI fill"
+      },
+      "sources": {
+        "label": "Sources",
+        "detail": "Assign sources and data window"
+      }
     },
     "actions": {
       "continue": "Continue",
@@ -220,7 +237,13 @@
       "saving": "Saving...",
       "openWorkspace": "Open workspace",
       "activateAndOpen": "Activate and open workspace",
-      "saveDraftAndOpen": "Save draft and open workspace"
+      "saveDraftAndOpen": "Save draft and open workspace",
+      "stats": {
+        "documents": "Documents uploaded",
+        "articles": "Articles approved",
+        "analyzed": "Analyzed",
+        "pending": "Need analysis"
+      }
     },
     "cancelModal": {
       "title": "Discard changes?",
@@ -231,6 +254,191 @@
     "errors": {
       "createProjectFailed": "Failed to create the project.",
       "finishProjectFailed": "Failed to finish the project."
+    },
+    "discovery": {
+      "fillManual": "Fill manually",
+      "fillAi": "Fill by AI",
+      "generating": "Generating with AI…",
+      "targetAudienceLabel": "Target audience",
+      "targetAudiencePlaceholder": "Target audience",
+      "xAccountsLabel": "X Accounts",
+      "xAccountsPlaceholder": "Add an X account, without @",
+      "pendingUsernamesHint": "Unconfirmed X accounts - check each one is really the project's before adding it:",
+      "pendingUsernameReason": {
+        "not_matched": "This account exists but its name doesn't clearly match the project.",
+        "unchecked": "This account couldn't be checked right now."
+      },
+      "hashtagsLabel": "Hashtags",
+      "hashtagsPlaceholder": "Add a hashtag, without #",
+      "keywordsLabel": "Keywords",
+      "keywordsPlaceholder": "Add a keyword or phrase",
+      "keywordHint": "Each keyword is searched together with the project name, so results stay specific to this project.",
+      "aiNote": "The AI step gives you a starting point. You can still reshape handles, tags, and keywords before creating the project.",
+      "syncing": "Syncing sources…",
+      "stepHeading": "Step {{step}}: Discovery details",
+      "aiFailed": "AI fill failed. Try again or fill the terms in by hand.",
+      "saving": "Saving…",
+      "manualHint": "Type the audience, accounts, hashtags and keywords yourself.",
+      "aiHint": "Suggest them from the project name and description. You review before continuing."
+    },
+    "sources": {
+      "stepHeading": "Step {{step}}: Assign sources",
+      "loadFailed": "Could not load the sources.",
+      "linkFailed": "Could not change the source.",
+      "createFailed": "Could not create the source.",
+      "allTab": "All",
+      "noSources": "No sources yet. Add sources first, then attach them to projects.",
+      "noMatches": "No matching sources.",
+      "newSource": "New source",
+      "windowTitle": "Data retrieval window",
+      "startDate": "Start date",
+      "endDate": "End date",
+      "windowHint": "These dates scope which article publish dates get retrieved when the sources below are scraped - they don't set how long the project itself runs.",
+      "filterByType": "Filter sources by type",
+      "filterPlaceholder": "Filter sources by name or URL",
+      "selected": "{{n}} selected",
+      "defaultsTitle": "Default news sources",
+      "defaultsHint": "Add the shipped default source pack to this project. Safe to repeat: only missing ones are linked.",
+      "listTitle": "Available sources",
+      "shown": "{{n}} shown",
+      "kicker": "Assign sources",
+      "heading": "Choose the sources that should power this project",
+      "selectVisible": "Select visible",
+      "clearVisible": "Clear visible",
+      "noMatchesTitle": "No matching sources",
+      "tryDifferentSearch": "Try a different search term in this assignment box.",
+      "noneAvailable": "No sources are available to assign yet.",
+      "noneOfType": "No {{type}} sources yet. Switch tabs or add one below.",
+      "projectCount_one": "{{count}} project",
+      "projectCount_other": "{{count}} projects",
+      "titleEdit": "Assign sources and save",
+      "titleCreate": "Assign sources and create",
+      "selectedSources_one": "{{count}} selected source",
+      "selectedSources_other": "{{count}} selected sources",
+      "defaultsCount_one": "{{count}} source",
+      "defaultsCount_other": "{{count}} sources",
+      "defaultsToggle": "Add the default news sources to this project",
+      "defaultsShow": "Show the default sources"
+    },
+    "collectionOff": {
+      "notice": "Online collection is switched off on this server, so AI fill is unavailable. You can still fill the terms in by hand; they are kept with the project.",
+      "aiDisabled": "AI fill needs online collection, which is switched off on this server.",
+      "scheduleNotice": "Online collection is switched off on this server: a schedule is saved but nothing runs until it is enabled."
+    },
+    "newSource": {
+      "title": "Create a new source",
+      "typeLabel": "Source type",
+      "chooseType": "Choose source type",
+      "twitterKind": "Twitter/X source kind",
+      "redditKind": "Reddit source kind",
+      "redditKinds": {
+        "subreddit": "Subreddit",
+        "user": "User / profile",
+        "search": "Keyword / search (all of Reddit)",
+        "subreddit_search": "Keyword within a subreddit"
+      },
+      "redditHint": "Only used to interpret a bare word below (e.g. \"ev\" as a subreddit vs. a search term). Prefixed input (r/..., u/...) and full reddit.com URLs are unambiguous either way.",
+      "linkedinKind": "LinkedIn source kind",
+      "linkedinKinds": {
+        "company": "Company page",
+        "profile": "Personal profile",
+        "search": "Keyword / hashtag search"
+      },
+      "linkedinHint": "Only used to interpret a bare slug or phrase below (e.g. \"google\" as a company page vs. a search term). A full linkedin.com URL is unambiguous either way. Requires APIFY_API_TOKEN.",
+      "threadsKind": "Threads source kind",
+      "threadsKinds": {
+        "profile": "Profile",
+        "search": "Keyword / search"
+      },
+      "facebookKind": "Facebook source kind",
+      "facebookKinds": {
+        "page": "Page",
+        "group": "Group",
+        "profile": "Personal profile",
+        "search": "Keyword / search"
+      },
+      "facebookHint": "Only used to interpret a bare slug below (page vs. personal profile) - Facebook uses the same URL shape for both. Groups, search, and full profile.php/people/... URLs are unambiguous either way. Requires APIFY_API_TOKEN.",
+      "instagramKind": "Instagram source kind",
+      "instagramKinds": {
+        "profile": "Profile",
+        "hashtag": "Hashtag",
+        "search": "Keyword / search"
+      },
+      "requiresApify": "Requires APIFY_API_TOKEN.",
+      "urlPlaceholders": {
+        "reddit": "r/subreddit, u/username, a search term, or a reddit.com URL",
+        "telegram": "@channelname, channelname, or https://t.me/channelname",
+        "linkedin": "Company/profile slug, a search phrase, or a linkedin.com URL",
+        "tweet": "Full tweet URL (e.g. https://x.com/elonmusk/status/1234567890)",
+        "threads": "Handle (without @), a search phrase, or a threads.com URL",
+        "facebook": "Page/group/profile slug, a search phrase, or a facebook.com URL",
+        "instagram": "Handle (without @), a hashtag, a search phrase, or an instagram.com URL"
+      },
+      "urlPlaceholderDefault": "Source URL",
+      "termPlaceholders": {
+        "hashtag": "Hashtag, without # (e.g. EVSummit)",
+        "username": "X account, without @ (e.g. elonmusk)",
+        "keyword": "Keyword or phrase (e.g. electric vehicles)"
+      },
+      "namePlaceholderDefault": "Display name",
+      "creating": "Creating…",
+      "create": "Create source",
+      "redditSubredditSearchHint": "Enter the subreddit and the keyword below, e.g. \"lebanon protest\" or \"r/lebanon protest\".",
+      "urlPlaceholderRedditSubredditSearch": "Subreddit and keyword (e.g. lebanon protest)"
+    },
+    "newsCollector": {
+      "title": "AI News Collector",
+      "on": "On",
+      "off": "Off",
+      "toggle": "Collect the day's top news for this project with an LLM and web search",
+      "hint": "Alongside the sources above, the app searches the web for the day's most important developments, verifies each article, and saves a short summary of each one. Every link points to an article the app actually fetched.",
+      "language": "Summary language",
+      "count": "Number of articles",
+      "date": "Collection date",
+      "dateToday": "Empty = today (Beirut time) on every run",
+      "dateFixed": "Every run collects news for this exact day",
+      "topics": {
+        "summary_one": "Topics ({{count}} on)",
+        "summary_other": "Topics ({{count}} on)",
+        "customized": "Customized",
+        "hint": "What the collector covers. Each topic gets its own searches, and no topic can take more than its share of the articles. Turn default topics off, edit them, or add your own.",
+        "kindNews": "News",
+        "kindIndicators": "Indicators",
+        "label": "Name",
+        "description": "What to cover",
+        "maxShare": "Max share of articles (%)",
+        "queries_en": "English searches",
+        "queries_ar": "Arabic searches",
+        "addQuery": "Type a search and press Enter",
+        "removeQuery": "Remove \"{{term}}\"",
+        "targets": "Indicators to include",
+        "add": "Add topic",
+        "remove": "Remove {{label}}",
+        "reset": "Reset to defaults",
+        "newLabel": "New topic"
+      },
+      "indicators": {
+        "gold": "Gold",
+        "brent": "Brent crude",
+        "wti": "WTI crude",
+        "lebanon_fuel": "Lebanon fuel prices",
+        "syria_fuel": "Syria fuel prices",
+        "iran_fuel": "Iran fuel prices",
+        "usd_lbp": "USD / Lebanese pound",
+        "usd_syp": "USD / Syrian pound",
+        "usd_irr": "USD / Iranian rial"
+      }
+    },
+    "schedule": {
+      "title": "Schedule and automatic runs",
+      "repeatOn": "Repeat on",
+      "repeatOff": "Repeat off",
+      "statusLabel": "Status",
+      "firstRunAt": "Start first run at",
+      "runAutomatically": "Run automatically",
+      "autoRerun": "Automatically rerun this project's workflow after each completion",
+      "repeatEvery": "Repeat every",
+      "unit": "Unit"
     }
   },
   "userAssign": {
@@ -246,5 +454,67 @@
   "termChips": {
     "removeAria": "Remove {{value}}",
     "addSuggested": "Add a suggested one..."
+  },
+  "statuses": {
+    "draft": "Draft",
+    "active": "Active",
+    "archived": "Archived"
+  },
+  "sourceTypes": {
+    "rss": "RSS",
+    "web": "Web",
+    "keyword": "Keyword",
+    "hashtag": "Hashtag",
+    "username": "X account",
+    "tweet": "Tweet",
+    "reddit": "Reddit",
+    "telegram": "Telegram",
+    "facebook": "Facebook",
+    "instagram": "Instagram",
+    "linkedin": "LinkedIn",
+    "threads": "Threads",
+    "social": "Social"
+  },
+  "sourceState": {
+    "enabled": "Enabled",
+    "disabled": "Disabled"
+  },
+  "errors": {
+    "createSourceFailed": "Failed to create source."
+  },
+  "schedule": {
+    "repeatSummary": "Runs again every {{interval}} after completion",
+    "repeatSummaryOnDays": "Runs again every {{interval}} after completion on {{days}}",
+    "repeatEvery": "Every {{interval}}",
+    "repeatOnDays": "Repeat on these days",
+    "restrictedDays_one": "Restricted to {{count}} day per week.",
+    "restrictedDays_other": "Restricted to {{count}} days per week.",
+    "anyDay": "Runs on any day the interval lands on."
+  },
+  "weekdays": {
+    "monday": "Monday",
+    "tuesday": "Tuesday",
+    "wednesday": "Wednesday",
+    "thursday": "Thursday",
+    "friday": "Friday",
+    "saturday": "Saturday",
+    "sunday": "Sunday"
+  },
+  "weekdaysShort": {
+    "monday": "Mon",
+    "tuesday": "Tue",
+    "wednesday": "Wed",
+    "thursday": "Thu",
+    "friday": "Fri",
+    "saturday": "Sat",
+    "sunday": "Sun"
+  },
+  "intervalUnits": {
+    "minutes_one": "minute",
+    "minutes_other": "{{count}} minutes",
+    "hours_one": "hour",
+    "hours_other": "{{count}} hours",
+    "days_one": "day",
+    "days_other": "{{count}} days"
   }
 }
