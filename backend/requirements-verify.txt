@@ -1,15 +1,14 @@
 # Optional extras for Under Scope (services/verify/, phase 05). None is
 # required: each is imported behind an ImportError fallback and the check
 # reports the signal as unavailable instead. See docs/under-scope.md.
--r requirements.txt
-# Content Credentials (C2PA) manifests on uploaded media - local, no network.
-c2pa-python>=0.6
-# Cleaner article text when reading pages a claim check found (page_fetch);
-# without it a plain HTML-to-text fallback is used.
-trafilatura>=1.9
-# Video links (VERIFY_YTDLP_ENABLED): only ever used with the external
-# master switch on and the check's own opt-in.
+#
+# The local half (requirements-verify-local.txt: c2pa-python, trafilatura,
+# plus ffmpeg) is in the default image. yt-dlp is only installed with the
+# Containerfile build arg INSTALL_YTDLP=true, because it only ever runs for
+# video links, with VERIFY_EXTERNAL_PROVIDERS_ENABLED, VERIFY_YTDLP_ENABLED
+# and the check's own opt-in all on.
+-r requirements-verify-local.txt
 yt-dlp>=2024.8.6
 # Video keyframes/duration also need the ffmpeg and ffprobe binaries on PATH
 # (or FFMPEG_PATH/FFPROBE_PATH); without them a video check reports frames as
-# unavailable. The default container image does not install them.
+# unavailable.

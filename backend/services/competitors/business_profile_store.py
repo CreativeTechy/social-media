@@ -432,6 +432,7 @@ def derive_profile_from_website(name: str, website: str, description: str, scrap
             temperature=0.1,
             max_tokens=4000,
             timeout=config.BUSINESS_PROFILE_LLM_TIMEOUT_SECONDS,
+            online=True,
         )
     except (LLMError, json.JSONDecodeError, ValueError) as exc:
         logger.warning("Business profile derivation from the website failed (%s)", type(exc).__name__)
@@ -480,7 +481,7 @@ def build_profile_from_website(project_id: int, values: dict, fetch=None) -> dic
         "scraped_pages": len(scrape["pages"]),
         "scraped_chars": scrape["chars"],
         "scraped_at": datetime.now(timezone.utc) if scrape["pages"] else None,
-        "analysis_model": competitor_llm.model_name() if derived else existing.get("analysis_model"),
+        "analysis_model": competitor_llm.model_name(online=True) if derived else existing.get("analysis_model"),
         "prompt_version": SCRAPE_PROMPT_VERSION if derived else existing.get("prompt_version"),
         "generated_language": "en" if derived else existing.get("generated_language"),
     }

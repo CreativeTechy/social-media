@@ -134,11 +134,14 @@ everyone who can see the check.
 
 * Media lives in `storage/verify/<sha[:2]>/` (gitignored) - keep it on the
   same persistent volume as `storage/`.
-* `backend/requirements-verify.txt` adds `c2pa-python`, `trafilatura`
-  (cleaner page text; a plain fallback is used without it) and `yt-dlp`.
-  None is in the default image; each is imported behind an ImportError
-  fallback. `ffmpeg`/`ffprobe` (or `FFMPEG_PATH`/`FFPROBE_PATH`) are needed
-  for video frames.
+* The default backend image (phase 06) includes the local extras:
+  `requirements-verify-local.txt` (`c2pa-python`, plus `trafilatura` for
+  cleaner page text) and `ffmpeg`/`ffprobe` for video frames. Build with
+  `INSTALL_VERIFY_EXTRAS=false` (`STRATA_INSTALL_VERIFY_EXTRAS`) to leave them
+  out. `yt-dlp` (`requirements-verify.txt`) is only installed with
+  `INSTALL_YTDLP=true`. Everything is imported behind an ImportError fallback,
+  and outside the image `FFMPEG_PATH`/`FFPROBE_PATH` can point at the
+  binaries. See `docs/deployment.md`.
 
 ## Routes
 

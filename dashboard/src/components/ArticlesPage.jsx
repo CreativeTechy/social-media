@@ -13,7 +13,7 @@ import ArticleRow from './articles/ArticleRow.jsx';
 import { CERTAINTY_LEVELS } from '../lib/certainty.js';
 import { useAuth } from '../auth/useAuth.js';
 import {
-  SENTIMENTS, ARTICLE_STATUSES, SORT_OPTIONS, PAGE_SIZES, DOCUMENT_NAME_RE,
+  SENTIMENTS, ARTICLE_STATUSES, ARTICLE_ORIGINS, SORT_OPTIONS, PAGE_SIZES, DOCUMENT_NAME_RE,
   FULL_IMPORT_ACCEPT, getPageNumbers,
 } from '../lib/articleHelpers.jsx';
 import {
@@ -133,6 +133,11 @@ export default function ArticlesPage({ project = null, projectId = null, project
   ));
   const [sentiment, setSentiment] = useState(() => searchParams.get('sentiment') || 'all');
   const [status, setStatus] = useState(() => searchParams.get('status') || 'all');
+  // How each article first arrived: an uploaded/imported document or online
+  // collection (GET /api/articles' `origin`, article_origins.first_seen_kind).
+  const [origin, setOrigin] = useState(() => (
+    ARTICLE_ORIGINS.includes(searchParams.get('origin')) ? searchParams.get('origin') : 'all'
+  ));
   // A certainty level (services/articles/certainty.py) only exists per
   // project, so the filter is cleared with the project like the source filters.
   const [certainty, setCertainty] = useState(() => searchParams.get('certainty') || 'all');
@@ -212,12 +217,12 @@ export default function ArticlesPage({ project = null, projectId = null, project
   // reads as "changed" when a filter actually did.
   const filtersKeyRef = useRef(null);
   useEffect(() => {
-    const key = JSON.stringify([search, searchIn, sentiment, status, certainty, projectFilter, sourceFilter, sourceHostFilter, evidence, limit, sort, addedFrom, addedTo]);
+    const key = JSON.stringify([search, searchIn, sentiment, status, origin, certainty, projectFilter, sourceFilter, sourceHostFilter, evidence, limit, sort, addedFrom, addedTo]);
     if (filtersKeyRef.current !== null && filtersKeyRef.current !== key) {
       setOffset(0);
     }
     filtersKeyRef.current = key;
-  }, [search, searchIn, sentiment, status, certainty, projectFilter, sourceFilter, sourceHostFilter, evidence, limit, sort, addedFrom, addedTo]);
+  }, [search, searchIn, sentiment, status, origin, certainty, projectFilter, sourceFilter, sourceHostFilter, evidence, limit, sort, addedFrom, addedTo]);
 
   const activeProject = useMemo(() => {
     if (projectFilter === 'all') return null;
@@ -238,6 +243,7 @@ export default function ArticlesPage({ project = null, projectId = null, project
     if (sourceHostFilter !== 'all') next.set('source_host', sourceHostFilter);
     if (sentiment !== 'all') next.set('sentiment', sentiment);
     if (status !== 'all') next.set('status', status);
+    if (origin !== 'all') next.set('origin', origin);
     if (certainty !== 'all') next.set('certainty', certainty);
     Object.entries(evidence).forEach(([key, value]) => next.set(key, value));
     if (addedFrom) next.set('added_from', addedFrom);
@@ -246,7 +252,7 @@ export default function ArticlesPage({ project = null, projectId = null, project
     if (offset > 0) next.set('offset', String(offset));
     setSearchParams(next, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [search, searchIn, projectFilter, sourceFilter, sourceHostFilter, sentiment, status, certainty, evidence, addedFrom, addedTo, sort, offset]);
+  }, [search, searchIn, projectFilter, sourceFilter, sourceHostFilter, sentiment, status, origin, certainty, evidence, addedFrom, addedTo, sort, offset]);
 
   // Every article split out of a document shares that document's synthetic
   // source_url, so filtering by source_url is filtering by document.
@@ -406,6 +412,7 @@ export default function ArticlesPage({ project = null, projectId = null, project
       onRemove: () => { setSearchInput(''); setSearch(''); },
     } : null,
     status !== 'all' ? { key: 'status', label: t('evidence.dimensions.status'), value: t(STATUS_LABEL_KEYS[status]), onRemove: () => setStatus('all') } : null,
+    origin !== 'all' ? { key: 'origin', label: t('origin.label'), value: t(`origin.values.${origin}`), onRemove: () => setOrigin('all') } : null,
     certainty !== 'all' && projectFilter !== 'all'
       ? { key: 'certainty', label: t('evidence.dimensions.certainty'), value: t(`certainty.levels.${certainty}`), onRemove: () => setCertainty('all') }
       : null,
@@ -466,6 +473,7 @@ export default function ArticlesPage({ project = null, projectId = null, project
           search_in: search && searchIn !== 'all' ? searchIn : undefined,
           sentiment: sentiment !== 'all' ? sentiment : undefined,
           status: status !== 'all' ? status : undefined,
+          origin: origin !== 'all' ? origin : undefined,
           certainty: certainty !== 'all' && projectFilter !== 'all' ? certainty : undefined,
           project_id: projectFilter !== 'all' ? projectFilter : undefined,
           source_url: sourceFilter !== 'all' ? sourceFilter : undefined,
@@ -499,7 +507,7 @@ export default function ArticlesPage({ project = null, projectId = null, project
 
     loadArticles();
     return () => controller.abort();
-  }, [search, searchIn, sentiment, status, certainty, projectFilter, sourceFilter, sourceHostFilter, evidence, limit, offset, sort, addedFrom, addedTo, reloadToken, t]);
+  }, [search, searchIn, sentiment, status, origin, certainty, projectFilter, sourceFilter, sourceHostFilter, evidence, limit, offset, sort, addedFrom, addedTo, reloadToken, t]);
 
   useEffect(() => {
     hasArticlesRef.current = articles.length > 0;
@@ -593,6 +601,7 @@ export default function ArticlesPage({ project = null, projectId = null, project
         search_in: search && searchIn !== 'all' ? searchIn : undefined,
         sentiment: sentiment !== 'all' ? sentiment : undefined,
         status: status !== 'all' ? status : undefined,
+        origin: origin !== 'all' ? origin : undefined,
         certainty: certainty !== 'all' && projectFilter !== 'all' ? certainty : undefined,
         project_id: projectFilter !== 'all' ? projectFilter : undefined,
         source_url: sourceFilter !== 'all' ? sourceFilter : undefined,
@@ -918,6 +927,18 @@ export default function ArticlesPage({ project = null, projectId = null, project
               ))}
             </select>
           </div>
+
+          <select
+            className="filter-select"
+            value={origin}
+            onChange={(e) => setOrigin(e.target.value)}
+            aria-label={t('origin.filterAriaLabel')}
+          >
+            <option value="all">{t('origin.all')}</option>
+            {ARTICLE_ORIGINS.map((value) => (
+              <option key={value} value={value}>{t(`origin.values.${value}`)}</option>
+            ))}
+          </select>
 
           <select
             className="filter-select"

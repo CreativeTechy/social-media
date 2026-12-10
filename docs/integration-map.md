@@ -20,10 +20,10 @@ Legend: **A** = data-analysis only, **B** = strata-scraper only, **A+B** = both 
 | Name | A (data-analysis) | B (strata-scraper) | Resolution | Phase |
 |---|---|---|---|---|
 | `pipeline_runs` table | Analysis runs; counters `articles_selected/analyzed/failed`; stages `prepare`/`analyze`; per-document breakdown `pipeline_run_documents`; also mirrors competitor-analysis runs (`pipeline='competitor-analysis'`) | Scrape/briefing runs (`pipeline` = `scrape`/`briefing`); per-source breakdown `pipeline_run_sources`; screening counters | Keep A's `pipeline_runs` = **analysis** runs unchanged. Add a separate `collection_runs` + `collection_run_sources` for B's runs. Run IDs of the two kinds are independently addressable. | 02 |
-| `GET/POST /api/pipeline-runs[/{id}][/stop]` | Analysis-run list/detail/stop (+ `DELETE`) | Scrape-run list/detail/stop, carries source diagnostics + screenings | Keep A's routes for analysis. Collection gets `/api/collection-runs/...`. A combined Runs view lists both kinds with typed deep links. | 03 / 06 |
-| `/pipeline-runs` dashboard route | Analysis Runs page | Scrape runs page + RelevanceScreeningPanel | `/pipeline-runs` stays analysis (bookmarks preserved); collection runs at `/collection-runs/:id`; unified `/runs` list. | 06 |
-| `/sources` dashboard route + `GET /api/projects/{id}/sources` | **Source intelligence**: per-project grouping of where articles came from, with trust tier/profile | **Crawl source management** (CRUD over `sources` table, `/api/sources`) | Keep `/sources` = source intelligence. Collection source management at `/collection/sources` with `/api/sources` API (no path clash with `/api/projects/{id}/sources`). | 03 / 06 |
-| `/dashboard` route | Opinion intelligence dashboard (`/api/projects/{id}/intelligence`) | Aggregate summary (`/api/dashboard/summary`) | Keep A's dashboard; B's collection counts move into a Collection panel. `/api/dashboard/summary` not ported as-is. | 06 |
+| `GET/POST /api/pipeline-runs[/{id}][/stop]` | Analysis-run list/detail/stop (+ `DELETE`) | Scrape-run list/detail/stop, carries source diagnostics + screenings | Keep A's routes for analysis. Collection gets `/api/collection-runs/...`. `GET /api/runs` lists both kinds, each with `kind`, `detail_path` and its own stop route; `GET /api/runs/lookup/{id}` resolves a bare id that may name either kind. | 03 / 06 ✅ |
+| `/pipeline-runs` dashboard route | Analysis Runs page | Scrape runs page + RelevanceScreeningPanel | `/pipeline-runs` stays analysis (bookmarks preserved); collection runs at `/collection-runs/:id`; unified `/runs` list; `/runs/:id` redirects or offers a choice when both kinds share the id (legacy strata-scraper `/pipeline-runs/<id>` links meant collection runs - see `docs/phase-reports/phase-06.md`). | 06 ✅ |
+| `/sources` dashboard route + `GET /api/projects/{id}/sources` | **Source intelligence**: per-project grouping of where articles came from, with trust tier/profile | **Crawl source management** (CRUD over `sources` table, `/api/sources`) | Keep `/sources` = source intelligence. Collection source management at `/collection/sources` with `/api/sources` API (no path clash with `/api/projects/{id}/sources`); both in the sidebar, gated by `articles.view` / `sources.view`. | 03 / 06 ✅ |
+| `/dashboard` route | Opinion intelligence dashboard (`/api/projects/{id}/intelligence`) | Aggregate summary (`/api/dashboard/summary`) | Keep A's dashboard; B's collection counts move into a Collection panel (`DashboardCollectionPanel.jsx`: worker health, last collection run, collected articles; hidden while collection is off and never used). `/api/dashboard/summary` not ported. | 06 ✅ |
 | `POST /api/projects/suggest` | LLM metadata suggestion | LLM metadata suggestion **+ fxtwitter handle check (outbound)** | Keep A's behavior; B's grounded version is `POST /api/projects/{id}/discovery/metadata` (online-only), fxtwitter behind `PROJECT_DISCOVERY_VERIFY_X_HANDLES`. | 04 |
 | relevance override | `POST /api/projects/{pid}/articles/{aid}/relevance-override` (by article id) | `POST /api/projects/{id}/articles/relevance-override` (by URL) | Keep A's article-id route; collection screening reuses `project_article_relevance`-style decisions keyed by article id. | 04 |
 | relevance screening implementation | `relevance_screening.py` screens analysis scope (`pipeline_run_article_screenings` per analysis run) | `relevance_screening.screen_run_articles` per scrape run, can unlink/delete in `enforce` | Reconcile into one module; collection screening limited to eligible web material, never touches document evidence or other projects' links. | 04 |
@@ -37,8 +37,8 @@ Legend: **A** = data-analysis only, **B** = strata-scraper only, **A+B** = both 
 | `projects` table | Analysis columns | Adds `repeat_*`, `next_run_at`, `ai_briefing_*`, `uses_default_sources`, embedding | Additive forward migrations onto A's `projects`. | 02 / 04 |
 | settings storage | `runtime_settings` (+history), `GET/PATCH /api/settings[/{key}]` | `app_settings`, `/api/settings/apify`, `/api/settings/screening` | Port B's keys into `runtime_settings`; keep `/api/settings`. | 04 |
 | Schema migrations | `0001_baseline` + 0002..0074 (gaps 0018, 0022, 0023) | Squashed `0001_baseline` + 0002..0013 | **A's lineage is canonical.** B's DDL re-expressed as new forward migrations from **0075**. B's version numbers never applied. | 02 |
-| LLM provider default | `ollama` (local) | `openai`/`deepseek` (hosted) | Unified default stays `ollama`; hosted providers for collection/discovery are a separate, explicit opt-in. | 04 / 06 |
-| i18n localStorage key | `strata.locale` | `strata.language` | Keep `strata.locale`. | 06 |
+| LLM provider default | `ollama` (local) | `openai`/`deepseek` (hosted) | Unified default stays `ollama`; hosted providers for collection/discovery are a separate, explicit opt-in (`DISCOVERY_LLM_PROVIDER`, which never moves analysis off `LLM_PROVIDER`). | 04 / 06 ✅ |
+| i18n localStorage key | `strata.locale` | `strata.language` | Keep `strata.locale`. | 06 ✅ |
 | Host ports | nginx 8213, adminer 8084 | nginx 8211, adminer 8083 | Unified: nginx **8313**, adminer **8184**. | 01 ✅ |
 
 ## 2. Permissions (RBAC)
@@ -62,14 +62,14 @@ Default grants follow B for the added keys (editor: sources.*, verify.view/run/r
 | Route | Source | Destination | Phase |
 |---|---|---|---|
 | `/login` | A+B | keep | — |
-| `/dashboard` | ⚠ | A's page | 06 |
+| `/dashboard` | ⚠ | A's page + Collection panel | 06 ✅ |
 | `/reports`, `/newspaper`, `/sunday-report` | A | keep | — |
-| `/articles`, `/articles/:id` | A (B has `/articles` list) | A's page; add origin filter (document/collected), provenance to collection run | 03 / 06 |
-| `/sources` | ⚠ | A's source intelligence | 06 |
+| `/articles`, `/articles/:id` | A (B has `/articles` list) | A's page; origin filter (document/collected) and badge, provenance to collection run, "Check claims in Under Scope" | 03 / 06 ✅ |
+| `/sources` | ⚠ | A's source intelligence | 06 ✅ |
 | `/sources`, `/sources/new`, `/sources/:id/edit` (B) | B | `/collection` (phase 03: feeds listed, added and unlinked per project on the Collection page; a standalone source editor for the other types follows in 04) | 03 / 04 |
 | `/actors`, `/incidents[/:key]`, `/map`, `/events` | A | keep | — |
-| `/pipeline-runs[/:runId]` | ⚠ | A's analysis runs; legacy B links documented as ambiguous | 06 |
-| (new) `/collection-runs/:runId`, `/runs` | — | collection run detail; combined runs list | 03 / 06 |
+| `/pipeline-runs[/:runId]` | ⚠ | A's analysis runs; legacy B links documented as ambiguous; the detail page names a collection run with the same id | 06 ✅ |
+| (new) `/collection-runs/:runId`, `/runs`, `/runs/:runId` | — | collection run detail; combined runs list; id lookup | 03 / 06 ✅ |
 | `/analysis` | A | keep | — |
 | `/projects`, `/projects/new`, `/:id/edit`, `/:id`, `/:id/topics`, `/:id/evidence`, idea comparisons | A (B: projects + discovery wizard) | A's pages; add discovery + collection sources/schedule panel | 04 |
 | `/workflow` | B | folded into project collection panel | 03 |
@@ -159,7 +159,7 @@ A's tables (see `backend/schema.sql` and `backend/migrations/0002..0074`) are ca
 | `storage/map-tiles/`, `geo-downloads/` | ✓ | — | keep |
 | `services/sources/default_sources.json` | — | default source pack | port (03/04) |
 | Models | bge-m3, mDeBERTa classifier, language detector, optional reranker, Ollama chat model, Tesseract eng+ara | bge-m3, optional reranker, hosted LLM | A's set |
-| Compose | db, adminer, backend, ollama, ollama-pull, frontend, nginx | db, adminer, backend (+ffmpeg), frontend, nginx | A's + optional `collector` worker profile (03/06) |
+| Compose | db, adminer, backend, ollama, ollama-pull, frontend, nginx | db, adminer, backend (+ffmpeg), frontend, nginx | A's + `collector` (profile `online`), `compose.offline.yaml` (no egress), healthchecks on every service, `STRATA_*` env/storage/ports; backend image with ffmpeg + local Under Scope extras (06 ✅, `docs/deployment.md`) |
 | Ports / volumes / project name | 8213/8084, `pgdata18`, `hf-cache`, `ollama-data` | 8211/8083, `pgdata`, `hf-cache` | `strata-unified`: 8313/8184, `unified-pgdata`, `unified-hf-cache`, `unified-ollama-data` |
 
 ## 9. Outbound network surface (B features that send data out)
@@ -168,9 +168,9 @@ Everything here is **off** in the default (document-only) configuration and only
 
 ## 10. Known issues found during inventory
 
-- B: no project-visibility check on `/api/articles`, `/api/articles/stats`, `/api/articles/export`, `/api/pipeline-runs`, `/stop`, `/scrape`, and every `/api/competitor/*` route. Must not be carried over.
+- B: no project-visibility check (closed in 02/05/06; 06 sweeps every GET route in `test_unified_access.py`) on `/api/articles`, `/api/articles/stats`, `/api/articles/export`, `/api/pipeline-runs`, `/stop`, `/scrape`, and every `/api/competitor/*` route. Must not be carried over.
 - Both: in-memory cancel sets/job registries assume a single backend process. The collection worker (03/04) uses DB-backed claims instead.
-- A: `OLLAMA_CHAT_MODEL` defaults disagree (`Qwen/Qwen3-8B` in config/.env.example vs `llama3.1` in compose `ollama-pull` fallback).
+- A: `OLLAMA_CHAT_MODEL` defaults disagree (still open after 06) (`Qwen/Qwen3-8B` in config/.env.example vs `llama3.1` in compose `ollama-pull` fallback).
 - A: `articles.import` permission is enforced only in the UI.
 
 ## 11. Status by phase
@@ -182,3 +182,4 @@ Everything here is **off** in the default (document-only) configuration and only
 | 03 RSS collection → analysis | `feature/phase-03-rss-workflow` | done - `docs/collection.md`. Feeds (`rss`/`web`) per project on `/collection`, `POST /api/collection-runs` queues, the `collector` worker (compose profile `online`, `backend/collector/`) claims and crawls, `/collection-runs/:id` shows per-source outcomes, the article page shows provenance. Analysis still starts from Analysis Runs. |
 | 04 collection operations | `feature/phase-04-collection-ops` | done - `docs/collection.md`, report `docs/phase-reports/phase-04.md`. Every strata-scraper source type in `SourceSpider` (each provider behind its own setting), `source_types.py` validation; worker-owned scheduling with an atomic due claim (`schedule.py`), one active run per project, worker heartbeats and `GET /api/collection/health`, stale-run recovery, retry of failed sources; collection relevance screening (observe/enforce/off) protecting human decisions, uploads, reviewed documents and evidence; AI News Collector as a run step (`services/news_collector/`, `/news-collector`); project discovery and the default source pack (opt-in), source diagnostics, `/collection/sources`. Scheduled reports stay independent. |
 | 05 competitors + Under Scope | `feature/phase-05-competitors-verification` | done - `docs/competitors.md`, `docs/under-scope.md`, report `docs/phase-reports/phase-05.md`. Collected articles as competitor evidence with origin/scope/review on every citation and independent-origin counts (`0080`); strata-scraper's online competitor workflow behind `COLLECTION_ENABLED` + `PROJECT_DISCOVERY_*`: website profile scrape, DB-backed discovery jobs, channels that become project-linked sources when validated, cultural analysis, study schedule (`0082`). Under Scope: `docs/under-scope.md`. Media and claim checks run locally (forensics, C2PA/EXIF, hashes, the projects' own articles, the configured LLM); every external provider needs the master switch, its own setting and the check's explicit opt-in, and each check records which providers got what. Visibility: owner, project members, reviewers (`verify.review`). |
+| 06 unified dashboard + deployment | `feature/phase-06-dashboard-deployment` | done - `docs/deployment.md`, report `docs/phase-reports/phase-06.md`. Project visibility on every unscoped article/run route (a sweep test over every GET route), article origin filter, unified Runs (`/api/runs`, `/runs`, `/runs/:id` for ids both kinds share; `/pipeline-runs` stays analysis), permission-gated navigation and routes, `/collection/sources` beside `/sources`, dashboard Collection panel, competitor study schedule UI, article → Under Scope claim check; outbound audit (document-named competitors kept out of bulk channel search, `DISCOVERY_LLM_PROVIDER`, redirect/credential hardening); `compose.offline.yaml` (no egress), healthchecks for every service, `STRATA_*` env/storage/ports, collector image with its crawler and prompts, Under Scope local extras + ffmpeg in the backend image, `scripts/provision_models.py`. Both configurations accepted on disposable stacks (36/36 each); a real local-model run awaits a normal connection. |

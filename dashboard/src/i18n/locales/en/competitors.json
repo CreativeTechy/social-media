@@ -566,6 +566,7 @@
       "benefits": "Benefits",
       "challenges": "Challenges",
       "insights": "Insights"
-    }
+    },
+    "scheduleOffNote": "Online collection is off: the schedule is saved but only runs once an administrator enables collection and a collector worker is running."
   }
 }

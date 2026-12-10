@@ -1,6 +1,25 @@
 # Compose project name: fixes the container/network/volume prefix so this
 # stack never shares state with a data-analysis or strata-scraper deployment
 # on the same host, whatever directory it is checked out in.
+#
+# Two configurations, both from this file (docs/deployment.md):
+#   document-only (default)  podman compose -f compose.yaml -f compose.offline.yaml up -d
+#                            db/backend/ollama sit on an internal network with
+#                            no route out; models are provisioned beforehand.
+#   online collection        COLLECTION_ENABLED=true in the env file, then
+#                            podman compose --profile online up -d
+#                            (backend/.env.online.example).
+# A plain `podman compose up -d` is the document-only app without the network
+# lock-down - what a development checkout usually runs.
+#
+# Per-deployment knobs, read from the shell or a top-level .env (never from
+# backend/.env, which only the containers read):
+#   STRATA_ENV_FILE      env file for db/backend/collector (./backend/.env)
+#   STRATA_STORAGE_DIR   uploads, prompts, map tiles, reports (./storage)
+#   STRATA_HTTP_PORT     public port of the app (8313)
+#   STRATA_ADMINER_PORT  Adminer (8184); bound to 127.0.0.1 only
+# so a second stack (a staging copy, an acceptance run) can run from the same
+# checkout with `-p <other name>` and its own env file, storage and ports.
 name: strata-unified
 
 services:
@@ -11,7 +30,7 @@ services:
     # string out of them - so the credentials are defined in one place. Postgres
     # ignores the rest of that file.
     env_file:
-      - ./backend/.env
+      - ${STRATA_ENV_FILE:-./backend/.env}
     # The 18+ image keeps its data in a major-versioned subdirectory
     # (/var/lib/postgresql/18/docker), so the volume mounts the parent - not
     # /var/lib/postgresql/data as it did for 16. The volume names carry a
@@ -43,37 +62,53 @@ services:
     environment:
       ADMINER_DEFAULT_SERVER: db
     ports:
-      - "8184:8080"
+      - "127.0.0.1:${STRATA_ADMINER_PORT:-8184}:8080"
     restart: unless-stopped
 
   backend:
     build:
       context: ./backend
       dockerfile: Containerfile
+      # See backend/Containerfile. The backend never carries the crawler;
+      # Under Scope's local extras are in by default, yt-dlp is not.
+      args:
+        INSTALL_VERIFY_EXTRAS: ${STRATA_INSTALL_VERIFY_EXTRAS:-true}
+        INSTALL_YTDLP: ${STRATA_INSTALL_YTDLP:-false}
+        TORCH_INDEX_URL: ${STRATA_TORCH_INDEX_URL-https://download.pytorch.org/whl/cpu}
     env_file:
-      - ./backend/.env
+      - ${STRATA_ENV_FILE:-./backend/.env}
     # Runs migrate.py on startup, so it must not start until db is healthy.
     depends_on:
       db:
         condition: service_healthy
     expose:
       - "8000"
+    # /api/health answers once migrations ran and the database is reachable.
+    # start_period covers a first start's migrations on a fresh volume.
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 120s
     # storage/ is shared with nginx (storage/map-tiles below), so it takes the
     # shared SELinux label :z - a private :Z here would relabel map-tiles for
     # this container only and nginx could no longer read it. Writable as is in
     # rootless Podman: the container's root maps to the host user who owns
     # the checkout.
     volumes:
-      - ./storage:/app/storage:z
+      - ${STRATA_STORAGE_DIR:-./storage}:/app/storage:z
       - unified-hf-cache:/root/.cache/huggingface
     restart: unless-stopped
 
   # Online collection worker (integration phase 03+). Opt-in twice: it is in
   # the `online` profile, so a plain `podman compose up` never starts it, and
-  # it refuses to run unless backend/.env sets COLLECTION_ENABLED=true. Start
+  # it refuses to run unless the env file sets COLLECTION_ENABLED=true. Start
   # it with `podman compose --profile online up -d collector`. It claims
   # queued collection runs from Postgres and crawls each in a subprocess; it
-  # needs no port and no access to storage/ (uploads never reach it).
+  # needs no port and no access to storage/ (uploads never reach it). Healthy
+  # while it beats in collection_workers (collector/healthcheck.py); it waits
+  # for a healthy backend so the schema is migrated before it polls.
   collector:
     profiles: ["online"]
     build:
@@ -81,14 +116,27 @@ services:
       dockerfile: Containerfile
       args:
         INSTALL_COLLECTOR: "true"
+        INSTALL_VERIFY_EXTRAS: "false"
+        TORCH_INDEX_URL: ${STRATA_TORCH_INDEX_URL-https://download.pytorch.org/whl/cpu}
     env_file:
-      - ./backend/.env
+      - ${STRATA_ENV_FILE:-./backend/.env}
     depends_on:
       db:
         condition: service_healthy
       backend:
-        condition: service_started
+        condition: service_healthy
     command: ["python", "-m", "collector.worker"]
+    # Prompts only, read-only: the News Collector step runs in this worker
+    # and loads its system prompts from storage/prompts (without them it
+    # refuses to run). Uploads and the rest of storage/ never reach it.
+    volumes:
+      - ${STRATA_STORAGE_DIR:-./storage}/prompts:/app/storage/prompts:ro,z
+    healthcheck:
+      test: ["CMD", "python", "-m", "collector.healthcheck"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
     restart: unless-stopped
 
   # The local LLM every AI feature runs against by default. Set
@@ -111,14 +159,14 @@ services:
       retries: 30
     restart: unless-stopped
 
-  # One-shot: pulls OLLAMA_CHAT_MODEL (backend/.env, default llama3.1) into
+  # One-shot: pulls OLLAMA_CHAT_MODEL (the env file's, default llama3.1) into
   # the `unified-ollama-data` volume once the server is healthy, then exits. Re-run
   # via `podman compose up ollama-pull` after changing the model -
   # already-pulled models are a no-op.
   ollama-pull:
     image: docker.io/ollama/ollama:latest
     env_file:
-      - ./backend/.env
+      - ${STRATA_ENV_FILE:-./backend/.env}
     environment:
       - OLLAMA_HOST=http://ollama:11434
     depends_on:
@@ -136,6 +184,11 @@ services:
         VITE_API_TARGET: ${VITE_API_TARGET:-}
     expose:
       - "80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
     restart: unless-stopped
 
   nginx:
@@ -143,17 +196,26 @@ services:
       context: ./nginx
       dockerfile: Containerfile
     depends_on:
-      - backend
-      - frontend
+      backend:
+        condition: service_healthy
+      frontend:
+        condition: service_started
     ports:
-      - "8313:80"
+      - "${STRATA_HTTP_PORT:-8313}:80"
+    # /healthz is answered by nginx itself (nginx/default.conf); the backend's
+    # own health is the backend service's check above.
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
     # Offline basemap tiles for the news map (dashboard /map) - see
     # nginx/default.conf's /map-tiles/ location. Optional: without a
     # .pmtiles file here the map falls back to the bundled country outlines.
     # The directory itself must exist (Podman does not create a missing bind
     # source); it ships in the repo with a .gitkeep. Shared :z, see backend.
     volumes:
-      - ./storage/map-tiles:/srv/map-tiles:ro,z
+      - ${STRATA_STORAGE_DIR:-./storage}/map-tiles:/srv/map-tiles:ro,z
     restart: unless-stopped
 
 volumes:

@@ -36,3 +36,56 @@ def ensure_project_visible(project_id: int, user: dict) -> None:
         return
     if int(project_id) not in set(list_project_ids_for_user(user["id"])):
         raise HTTPException(status_code=404, detail="Project not found.")
+
+
+# --- Articles ---------------------------------------------------------------
+# An article is visible through any project it is linked to (article_projects).
+# One with no project link at all is visible to full access only. These back
+# the article routes that take no project_id (the unscoped list/export, an
+# article's analysis, re-analysis), which before phase 06 answered for every
+# project regardless of the caller's links.
+
+def article_visible(article_id: int, user: dict) -> bool:
+    import db
+
+    visible = visible_project_ids_or_none(user)
+    if visible is None:
+        return True
+    if not visible:
+        return False
+    row = db.fetch_one(
+        "select 1 from article_projects where article_id = %s and project_id = any(%s) limit 1",
+        (int(article_id), [int(p) for p in visible]),
+    )
+    return bool(row)
+
+
+def ensure_article_visible(article_id: int, user: dict) -> None:
+    if not article_visible(article_id, user):
+        raise HTTPException(status_code=404, detail="Article not found.")
+
+
+def visible_article_ids(user: dict) -> list[int] | None:
+    """Every article id in the caller's visible projects; None = no
+    restriction (full access)."""
+    import db
+
+    visible = visible_project_ids_or_none(user)
+    if visible is None:
+        return None
+    if not visible:
+        return []
+    rows = db.fetch_all(
+        "select distinct article_id from article_projects where project_id = any(%s)",
+        ([int(p) for p in visible],),
+    ) or []
+    return [int(row["article_id"]) for row in rows]
+
+
+def filter_visible_article_ids(user: dict, article_ids) -> list[int]:
+    ids = [int(i) for i in article_ids]
+    allowed = visible_article_ids(user)
+    if allowed is None:
+        return ids
+    allowed_set = set(allowed)
+    return [i for i in ids if i in allowed_set]

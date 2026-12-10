@@ -70,6 +70,8 @@ def reddit_oauth_request_url(url: str) -> str | None:
     """A stored reddit.com URL as the matching oauth.reddit.com API path (no
     `.json`: the OAuth API answers JSON based on the Authorization header)."""
     parsed = urlparse(url or "")
+    if not _is_reddit_url(parsed):
+        return None
     path = (parsed.path or "").rstrip("/")
     if not path:
         return None
@@ -80,7 +82,10 @@ def reddit_oauth_request_url(url: str) -> str | None:
 
 
 def reddit_oauth_comments_url(permalink: str) -> str | None:
-    return f"{REDDIT_OAUTH_API_BASE}{permalink}" if permalink else None
+    # A permalink is a path; anything else ("@host", "//host") is refused.
+    if not permalink or not str(permalink).startswith("/") or str(permalink).startswith("//"):
+        return None
+    return f"{REDDIT_OAUTH_API_BASE}{permalink}"
 
 
 def reddit_oauth_headers(token: str | None) -> dict:
@@ -89,10 +94,21 @@ def reddit_oauth_headers(token: str | None) -> dict:
 
 # --- Reddit -------------------------------------------------------------------
 
+def _is_reddit_url(parsed) -> bool:
+    """Only a reddit.com URL with an absolute path may be re-based onto a
+    Reddit host - the OAuth variant carries the bearer token, and a stored
+    value written around source_types.prepare() (an import, direct SQL) such
+    as "@evil.example/x" would otherwise become https://oauth.reddit.com@evil.example/x."""
+    host = (parsed.hostname or "").lower()
+    return (host == "reddit.com" or host.endswith(".reddit.com")) and (parsed.path or "").startswith("/")
+
+
 def reddit_fetch_url(url: str) -> str | None:
     """A stored reddit.com URL (subreddit/user/search) as its public `.json`
     listing endpoint."""
     parsed = urlparse(url or "")
+    if not _is_reddit_url(parsed):
+        return None
     path = (parsed.path or "").rstrip("/")
     if not path:
         return None

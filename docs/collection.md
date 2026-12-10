@@ -17,7 +17,12 @@ on, how a collection run works, and what it guarantees.
 
    The `collector` image is the backend image built with
    `INSTALL_COLLECTOR=true` (adds `requirements-collector.txt`: Scrapy and
-   trafilatura). The backend image itself never gets the crawl stack.
+   trafilatura). The backend image itself never gets the crawl stack. (Before
+   phase 06 the Containerfile ignored that build arg, so the collector image
+   had no Scrapy.) The collector waits for a healthy backend, mounts only
+   `storage/prompts` (read-only, for the News Collector step), and its
+   container healthcheck is `python -m collector.healthcheck` (below). The
+   whole online configuration is in `docs/deployment.md`.
 
 Outside containers: `pip install -r backend/requirements-collector.txt`, then
 from `backend/`: `python -m collector.worker` (or `--once` to process one
@@ -197,7 +202,10 @@ active run with `started: false`.
 page) reports `disabled` (`COLLECTION_ENABLED` off), `no_worker` (on, but no
 worker has beaten within `COLLECTOR_WORKER_STALE_SECONDS`), `degraded` (a run
 stopped heart-beating) or `ok`, with the queue counts and the next scheduled
-run. Workers register in `collection_workers` and beat while idle too. A run
+run. Workers register in `collection_workers` and beat while idle too. The
+collector container's own healthcheck (`collector/healthcheck.py`) reads the
+same rows: healthy while a worker from its hostname beat recently (or, while
+crawling, its run did). A run
 belonging to a project the caller cannot see is never named.
 
 **Retry.** A `failed`, `partial` or `cancelled` run has *Retry failed sources*

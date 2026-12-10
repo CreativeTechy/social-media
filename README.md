@@ -285,6 +285,16 @@ Both providers read the repo-root `.env` (if present) for `${...}`
 interpolation in `compose.yaml` (`VITE_API_TARGET`). The services themselves
 read `backend/.env` via `env_file`.
 
+### Configurations
+
+There are two supported setups, both from `compose.yaml`. **Document-only**
+(the default, network-locked with `compose.offline.yaml` after provisioning
+the models) and **online collection** (`--profile online`, which adds the
+`collector` worker). `docs/deployment.md` covers each one, plus the `STRATA_*`
+variables that run a second stack from the same checkout on its own ports,
+env file and storage, the image build switches and every service's
+healthcheck.
+
 ### First run
 
 ```bash
@@ -301,8 +311,9 @@ podman compose up --build -d
   migration tooling (phase 07), never by mounting a legacy volume.
 - `backend` runs the FastAPI API and starts once `db` reports healthy
 - `frontend` builds the React dashboard
-- `nginx` exposes the public app on port 8313
-- `adminer` provides a database UI on port 8184
+- `nginx` exposes the public app on port 8313 (`STRATA_HTTP_PORT`) once the
+  backend's healthcheck passes
+- `adminer` provides a database UI on `127.0.0.1:8184` (`STRATA_ADMINER_PORT`)
 - `ollama` runs the local LLM, with a one-shot `ollama-pull` job that fetches
   `OLLAMA_CHAT_MODEL` once the server is healthy (several GB on the first
   run). To skip it, for example when `OLLAMA_CHAT_BASE_URL` points at a remote

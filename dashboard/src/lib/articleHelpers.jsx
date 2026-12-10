@@ -5,6 +5,8 @@
 
 export const SENTIMENTS = ['all', 'positive', 'negative', 'neutral', 'mixed'];
 export const ARTICLE_STATUSES = ['all', 'assessed', 'pending', 'failed', 'not_assessed'];
+// GET /api/articles' `origin` filter: how an article first arrived.
+export const ARTICLE_ORIGINS = ['document', 'collected'];
 
 export function sentimentBadgeState(article = {}) {
   const analysisStatus = String(article.analysis_status || '').toLowerCase();

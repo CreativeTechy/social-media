@@ -139,5 +139,9 @@
     "natural_disaster": "كارثة طبيعية",
     "infrastructure_accident": "حادث / عطل في البنية التحتية",
     "other": "حدث آخر"
+  },
+  "accessDenied": {
+    "title": "الوصول مرفوض",
+    "body": "ليست لديك صلاحية عرض هذه الصفحة."
   }
 }

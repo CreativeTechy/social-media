@@ -195,5 +195,50 @@
       "savedExclude": "تم الحفظ. المقال مُستبعَد الآن من لوحات المعلومات والأدلة، وستعكس تشغيلات التحليل القادمة ذلك أيضًا.",
       "saveFailed": "تعذّر حفظ تجاوز مدى الصلة."
     }
+  },
+  "unifiedRuns": {
+    "title": "عمليات التشغيل",
+    "subtitle": "عمليات التحليل والجمع معًا. يفتح كل صف صفحة نوعه.",
+    "startAnalysis": "عمليات التحليل",
+    "startCollection": "الجمع",
+    "kindFilter": "نوع العملية",
+    "allKinds": "كل الأنواع",
+    "kinds": {
+      "analysis": "تحليل",
+      "collection": "جمع"
+    },
+    "projectFilter": "المشروع",
+    "allProjects": "كل المشاريع",
+    "empty": "لا توجد عمليات تشغيل بعد.",
+    "loadFailed": "تعذّر تحميل عمليات التشغيل.",
+    "stopFailed": "تعذّر إيقاف العملية.",
+    "scheduled": "مجدولة",
+    "runId": "المعرّف {{id}}",
+    "stopAria": "إيقاف عملية {{kind}} للمشروع {{project}}",
+    "status": {
+      "queued": "في الانتظار",
+      "running": "قيد التشغيل",
+      "success": "مكتملة",
+      "partial": "جزئية",
+      "failed": "فشلت",
+      "cancelled": "ملغاة"
+    },
+    "counts": {
+      "analysis": "{{selected}} محددة · {{analyzed}} محللة · {{failed}} فاشلة",
+      "collection": "{{sources}} مصادر ({{failed}} فاشلة) · {{created}} مقالات جديدة · {{linked}} مرتبطة"
+    },
+    "sameIdCollection": "توجد عملية جمع بالمعرّف نفسه. كانت روابط strata-scraper القديمة إلى ‎/pipeline-runs/‎ تعني عمليات الجمع؛ تعرض هذه الصفحة عملية التحليل.",
+    "lookup": {
+      "loading": "جارٍ البحث عن العملية…",
+      "ambiguousTitle": "عمليتان بالمعرّف نفسه",
+      "ambiguousBody": "لعملية تحليل وعملية جمع المعرّف نفسه. اختر العملية التي تقصدها.",
+      "notFoundTitle": "العملية غير موجودة",
+      "notFoundBody": "لا توجد عملية تحليل أو جمع يمكنك رؤيتها بهذا المعرّف.",
+      "back": "كل العمليات",
+      "open": {
+        "analysis": "فتح عملية التحليل",
+        "collection": "فتح عملية الجمع"
+      }
+    }
   }
 }

@@ -780,18 +780,34 @@ def discover_accounts_bulk(
     project_id: int,
     background_tasks: BackgroundTasks,
     locale: str | None = None,
+    payload: dict | None = None,
     user: dict = Depends(require_permission("competitors.analyze")),
     accept_language: str | None = Header(default=None),
 ):
     """Find channels for every tracked competitor that has none yet, as a
     background job - LLM/search calls are spent only on companies the user
-    chose to track."""
+    chose to track.
+
+    A competitor named by the analysis of uploaded documents
+    (`discovery_source = 'document'`) is left out unless the request lists
+    its id in `competitor_ids` (phase 06): its name and website came out of
+    private material, and searching the web for them is a choice a person
+    makes, not a side effect of a bulk button. Even then its website stays
+    pending until confirmed."""
     _require_collection()
     _project_or_404(project_id, user)
+    raw_ids = (payload or {}).get("competitor_ids")
+    try:
+        chosen = {int(i) for i in raw_ids} if isinstance(raw_ids, list) else set()
+    except (TypeError, ValueError):
+        raise HTTPException(status_code=400, detail="competitor_ids must be integers.")
     targets = [
-        {"id": c["id"], "name": c["name"], "website": c.get("website")}
+        {"id": c["id"], "name": c["name"], "website": c.get("website"),
+         "discovery_source": c.get("discovery_source")}
         for c in competitors_store.competitor_overview(project_id)
         if c["status"] == "tracked" and not c.get("account_count")
+        and (not chosen or int(c["id"]) in chosen)
+        and (c.get("discovery_source") != "document" or int(c["id"]) in chosen)
     ]
     if not targets:
         return {"run": None, "run_id": None, "status": "success", "message": "no_targets"}
@@ -822,6 +838,7 @@ def discover_competitor_accounts(
     found = competitor_discovery.discover_accounts(
         competitor["name"], competitor.get("website"), validate_countries(profile.get("target_countries")),
         locale=_request_locale(locale, accept_language), arabic_name=arabic,
+        website_confirmed=competitor.get("discovery_source") != "document",
     )
     link = _may_link_sources(user)
     for account in found:

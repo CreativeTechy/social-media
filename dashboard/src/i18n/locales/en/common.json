@@ -135,5 +135,9 @@
     "natural_disaster": "Natural disaster",
     "infrastructure_accident": "Accident / infrastructure failure",
     "other": "Other event"
+  },
+  "accessDenied": {
+    "title": "Access denied",
+    "body": "You don't have permission to view this page."
   }
 }

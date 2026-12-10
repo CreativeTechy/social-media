@@ -159,7 +159,7 @@ class AnalysisErrorsTests(AnalysisRoutesTestCase):
         with patch("main.list_analysis_errors", return_value=page) as mock_list:
             resp = self.client.get("/api/articles/analysis-errors?limit=10&offset=5")
         self.assertEqual(resp.json(), page)
-        mock_list.assert_called_once_with(project_id=None, limit=10, offset=5)
+        mock_list.assert_called_once_with(project_id=None, limit=10, offset=5, project_ids=None)
 
 
 class ProjectIdeaClustersTests(AnalysisRoutesTestCase):

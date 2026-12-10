@@ -7,6 +7,7 @@ import {
 } from '../../lib/articleHelpers.jsx';
 import { useDemographicLabels } from '../../lib/demographicLabels.js';
 import CertaintyBadge from './CertaintyBadge.jsx';
+import OriginBadge from './OriginBadge.jsx';
 import ArticleTranslation from './ArticleTranslation.jsx';
 import { useTranslatedTexts } from '../../i18n/useTranslatedTexts.js';
 import { formatDate, formatDateTime, formatNumber, formatLanguageName } from '../../lib/i18nFormat.js';
@@ -76,6 +77,7 @@ export default function ArticleCard({ article, search, index, isRefreshing, onSh
             {sentimentLabel(t, sentimentState)}
           </span>
           <CertaintyBadge certainty={article.certainty} />
+          <OriginBadge origin={article.origin} />
         </div>
         <div className="article-header-actions">
           <span className="article-card-id" dir="ltr">#{article.id}</span>

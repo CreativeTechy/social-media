@@ -117,7 +117,7 @@ def detect_image(path: Path, provider: str | None) -> dict | None:
     try:
         return _PROVIDERS[provider](path)
     except requests.RequestException as exc:
-        logger.warning("Detector %s failed: %s", provider, exc)
+        logger.warning("Detector %s failed: %s", provider, exc.__class__.__name__)
         return _result(provider, error=f"Request failed: {exc.__class__.__name__}")
 
 

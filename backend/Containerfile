@@ -5,6 +5,27 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app/backend
 
+# Build switches (compose.yaml passes them; see docs/deployment.md):
+#   INSTALL_COLLECTOR      requirements-collector.txt (scrapy, Google News
+#                          decoding) - the `collector` service sets it true;
+#                          the document-only backend never carries a crawler.
+#   INSTALL_VERIFY_EXTRAS  Under Scope's local extras (c2pa-python,
+#                          trafilatura) and ffmpeg/ffprobe for video keyframes.
+#                          All local; on by default.
+#   INSTALL_YTDLP          yt-dlp for Under Scope video links. Off by default:
+#                          it only ever runs against the network, behind
+#                          VERIFY_EXTERNAL_PROVIDERS_ENABLED and an opt-in.
+#   TORCH_INDEX_URL        where torch (pulled in by sentence-transformers)
+#                          comes from. Defaults to the CPU-only wheels: PyPI's
+#                          default Linux torch bundles ~3 GB of CUDA libraries
+#                          the CPU-only default config (EMBEDDING_DEVICE=cpu)
+#                          never loads. Set it empty for PyPI's build, or to a
+#                          CUDA index for a GPU host.
+ARG INSTALL_COLLECTOR=false
+ARG INSTALL_VERIFY_EXTRAS=true
+ARG INSTALL_YTDLP=false
+ARG TORCH_INDEX_URL=https://download.pytorch.org/whl/cpu
+
 # Build deps cover psycopg and the document-extraction stack's native
 # dependencies. tesseract-ocr(-eng, -ara) backs pytesseract for the OCR
 # extraction path (scanned PDFs, images) - pytesseract itself is just a

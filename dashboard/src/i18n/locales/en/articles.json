@@ -292,7 +292,9 @@
     "marketReport": "Market report",
     "marketReportHint": "A market or price data report - not counted in the dashboard's sentiment figures.",
     "povSentimentLabel": "From {{name}}'s view:",
-    "marketReportCountedHint": "A market or price data report - counted in the dashboard's sentiment figures under its own label (Settings: market reports included)."
+    "marketReportCountedHint": "A market or price data report - counted in the dashboard's sentiment figures under its own label (Settings: market reports included).",
+    "checkClaims": "Check claims in Under Scope",
+    "checkClaimsTitle": "Open Under Scope's claim check with this article's summary. You can edit it before anything runs."
   },
   "topic": {
     "kicker": "Topic insights",
@@ -554,6 +556,19 @@
       "manual_article_field_not_text": "“{{field}}” must be text.",
       "manual_article_field_too_long": "“{{field}}” is longer than {{limit}} characters.",
       "manual_article_invalid_url": "“{{field}}” must be a full address starting with http:// or https://."
+    }
+  },
+  "origin": {
+    "label": "Origin",
+    "filterAriaLabel": "Filter by how articles arrived",
+    "all": "All origins",
+    "values": {
+      "document": "Uploaded document",
+      "collected": "Collected online"
+    },
+    "hints": {
+      "document": "First arrived through an uploaded or imported document",
+      "collected": "First arrived through online collection"
     }
   }
 }
