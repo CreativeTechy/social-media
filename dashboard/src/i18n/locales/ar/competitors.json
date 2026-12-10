@@ -760,5 +760,95 @@
       "insights": "رؤى"
     },
     "scheduleOffNote": "الجمع عبر الإنترنت متوقف: يُحفظ الجدول لكنه لا يعمل إلا بعد أن يفعّل المسؤول الجمع ويعمل عامل الجمع."
-  }
+  },
+  "platforms": {
+    "rss": "RSS",
+    "web": "الويب",
+    "hashtag": "وسم",
+    "keyword": "كلمة مفتاحية",
+    "username": "حساب إكس",
+    "tweet": "منشور واحد",
+    "reddit": "ريديت",
+    "telegram": "تيليغرام",
+    "linkedin": "لينكدإن",
+    "threads": "ثريدز",
+    "facebook": "فيسبوك",
+    "instagram": "إنستغرام",
+    "x": "إكس",
+    "blog": "المدونة",
+    "news": "الأخبار",
+    "social": "التواصل الاجتماعي",
+    "unknown": "غير معروف"
+  },
+  "sourceKinds": {
+    "reddit": {
+      "subreddit": "مجتمع (Subreddit)",
+      "user": "مستخدم / ملف شخصي",
+      "search": "كلمة مفتاحية / بحث"
+    },
+    "linkedin": {
+      "company": "صفحة شركة",
+      "profile": "ملف شخصي",
+      "search": "بحث بكلمة مفتاحية / وسم"
+    },
+    "threads": {
+      "profile": "ملف شخصي",
+      "search": "كلمة مفتاحية / بحث"
+    },
+    "facebook": {
+      "page": "صفحة",
+      "group": "مجموعة",
+      "profile": "ملف شخصي",
+      "search": "كلمة مفتاحية / بحث"
+    },
+    "instagram": {
+      "profile": "ملف شخصي",
+      "hashtag": "وسم",
+      "search": "كلمة مفتاحية / بحث"
+    }
+  },
+  "placeholders": {
+    "term": {
+      "hashtag": "الوسم بدون # (مثل EVSummit)",
+      "username": "حساب إكس بدون @ (مثل elonmusk)",
+      "keyword": "كلمة مفتاحية أو عبارة (مثل السيارات الكهربائية)"
+    },
+    "url": {
+      "reddit": "r/subreddit أو u/username أو عبارة بحث أو رابط reddit.com",
+      "telegram": "‎@channelname أو channelname أو https://t.me/channelname",
+      "linkedin": "المعرّف المختصر للشركة أو الملف الشخصي، أو عبارة بحث، أو رابط linkedin.com",
+      "tweet": "رابط التغريدة الكامل (مثل https://x.com/elonmusk/status/1234567890)",
+      "threads": "اسم المستخدم (بدون @)، أو عبارة بحث، أو رابط threads.com",
+      "facebook": "المعرّف المختصر للصفحة أو المجموعة أو الملف الشخصي، أو عبارة بحث، أو رابط facebook.com",
+      "instagram": "اسم المستخدم (بدون @)، أو وسم، أو عبارة بحث، أو رابط instagram.com"
+    },
+    "value": "القيمة"
+  },
+  "sourceEditor": {
+    "chooseType": "اختر نوع المصدر",
+    "kindLabel": "نوع مصدر {{platform}}",
+    "aliases": {
+      "label": "أسماء أخرى",
+      "placeholder": "مثل: قهوة يونس، Younes Bros",
+      "saved": "تم الحفظ",
+      "hint": "افصل بينها بفواصل. المقالات التي تذكر أيًّا منها تُحتسب دليلًا على هذا المنافس."
+    },
+    "displayNamePlaceholder": "الاسم المعروض (اختياري)",
+    "competitorName": "اسم المنافس",
+    "competitorNamePlaceholder": "شركة أكمي",
+    "website": "الموقع الإلكتروني",
+    "description": "الوصف",
+    "descriptionPlaceholder": "ما الذي يفعلونه، باختصار",
+    "sources": "المصادر",
+    "sourcesHint": "اختياري — أضفها الآن أو لاحقًا",
+    "removeSource": "إزالة المصدر",
+    "addAnotherSource": "إضافة مصدر آخر",
+    "addCompetitor": "إضافة منافس",
+    "errors": {
+      "nameRequired": "اسم المنافس مطلوب.",
+      "valueRequired": "أدخل قيمة.",
+      "invalidUrl": "أدخل رابطًا صالحًا."
+    }
+  },
+  "optional": "اختياري"
 }

@@ -46,7 +46,9 @@
     "openNavigation": "Open navigation",
     "closeNavigation": "Close navigation",
     "expandNavigation": "Expand navigation",
-    "collapseNavigation": "Collapse navigation"
+    "collapseNavigation": "Collapse navigation",
+    "saving": "Saving…",
+    "continue": "Continue"
   },
   "status": {
     "loading": "Loading…",
@@ -139,5 +141,11 @@
   "accessDenied": {
     "title": "Access denied",
     "body": "You don't have permission to view this page."
+  },
+  "competitorStages": {
+    "fetchWebsite": "Fetching your website",
+    "extractText": "Extracting page text",
+    "readPositioning": "Reading how you position yourself",
+    "writeContext": "Writing your market context"
   }
 }

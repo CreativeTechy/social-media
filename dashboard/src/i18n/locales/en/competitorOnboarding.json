@@ -1,0 +1,258 @@
+{
+  "page": {
+    "title": "New competitor study",
+    "intro": "Strata reads your website to understand your market, then lets you add competitors yourself — sources you enter are trusted right away. AI suggestions are available if you want a head start, but nothing about tracking a competitor requires them."
+  },
+  "steps": {
+    "business": "Your business",
+    "marketContext": "Market context",
+    "culturalAnalysis": "Cultural analysis",
+    "competitors": "Competitors",
+    "channels": "Channels",
+    "schedule": "Schedule",
+    "backTo": "Back to {{step}}",
+    "documents": "Documents"
+  },
+  "stages": {
+    "discovery": {
+      "compareProfile": "Comparing your profile against the market",
+      "nameCandidates": "Naming candidate competitors",
+      "filterDuplicates": "Filtering out duplicates and unlikely matches",
+      "rankBySize": "Ranking them by size"
+    },
+    "cultural": {
+      "readContext": "Reading your market context",
+      "weighFit": "Weighing cultural fit against your target countries",
+      "workOutFactors": "Working out benefits, difficulties, and success factors",
+      "writeSummary": "Writing the summary"
+    },
+    "channels": {
+      "checkFeeds": "Checking each competitor’s site for a feed",
+      "searchAccounts": "Searching the web for their real accounts and hashtags",
+      "askModel": "Asking the model for X, LinkedIn, Threads, Facebook, and Instagram accounts, hashtags, and keywords to monitor",
+      "searchReviews": "Searching for review and discussion pages",
+      "linkSources": "Linking valid channels as sources"
+    }
+  },
+  "discoveryLog": {
+    "stillWorking": " (still working, {{duration}})",
+    "website": {
+      "reachable": "reachable",
+      "unreachable": "unreachable"
+    },
+    "events": {
+      "searchingMarket": "Searching the web for real competitors ({{count}} queries)…",
+      "searchFallback": "Search returned nothing usable; using the model’s own knowledge.",
+      "groundedCandidates": "Collected {{count}} search results to ground the candidate list.",
+      "askingSplit": "Asking for {{local}} local and {{global}} large competitors…",
+      "askingCandidates": "Asking the model for competitor candidates…",
+      "retryingWithoutCountry": "No in-country candidates were found; retrying without the country restriction…",
+      "checkingCandidates": "The model suggested {{count}} candidates; checking each one…",
+      "countryFallback": "No candidate passed the country filter; keeping the unfiltered list for review.",
+      "checkingWebsite": "{{name}}: checking whether {{url}} is reachable…",
+      "websiteStatus": "{{name}}: the website is {{status}}.",
+      "searchingOfficialSite": "{{name}}: searching for the official website…",
+      "searchingOfficialSiteFallback": "{{name}}: trying another search provider…",
+      "foundSearchResults": "{{name}}: found {{count}} search results.",
+      "rejectedNoWebsite": "{{name}}: rejected because no reachable website was found.",
+      "rejectedUncorroborated": "{{name}}: rejected because the company could not be corroborated.",
+      "accepted": "{{name}}: accepted.",
+      "checkingFeed": "{{name}}: checking the website for a feed…",
+      "foundFeed": "{{name}}: found the feed {{url}}.",
+      "searchingAccounts": "{{name}}: searching the web for real accounts and hashtags…",
+      "accountSearchFallback": "{{name}}: search returned nothing usable; using the model’s own knowledge.",
+      "groundedChannels": "{{name}}: found {{count}} search results to ground channel discovery.",
+      "searchingReviews": "{{name}}: searching for review and discussion pages…",
+      "foundReviews": "{{name}}: found {{count}} matching review or discussion pages.",
+      "noReviews": "{{name}}: no matching review or discussion pages were found.",
+      "askingChannels": "{{name}}: asking the model for channels…",
+      "droppedX": "{{name}}: dropped {{count}} X handles that did not resolve.",
+      "droppedRegion": "{{name}}: dropped {{count}} channels outside the target region.",
+      "foundChannels": "{{name}}: found {{count}} channels."
+    }
+  },
+  "listEditor": {
+    "remove": "Remove {{item}}"
+  },
+  "countryPicker": {
+    "searchPlaceholder": "Search countries…",
+    "remove": "Remove {{country}}"
+  },
+  "study": {
+    "name": "Study name",
+    "nameHint": "defaults to your business name",
+    "namePlaceholder": "Q3 competitor study",
+    "defaultName": "{{name}} - competitor study",
+    "untitled": "Untitled competitor study"
+  },
+  "business": {
+    "title": "Tell us about your business",
+    "hint": "The website matters most — we read it to work out which market you are in and how you position yourself. Everything after this is judged against that, so a real site gives much better competitors than a description alone.",
+    "label": "Business",
+    "createNew": "Create new",
+    "chooseExisting": "Choose existing",
+    "searchPlaceholder": "Search a business you've studied before…",
+    "loadingPast": "Loading past businesses…",
+    "noPast": "No previous business profiles yet — switch to “Create new” above.",
+    "reusing": "Reusing <strong>{{name}}</strong>’s market context — no re-scraping or AI wait needed. You can still edit it on the next step.",
+    "targetCountries": "Target countries",
+    "targetCountriesCarriedHint": "carried over from that business — edit for this study",
+    "targetCountriesHint": "optional — leave blank to search globally",
+    "name": "Business name",
+    "namePlaceholder": "Northwind Analytics",
+    "website": "Website",
+    "websiteHint": "strongly recommended",
+    "description": "Anything else",
+    "optional": "optional",
+    "descriptionPlaceholder": "What you sell, who buys it, which markets you care about.",
+    "footReuse": "Reusing a saved profile skips the website read entirely.",
+    "footRead": "Reading your site takes about 20-40 seconds — or skip that and write the context yourself.",
+    "continueExisting": "Continue with this business",
+    "writeManually": "Write manually",
+    "readingSite": "Reading your site…",
+    "readWithAi": "Read my site with AI",
+    "offlineNote": "Online collection is off, so the website is not fetched. The market context below is written from the name and description you typed - edit it freely."
+  },
+  "context": {
+    "readPages_one": "Read {{count}} page from your site ({{chars}} characters). Check the context below — competitors are found from it.",
+    "readPages_other": "Read {{count}} pages from your site ({{chars}} characters). Check the context below — competitors are found from it.",
+    "title": "What we understood",
+    "hint": "Edit anything that is off. This is the description competitors get matched against and that every “how does this affect us” judgement is measured by.",
+    "rerun": "Re-run analysis",
+    "industry": "Industry",
+    "market": "Market you compete in",
+    "positioning": "Positioning",
+    "offerings": "What you offer",
+    "offeringsPlaceholder": "demand forecasting",
+    "audience": "Who buys it",
+    "audiencePlaceholder": "operations directors",
+    "differentiators": "What sets you apart",
+    "differentiatorsHint": "used to judge competitor moves",
+    "differentiatorsPlaceholder": "implementation in under 30 days",
+    "summary": "Market context",
+    "languageMismatch": "This saved market context was generated in another or unknown language. Re-run it to generate the content in your current language.",
+    "continueCultural": "Continue to cultural analysis"
+  },
+  "cultural": {
+    "title": "How will you fit in?",
+    "hint": "Optional — an AI assessment of how well your business fits the culture(s) you’re targeting: what would help you succeed, the benefits of competing there, the difficulties you’d likely face, and other insights worth knowing. Skip this and continue any time.",
+    "analyzing": "Analyzing…",
+    "run": "Run analysis",
+    "summary": "Summary",
+    "successFactors": "Success factors",
+    "benefits": "Benefits",
+    "challenges": "Challenges",
+    "insights": "Other insights",
+    "languageMismatch": "This saved analysis was generated in another or unknown language. Re-run it to generate the content in your current language.",
+    "skip": "Skip and continue",
+    "needsCountries": "This analysis needs at least one target country. Go back to “Your business” to add one, or skip this step."
+  },
+  "competitors": {
+    "addTitle": "Add your competitors",
+    "addHint": "Add the companies you compete with directly. Sources you enter here are trusted immediately and start scraping right away.",
+    "suggestTitle": "Not sure who else to add?",
+    "suggestHint": "Optional — AI compares your profile against the market and suggests competitors to review. Track the ones you want, and their channels are found automatically.",
+    "suggesting": "Suggesting…",
+    "suggest": "Suggest competitors with AI",
+    "languageMismatch": "This AI suggestion was generated in another or unknown language. Run discovery again to generate it in your current language.",
+    "rejectedSummary_one": "{{count}} suggestion dropped during checking",
+    "rejectedSummary_other": "{{count}} suggestions dropped during checking",
+    "rejectionReasons": {
+      "ownBusiness": "This is your own business.",
+      "notCompanySite": "{{site}} is not a company-owned website.",
+      "missingCountry": "No country was supplied, so it could not be placed in the target countries.",
+      "outsideCountries": "Based in {{country}}, outside the target countries.",
+      "noWebsite": "No reachable website was found.",
+      "uncorroborated": "The company’s existence could not be corroborated."
+    },
+    "listTitle": "Your competitors",
+    "trackedSummary": "<strong>{{tracked}}</strong> tracked. Channels are found and used immediately once a competitor is tracked, manual or AI-suggested.",
+    "trackingAll": "Tracking all…",
+    "trackAll": "Track all ({{total}})",
+    "emptyTitle": "No competitors yet",
+    "emptyHint": "Add one above, or suggest some with AI.",
+    "origin": {
+      "manual": "Manual",
+      "ai": "AI suggested"
+    },
+    "basedInTitle": "Where this company is headquartered",
+    "basedIn": "Based in {{country}}",
+    "competesInTitle": "Where this competitor actually competes with your business",
+    "competesIn": "Competes in {{countries}}",
+    "unverifiedTitle": "Tracked, but a live web check couldn't confirm this company exists — worth a manual look.",
+    "unverified": "Couldn’t verify",
+    "collapseAll": "Collapse all",
+    "expandAll": "Expand all",
+    "collapse": "Collapse",
+    "expand": "Expand",
+    "hideSources": "Hide sources",
+    "sources": "Sources",
+    "tracking": "Tracking",
+    "track": "Track",
+    "loadingSources": "Loading sources…",
+    "findingChannels": "Finding channels…",
+    "continueWith_one": "Continue with {{count}} competitor",
+    "continueWith_other": "Continue with {{count}} competitors"
+  },
+  "sizeTiers": {
+    "enterprise": "Enterprise",
+    "mid_market": "Mid-market",
+    "smb": "SMB",
+    "startup": "Startup",
+    "unknown": "Unknown size"
+  },
+  "platforms": {
+    "rss": "RSS",
+    "web": "Web",
+    "hashtag": "Hashtag",
+    "keyword": "Keyword",
+    "username": "X Account",
+    "tweet": "Single Post",
+    "reddit": "Reddit",
+    "telegram": "Telegram",
+    "linkedin": "LinkedIn",
+    "threads": "Threads",
+    "facebook": "Facebook",
+    "instagram": "Instagram",
+    "x": "X",
+    "blog": "Blog",
+    "news": "News",
+    "social": "Social"
+  },
+  "validationStatus": {
+    "pending": "pending",
+    "valid": "valid",
+    "rejected": "rejected"
+  },
+  "channels": {
+    "title": "Review channels",
+    "hint": "Every channel found for your tracked competitors is listed below and already included — discard any that aren’t actually theirs, or add one yourself if something’s missing.",
+    "finding": "Finding…",
+    "findMore": "Find more channels ({{total}})",
+    "emptyTitle": "No tracked competitors",
+    "emptyHint": "Go back and track at least one competitor first.",
+    "loading": "Loading channels…",
+    "none": "No channels found yet.",
+    "notTheirs": "Not theirs"
+  },
+  "schedule": {
+    "title": "Keep it current",
+    "hint_one": "{{count}} competitor ready to track. Choose whether their sources are collected again on a schedule.",
+    "hint_other": "{{count}} competitors ready to track. Choose whether their sources are collected again on a schedule.",
+    "continueDocuments": "Continue to documents"
+  },
+  "errors": {
+    "contextNotGenerated": "The site was read but the market context could not be generated. Fill it in below and continue.",
+    "profileLoadFailed": "Could not load that business profile.",
+    "discoveryFailed": "Competitor discovery failed.",
+    "trackAllPartial_one": "Tracked {{tracked}} of {{count}} competitor — {{failed}} failed.",
+    "trackAllPartial_other": "Tracked {{tracked}} of {{count}} competitors — {{failed}} failed.",
+    "websiteUnreadable": "The website could not be read.",
+    "analysisNotGenerated": "The analysis could not be generated."
+  },
+  "errorContext": {
+    "setup": "complete competitor setup",
+    "readWebsite": "read your website",
+    "generateAnalysis": "generate this analysis"
+  }
+}
