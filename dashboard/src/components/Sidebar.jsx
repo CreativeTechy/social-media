@@ -90,9 +90,6 @@ function buildNavSections(t) {
       id: 'analysis',
       label: t('sections.analysis'),
       items: [
-        { to: '/collection', label: t('items.collection'), icon: Rss, permission: 'collection.view', end: true },
-        { to: '/collection/sources', label: t('items.collectionSources'), icon: Layers, permission: 'sources.view' },
-        { to: '/news-collector', label: t('items.newsCollector'), icon: Sparkles, permission: 'collection.view' },
         { to: '/under-scope', label: t('items.underScope'), icon: ScanEye, permission: 'verify.view' },
         // Every run of either kind; each row opens its own kind's page.
         { to: '/runs', label: t('items.runs'), icon: ListChecks, anyPermission: ['pipeline.view', 'collection.view'] },
