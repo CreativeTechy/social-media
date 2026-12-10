@@ -568,5 +568,95 @@
       "insights": "Insights"
     },
     "scheduleOffNote": "Online collection is off: the schedule is saved but only runs once an administrator enables collection and a collector worker is running."
-  }
+  },
+  "platforms": {
+    "rss": "RSS",
+    "web": "Web",
+    "hashtag": "Hashtag",
+    "keyword": "Keyword",
+    "username": "X Account",
+    "tweet": "Single Post",
+    "reddit": "Reddit",
+    "telegram": "Telegram",
+    "linkedin": "LinkedIn",
+    "threads": "Threads",
+    "facebook": "Facebook",
+    "instagram": "Instagram",
+    "x": "X",
+    "blog": "Blog",
+    "news": "News",
+    "social": "Social",
+    "unknown": "Unknown"
+  },
+  "sourceKinds": {
+    "reddit": {
+      "subreddit": "Subreddit",
+      "user": "User / profile",
+      "search": "Keyword / search"
+    },
+    "linkedin": {
+      "company": "Company page",
+      "profile": "Personal profile",
+      "search": "Keyword / hashtag search"
+    },
+    "threads": {
+      "profile": "Profile",
+      "search": "Keyword / search"
+    },
+    "facebook": {
+      "page": "Page",
+      "group": "Group",
+      "profile": "Personal profile",
+      "search": "Keyword / search"
+    },
+    "instagram": {
+      "profile": "Profile",
+      "hashtag": "Hashtag",
+      "search": "Keyword / search"
+    }
+  },
+  "placeholders": {
+    "term": {
+      "hashtag": "Hashtag, without # (e.g. EVSummit)",
+      "username": "X account, without @ (e.g. elonmusk)",
+      "keyword": "Keyword or phrase (e.g. electric vehicles)"
+    },
+    "url": {
+      "reddit": "r/subreddit, u/username, a search term, or a reddit.com URL",
+      "telegram": "@channelname, channelname, or https://t.me/channelname",
+      "linkedin": "Company/profile slug, a search phrase, or a linkedin.com URL",
+      "tweet": "Full tweet URL (e.g. https://x.com/elonmusk/status/1234567890)",
+      "threads": "Handle (without @), a search phrase, or a threads.com URL",
+      "facebook": "Page/group/profile slug, a search phrase, or a facebook.com URL",
+      "instagram": "Handle (without @), a hashtag, a search phrase, or an instagram.com URL"
+    },
+    "value": "Value"
+  },
+  "sourceEditor": {
+    "chooseType": "Choose source type",
+    "kindLabel": "{{platform}} source kind",
+    "aliases": {
+      "label": "Other names",
+      "placeholder": "e.g. Younes Bros, قهوة يونس",
+      "saved": "Saved",
+      "hint": "Comma separated. Articles naming any of these count as evidence for this competitor."
+    },
+    "displayNamePlaceholder": "display name (optional)",
+    "competitorName": "Competitor name",
+    "competitorNamePlaceholder": "Acme Inc.",
+    "website": "Website",
+    "description": "Description",
+    "descriptionPlaceholder": "What they do, briefly",
+    "sources": "Sources",
+    "sourcesHint": "optional — add now or later",
+    "removeSource": "Remove source",
+    "addAnotherSource": "Add another source",
+    "addCompetitor": "Add competitor",
+    "errors": {
+      "nameRequired": "A competitor name is required.",
+      "valueRequired": "Enter a value.",
+      "invalidUrl": "Enter a valid URL."
+    }
+  },
+  "optional": "optional"
 }

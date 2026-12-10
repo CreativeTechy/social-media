@@ -30,6 +30,7 @@ import enAnalysis from './locales/en/analysis.json';
 import enReports from './locales/en/reports.json';
 import enSources from './locales/en/sources.json';
 import enCompetitors from './locales/en/competitors.json';
+import enCompetitorOnboarding from './locales/en/competitorOnboarding.json';
 import enCopilot from './locales/en/copilot.json';
 import enAdmin from './locales/en/admin.json';
 import enErrors from './locales/en/errors.json';
@@ -55,6 +56,7 @@ import arAnalysis from './locales/ar/analysis.json';
 import arReports from './locales/ar/reports.json';
 import arSources from './locales/ar/sources.json';
 import arCompetitors from './locales/ar/competitors.json';
+import arCompetitorOnboarding from './locales/ar/competitorOnboarding.json';
 import arCopilot from './locales/ar/copilot.json';
 import arAdmin from './locales/ar/admin.json';
 import arErrors from './locales/ar/errors.json';
@@ -79,6 +81,7 @@ export const NAMESPACES = [
   'collection',
   'collectionSources',
   'newsCollector',
+  'competitorOnboarding',
 ];
 
 const resources = {
@@ -96,6 +99,7 @@ const resources = {
     collection: enCollection,
     collectionSources: enCollectionSources,
     newsCollector: enNewsCollector,
+    competitorOnboarding: enCompetitorOnboarding,
   },
   ar: {
     common: arCommon, auth: arAuth, nav: arNav, dashboard: arDashboard, projects: arProjects,
@@ -111,6 +115,7 @@ const resources = {
     collection: arCollection,
     collectionSources: arCollectionSources,
     newsCollector: arNewsCollector,
+    competitorOnboarding: arCompetitorOnboarding,
   },
 };
 

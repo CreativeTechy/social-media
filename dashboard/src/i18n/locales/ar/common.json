@@ -46,7 +46,9 @@
     "openNavigation": "فتح التنقل",
     "closeNavigation": "إغلاق التنقل",
     "expandNavigation": "توسيع شريط التنقل",
-    "collapseNavigation": "طي شريط التنقل"
+    "collapseNavigation": "طي شريط التنقل",
+    "saving": "جارٍ الحفظ…",
+    "continue": "متابعة"
   },
   "status": {
     "loading": "جارٍ التحميل…",
@@ -143,5 +145,11 @@
   "accessDenied": {
     "title": "الوصول مرفوض",
     "body": "ليست لديك صلاحية عرض هذه الصفحة."
+  },
+  "competitorStages": {
+    "fetchWebsite": "جلب موقعك الإلكتروني",
+    "extractText": "استخراج نص الصفحات",
+    "readPositioning": "قراءة كيفية تقديمك لنفسك",
+    "writeContext": "كتابة سياق السوق"
   }
 }
