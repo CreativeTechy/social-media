@@ -109,7 +109,7 @@ function trustTierLabel(t, tier) {
 }
 
 // queued/running/success/failed/cancelled are stored run-status enum values;
-// same label lookup PipelineRunsPage.jsx's runStatusLabel() uses.
+// same label lookup RunsPage.jsx's runStatusLabel() uses.
 function runStatusLabel(t, status) {
   if (status === 'success') return t('common:status.success');
   if (status === 'failed') return t('common:status.failed');
@@ -679,7 +679,7 @@ export default function DashboardOverview({
         <MetricCard icon={<Network size={18} />} label={t('dashboard:metrics.analyzedArticles.label')} value={showLoading ? <MetricValueSkeleton /> : formatNumber(isReady ? total : 0, locale)} detail={selectedRun ? pipelineRunTitle(selectedRun, selectedRunIndex, locale, t) : periodLabel} tone="blue" to={isReady && total > 0 ? evidencePath() : undefined} linkTitle={t('dashboard:evidence.openScope')} />
         <MetricCard icon={<Gauge size={18} />} label={t('dashboard:metrics.netSentiment.label')} value={showLoading ? <MetricValueSkeleton /> : isReady ? formatNumber(data.net_sentiment || 0, locale, { signDisplay: 'always', maximumFractionDigits: 0 }) : '—'} detail={t('dashboard:metrics.netSentiment.detail')} tone={!isReady || Number(data.net_sentiment || 0) >= 0 ? 'positive' : 'negative'} to={isReady && total > 0 ? evidencePath() : undefined} linkTitle={t('dashboard:evidence.openScope')} />
         <MetricCard icon={<FileText size={18} />} label={t('dashboard:metrics.documents.label')} value={showLoading ? <MetricValueSkeleton /> : formatNumber(data.document_count || 0, locale)} detail={t('dashboard:metrics.documents.detail')} tone="blue" to="/sources" linkTitle={t('dashboard:evidence.openSources')} />
-        <MetricCard icon={<Activity size={18} />} label={t('dashboard:metrics.analysisHealth.label')} value={pipelineHealth?.lastRun?.status ? runStatusLabel(t, pipelineHealth.lastRun.status) : t('dashboard:metrics.analysisHealth.noRuns')} detail={pipelineHealth?.lastFinished ? t('dashboard:metrics.analysisHealth.lastCompleted', { date: formatDate(pipelineHealth.lastFinished.finished_at, locale) }) : t('dashboard:metrics.analysisHealth.noCompletedRuns')} tone="blue" to={pipelineHealth?.lastRun?.id ? `/pipeline-runs/${pipelineHealth.lastRun.id}` : '/pipeline-runs'} linkTitle={t('dashboard:evidence.openRuns')} />
+        <MetricCard icon={<Activity size={18} />} label={t('dashboard:metrics.analysisHealth.label')} value={pipelineHealth?.lastRun?.status ? runStatusLabel(t, pipelineHealth.lastRun.status) : t('dashboard:metrics.analysisHealth.noRuns')} detail={pipelineHealth?.lastFinished ? t('dashboard:metrics.analysisHealth.lastCompleted', { date: formatDate(pipelineHealth.lastFinished.finished_at, locale) }) : t('dashboard:metrics.analysisHealth.noCompletedRuns')} tone="blue" to={pipelineHealth?.lastRun?.id ? `/pipeline-runs/${pipelineHealth.lastRun.id}` : '/runs'} linkTitle={t('dashboard:evidence.openRuns')} />
         {showIncidents ? <IncidentsMetricCard projectId={String(selectedProjectId)} /> : null}
       </section>
       <DashboardCollectionPanel projectId={selectedProjectId} />

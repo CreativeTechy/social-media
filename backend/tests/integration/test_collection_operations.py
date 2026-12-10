@@ -9,7 +9,7 @@ TEST_DATABASE_URL is set; crawl tests also need the collector extras.
   crash between "claimed" and "queued" loses no scheduled run;
 * a failing source next to a working one gives a partial run whose retry
   re-collects only the failed source;
-* one URL rejected for one of two projects is unlinked from that project
+* one URL rejected for one of two projects is recorded as not relevant and stays linked
   only - the other keeps its link, its analysis and its evidence;
 * a previously reviewed upload is never unlinked by collection screening;
 * with collection disabled the worker does not run, health says so, and
@@ -332,7 +332,7 @@ def _stub_scores(monkeypatch, decisions_by_project):
 
 @needs_collector
 class TestCollectionScreening:
-    def test_url_rejected_for_one_of_two_projects_stays_with_the_other(self, cdb, monkeypatch):
+    def test_url_rejected_for_one_project_is_recorded_not_unlinked(self, cdb, monkeypatch):
         from collector import worker
         from services.collection import runs_store
         from services.pipeline.pipeline_runs import create_pipeline_run
@@ -363,27 +363,17 @@ class TestCollectionScreening:
             final = worker.run_once("w1")
 
         assert final["id"] == run1["id"] and final["status"] == "success"
+        # Collection scores and records only: nothing is unlinked (the analysis
+        # gate skips what is not relevant, and the article stays stored).
         links = {r["project_id"] for r in cdb.fetch_all("select project_id from article_projects where article_id = %s", (article["id"],))}
-        assert links == {p2}
-        assert cdb.fetch_one("select count(*) as n from removed_article_projects where project_id = %s", (p1,))["n"] == 1
+        assert links == {p1, p2}
+        assert cdb.fetch_one("select count(*) as n from removed_article_projects where project_id = %s", (p1,))["n"] == 0
         kept = cdb.fetch_one("select analysis_status, sentiment from articles where id = %s", (article["id"],))
         assert kept == {"analysis_status": "success", "sentiment": "positive"}
         assert cdb.fetch_one("select count(*) as n from evidence_items where article_id = %s", (article["id"],))["n"] == 1
         audit = cdb.fetch_one("select decision, action from collection_run_screenings where run_id = %s", (run1["id"],))
-        assert audit == {"decision": "not_relevant", "action": "unlinked"}
+        assert audit == {"decision": "not_relevant", "action": "kept"}
         assert final["articles_excluded"] == 1
-
-        # Re-collecting for project 1 does not re-link what screening removed
-        # (checked through ingestion: the test server is gone).
-        from services.collection.ingest import ingest_article
-
-        source = cdb.fetch_one("select * from sources")
-        run3 = runs_store.create_run(p1)
-        runs_store.update_run(run3["id"], status="running")
-        url = cdb.fetch_one("select url from articles")["url"]
-        again = ingest_article(p1, run3["id"], {**source, "source_key": f"source:{source['id']}"},
-                               {"url": url, "title": "Port reopens", "text": "x" * 400})
-        assert again.link_skipped_removed and not again.linked
 
     def test_previously_reviewed_upload_is_protected(self, cdb, monkeypatch, tmp_path):
         import json

@@ -44,13 +44,16 @@ import db
 
 logger = logging.getLogger(__name__)
 
-MODES = ("off", "observe", "enforce")
+# `enforce` (unlink from the project) is retired in the unified run: collection
+# only scores and records; what is not relevant is skipped by analysis's own
+# gate (ARTICLE_RELEVANCE_SCREENING_MODE=enforce) and stays stored.
+MODES = ("off", "observe")
 _DECISION_LABELS = {"accepted": "relevant", "excluded": "not_relevant", "needs_review": "needs_review"}
 
 
 def mode() -> str:
     value = str(getattr(config, "COLLECTION_RELEVANCE_SCREENING_MODE", "observe") or "observe").strip().lower()
-    return value if value in MODES else "observe"
+    return value if value in MODES else "observe"  # a legacy "enforce" reads as observe
 
 
 def _table_exists(name: str) -> bool:

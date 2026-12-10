@@ -4773,3 +4773,18 @@ p.news-meta { margin: 4px 0 0; }
     flex: 1 1 100%;
   }
 }
+
+/* Start-run panel (Runs page, phase 09) */
+.start-run-panel { padding: 16px 18px; margin-bottom: 18px; }
+.start-run-title { font-size: 1rem; margin: 0 0 12px; }
+.start-run-grid { display: grid; gap: 14px; grid-template-columns: minmax(180px, 240px) 1fr; align-items: start; }
+.start-run-field { display: flex; flex-direction: column; gap: 6px; font-size: 0.82rem; }
+.start-run-modes { display: grid; gap: 8px; border: 0; padding: 0; margin: 0; }
+.start-run-modes legend { font-size: 0.82rem; margin-bottom: 6px; padding: 0; }
+.start-run-mode, .start-run-check { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.start-run-mode.is-disabled { opacity: 0.5; cursor: not-allowed; }
+.start-run-mode small, .start-run-check small { display: block; color: var(--text-light); font-size: 0.78rem; }
+.start-run-check { grid-column: 1 / -1; }
+.start-run-note { margin: 10px 0 0; font-size: 0.82rem; color: var(--text-light); }
+.start-run-panel .btn-primary { justify-self: start; display: inline-flex; gap: 6px; align-items: center; }
+@media (max-width: 720px) { .start-run-grid { grid-template-columns: 1fr; } }

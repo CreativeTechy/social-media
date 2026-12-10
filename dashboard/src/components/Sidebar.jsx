@@ -7,7 +7,6 @@ import {
   Newspaper,
   Globe2,
   Map as MapIcon,
-  Database,
   Rss,
   ScanSearch,
   ScanEye,
@@ -91,9 +90,8 @@ function buildNavSections(t) {
       label: t('sections.analysis'),
       items: [
         { to: '/under-scope', label: t('items.underScope'), icon: ScanEye, permission: 'verify.view' },
-        // Every run of either kind; each row opens its own kind's page.
+        // The one place to start a run and see every run's history.
         { to: '/runs', label: t('items.runs'), icon: ListChecks, anyPermission: ['pipeline.view', 'collection.view'] },
-        { to: '/pipeline-runs', label: t('items.analysisRuns'), icon: Database, permission: 'pipeline.view' },
         { to: '/analysis', label: t('items.performanceLogs'), icon: ScanSearch, permission: 'pipeline.view' },
       ],
     },

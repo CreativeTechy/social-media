@@ -265,7 +265,8 @@ def claim_due_project(project_id: int) -> dict | None:
             with cur.connection.transaction():
                 return runs_store.create_run(
                     project_id, trigger="schedule", cur=cur,
-                    options={"crawl": has_sources, "news_collector": news_collector},
+                    options={"crawl": has_sources, "news_collector": news_collector,
+                             "analyze": True, "analysis_scope": "pending"},
                 )
         except psycopg.errors.UniqueViolation:
             _release(cur, project_id, settings.get("claimed_from"), settings)
