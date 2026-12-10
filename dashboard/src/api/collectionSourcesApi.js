@@ -60,7 +60,10 @@ export const listLastOutcomes = () => request('/sources/last-outcomes').then((p)
 
 // --- Default source pack ---------------------------------------------------------
 
-export const getDefaultSourcesStatus = (projectId) => request(`/projects/${projectId}/collection-sources/defaults`);
+/** The shipped default source pack itself (name/url/type per source). */
+export const listDefaultSources = () => request('/sources/defaults').then((p) => p.sources || []);
+
+export const getDefaultSourcesStatus =(projectId) => request(`/projects/${projectId}/collection-sources/defaults`);
 
 export const applyDefaultSources = (projectId) =>
   request(`/projects/${projectId}/collection-sources/defaults`, { method: 'POST' });
