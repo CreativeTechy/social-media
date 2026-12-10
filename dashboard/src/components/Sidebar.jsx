@@ -7,7 +7,6 @@ import {
   Newspaper,
   Globe2,
   Map as MapIcon,
-  Rss,
   ScanSearch,
   ScanEye,
   CalendarDays,
@@ -27,8 +26,6 @@ import {
   CalendarClock,
   ScrollText,
   ClipboardList,
-  Sparkles,
-  Layers,
   ListChecks,
   X,
 } from 'lucide-react';
@@ -36,6 +33,7 @@ import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/useAuth.js';
 import { transferableIntelligenceScope } from '../lib/intelligenceScope.js';
 import ThemeSwitcher from './ThemeSwitcher.jsx';
+import LanguageSwitcher from './LanguageSwitcher';
 
 // Grouped by the question each page answers, so no section grows into one
 // long flat list: "Overview" is the headline read (dashboard, reports, ask);
@@ -266,6 +264,7 @@ export default function Sidebar({
             )}
           </div>
           <ThemeSwitcher compact={showCollapsed} />
+          <LanguageSwitcher compact={showCollapsed} className="sidebar-language-switcher" />
           <button
             type="button"
             className="btn-secondary btn-ghost sidebar-logout"
