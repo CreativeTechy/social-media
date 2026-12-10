@@ -1,0 +1,97 @@
+{
+  "studies": [
+    {
+      "id": "study-001",
+      "name": "Competitor Study 001",
+      "project_id": 5,
+      "mode": "competitor",
+      "include_collected": true,
+      "findings": [
+        {
+          "id": "find-001",
+          "analysis_run_id": "study-001_analysis-001",
+          "independent_origins": 3,
+          "evidence": {
+            "cited_articles": ["sc-001", "sc-002", "sc-comp-article"],
+            "citation_notes": ["Three independent origins"]
+          },
+          "origin": {
+            "kind": "mixed",
+            "sources": ["collection", "document"]
+          },
+          "scope": {
+            "documents": [
+              {"document_id": "doc-001", "candidate_id": "cand-001", "filename": "report.pdf", "status": "approved", "mirrored": false}
+            ],
+            "collection_run_ids": ["run-col-001", "run-col-002"]
+          },
+          "review": {"reviewer": "analyst-1", "verdict": "approved", "note": "Initial review"}
+        },
+        {
+          "id": "find-002",
+          "analysis_run_id": "study-001_analysis-001",
+          "independent_origins": 2,
+          "evidence": {
+            "cited_articles": ["sc-001"],
+            "citation_notes": ["One origin from collection"]
+          },
+          "origin": {"kind": "collection", "sources": ["run-col-001"]},
+          "scope": {
+            "documents": [
+              {"document_id": "doc-002", "candidate_id": "cand-002", "filename": "biz-report.pdf", "status": "rejected", "mirrored": true}
+            ],
+            "collection_run_ids": ["run-col-002"]
+          },
+          "review": {"reviewer": "analyst-2", "verdict": "pending", "note": "Awaiting validation"}
+        }
+      ],
+      "citations": [
+        {
+          "cited_article_id": "sc-001",
+          "origin": {
+            "kind": "collection",
+            "first_seen_kind": "collection",
+            "first_seen_at": "2026-11-29T05:02:11+00:00"
+          },
+          "scope": {
+            "documents": [
+              {"document_id": "doc-001", "candidate_id": "cand-001", "filename": "report.pdf", "status": "approved", "mirrored": false}
+            ],
+            "collection_run_ids": ["run-col-001"]
+          },
+          "review": {"reviewer": "analyst-1", "verdict": "approved", "note": "Initial review"}
+        },
+        {
+          "cited_article_id": "sc-002",
+          "origin": {
+            "kind": "collection",
+            "first_seen_kind": "collection",
+            "first_seen_at": "2026-11-29T05:02:13+00:00"
+          },
+          "scope": {
+            "documents": [
+              {"document_id": "doc-001", "candidate_id": "cand-001", "filename": "report.pdf", "status": "approved", "mirrored": false}
+            ],
+            "collection_run_ids": ["run-col-001"]
+          },
+          "review": {"reviewer": "analyst-1", "verdict": "approved", "note": "Initial review"}
+        },
+        {
+          "cited_article_id": "sc-comp-article",
+          "origin": {
+            "kind": "document",
+            "first_seen_kind": "legacy",
+            "first_seen_at": "2026-06-01T10:05:00+00:00"
+          },
+          "scope": {
+            "documents": [
+              {"document_id": "doc-002", "candidate_id": "cand-002", "filename": "biz-report.pdf", "status": "rejected", "mirrored": true}
+            ],
+            "collection_run_ids": ["run-col-002"]
+          },
+          "review": {"reviewer": "analyst-2", "verdict": "pending", "note": "Awaiting validation"}
+        }
+      ]
+    }
+  ]
+}

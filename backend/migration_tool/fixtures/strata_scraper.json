@@ -1,0 +1,723 @@
+{
+  "articles": [
+    {
+      "id": "sc-001",
+      "url": "https://www.example-news.com/2026/11/29/port-reopens",
+      "title": "Port reopens after storm",
+      "author": "Staff",
+      "published_at": "2026-11-29T05:30:00+00:00",
+      "published_precision": "exact",
+      "text": "The port reopened on Saturday morning after a two-day closure caused by the storm.",
+      "summary": "",
+      "sentiment": "neutral",
+      "relevance_score": null,
+      "category": "general",
+      "article_category": "general_article",
+      "writer_tone": null,
+      "article_tone": null,
+      "region": null,
+      "gender": null,
+      "age_range": null,
+      "verified": false,
+      "insight_json": {},
+      "analysis_model": null,
+      "analysis_prompt_version": null,
+      "analyzed_at": null,
+      "organizations": [],
+      "entities": [],
+      "topics": [],
+      "key_points": [],
+      "risks": [],
+      "opportunities": [],
+      "brands": [],
+      "car_models": [],
+      "embedding_json": [],
+      "embedding_model": null,
+      "embedding_source": null,
+      "embedded_at": null,
+      "sentiment_score": null,
+      "sentiment_low_confidence": false,
+      "sentiment_model": null,
+      "category_confidence": null,
+      "writer_tone_confidence": null,
+      "article_tone_confidence": null,
+      "classification_model": null,
+      "extraction_model": null,
+      "analysis_pipeline_version": null,
+      "source_language": null,
+      "source_language_confidence": null,
+      "embedding_dimensions": null,
+      "analysis_status": "success",
+      "source_run_snapshot": {
+        "id": "7f3c2a9e5b8d4e1f9a0b1c2d3e4f5a6b",
+        "started_at": "2026-11-29T05:00:01.123456+00:00",
+        "project_id": 2
+      },
+      "collected_at": "2026-11-29T05:02:11+00:00"
+    },
+    {
+      "id": "sc-002",
+      "url": "https://www.example-news.com/2026/11/29/ar-1",
+      "title": "افتتاح المرفأ بعد العاصفة",
+      "author": null,
+      "published": "29 تشرين الثاني 2026",
+      "published_at": "2026-11-29T00:00:00+00:00",
+      "published_precision": "day",
+      "text": "أعيد فتح المرفأ صباح السبت بعد إغلاق دام يومين بسبب العاصفة.",
+      "summary": "",
+      "sentiment": "neutral",
+      "relevance_score": null,
+      "category": "general",
+      "article_category": "general_article",
+      "writer_tone": null,
+      "article_tone": null,
+      "region": null,
+      "gender": null,
+      "age_range": null,
+      "verified": false,
+      "insight_json": {},
+      "analysis_model": null,
+      "analysis_prompt_version": null,
+      "analyzed_at": null,
+      "organizations": [],
+      "entities": [],
+      "topics": [],
+      "key_points": [],
+      "risks": [],
+      "opportunities": [],
+      "brands": [],
+      "car_models": [],
+      "embedding_json": [],
+      "embedding_model": null,
+      "embedding_source": null,
+      "embedded_at": null,
+      "sentiment_score": null,
+      "sentiment_low_confidence": false,
+      "sentiment_model": null,
+      "category_confidence": null,
+      "writer_tone_confidence": null,
+      "article_tone_confidence": null,
+      "classification_model": null,
+      "extraction_model": null,
+      "analysis_pipeline_version": null,
+      "source_language": null,
+      "source_language_confidence": null,
+      "embedding_dimensions": null,
+      "analysis_status": "pending",
+      "source_run_snapshot": {
+        "id": "7f3c2a9e5b8d4e1f9a0b1c2d3e4f5a6b",
+        "started_at": "2026-11-29T05:00:01.123456+00:00",
+        "project_id": 2
+      },
+      "collected_at": "2026-11-29T05:02:13+00:00"
+    },
+    {
+      "id": "sc-dup-url",
+      "url": "https://www.example-news.com/2026/11/29/port-reopens",
+      "title": "Port reopens after storm (dup)",
+      "author": "Different Staff",
+      "published_at": "2026-11-29T05:30:00+00:00",
+      "published_precision": "exact",
+      "text": "This is a different article about the same port reopening event.",
+      "summary": "Different summary about the port reopening.",
+      "sentiment": "positive",
+      "relevance_score": null,
+      "category": "general",
+      "article_category": "general_article",
+      "writer_tone": "positive",
+      "article_tone": "positive",
+      "region": null,
+      "gender": null,
+      "age_range": null,
+      "verified": false,
+      "insight_json": {},
+      "analysis_model": null,
+      "analysis_pipeline_version": null,
+      "source_run_snapshot": {
+        "id": "7f3c2a9e5b8d4e1f9a0b1c2d3e4f5a6b",
+        "started_at": "2026-11-29T05:00:01.123456+00:00",
+        "project_id": 2
+      },
+      "collected_at": "2026-11-29T05:10:00+00:00"
+    },
+    {
+      "id": "sc-comp-article",
+      "url": "https://example-business.com/report",
+      "title": "Business Report",
+      "author": "Analyst",
+      "published_at": "2026-06-01T10:00:00+00:00",
+      "text": "This is a business report about market trends.",
+      "summary": "Market analysis report",
+      "sentiment": "neutral",
+      "relevance_score": null,
+      "category": "business",
+      "article_category": "general_article",
+      "writer_tone": "analytical",
+      "article_tone": "analytical",
+      "region": "US",
+      "gender": null,
+      "age_range": null,
+      "verified": false,
+      "insight_json": {
+        "event": {
+          "what": "market trends",
+          "event_date": "2026-06-01",
+          "type": "official_statement"
+        },
+        "actors": [
+          {
+            "name": "Acme Corp",
+            "kind": "company"
+          }
+        ],
+        "claims": [],
+        "figures": [],
+        "upcoming": []
+      },
+      "analysis_status": "success",
+      "source_run_snapshot": {
+        "id": "comp-run-001",
+        "started_at": "2026-06-01T10:00:00.123456+00:00",
+        "project_id": 5
+      },
+      "collected_at": "2026-06-01T10:05:00+00:00"
+    }
+  ],
+  "sources": [
+    {
+      "id": "src-rss-001",
+      "url": "https://example.com/rss-feed",
+      "name": "Example RSS",
+      "enabled": true,
+      "source_type": "rss",
+      "limited": true,
+      "settings": {
+        "max_items": 50
+      }
+    },
+    {
+      "id": "src-keyword-001",
+      "url": "climate change",
+      "name": "Climate Keyword",
+      "enabled": true,
+      "source_type": "keyword",
+      "limited": true,
+      "settings": {
+        "providers": [
+          "google-news"
+        ]
+      }
+    },
+    {
+      "id": "src-web-001",
+      "url": "https://example-business.com",
+      "name": "Example Business",
+      "enabled": true,
+      "source_type": "web",
+      "limited": true,
+      "settings": {}
+    },
+    {
+      "id": "src-shared",
+      "url": "https://shared-source.com/feed",
+      "name": "Shared Source",
+      "enabled": true,
+      "source_type": "rss",
+      "limited": true,
+      "settings": {}
+    }
+  ],
+  "collection_runs": [
+    {
+      "id": "run-col-001",
+      "project_id": 2,
+      "project_name": "Collection Test Project",
+      "trigger": "manual",
+      "status": "success",
+      "stage": "queued",
+      "message": "Collection run completed successfully",
+      "error": null,
+      "requested_by": 1,
+      "claimed_by": "worker-1",
+      "claimed_at": "2026-11-29T05:00:00+00:00",
+      "heartbeat_at": "2026-11-29T05:30:00+00:00",
+      "source_ids": [
+        "src-rss-001",
+        "src-keyword-001"
+      ],
+      "sources_total": 2,
+      "sources_succeeded": 2,
+      "sources_failed": 0,
+      "items_seen": 5,
+      "articles_new": 3,
+      "articles_existing": 1,
+      "articles_linked": 2,
+      "observations": 4,
+      "started_at": "2026-11-29T05:00:00+00:00",
+      "finished_at": "2026-11-29T05:35:00+00:00"
+    },
+    {
+      "id": "run-col-002",
+      "project_id": 2,
+      "project_name": "Collection Test Project",
+      "trigger": "manual",
+      "status": "partial",
+      "stage": "failed",
+      "message": "Some sources failed",
+      "error": "Network timeout on secondary source",
+      "requested_by": 1,
+      "claimed_by": "worker-2",
+      "claimed_at": "2026-11-29T06:00:00+00:00",
+      "heartbeat_at": null,
+      "source_ids": [
+        "src-web-001"
+      ],
+      "sources_total": 1,
+      "sources_succeeded": 0,
+      "sources_failed": 1,
+      "items_seen": 1,
+      "articles_new": 0,
+      "articles_existing": 1,
+      "articles_linked": 0,
+      "observations": 1,
+      "started_at": "2026-11-29T06:00:00+00:00",
+      "finished_at": null
+    },
+    {
+      "id": "run-shared-001",
+      "project_id": 5,
+      "project_name": "Competitor Study",
+      "trigger": "manual",
+      "status": "success",
+      "stage": "queued",
+      "message": "Shared source collection run",
+      "error": null,
+      "requested_by": 1,
+      "claimed_by": "worker-3",
+      "claimed_at": "2026-12-01T10:00:00+00:00",
+      "heartbeat_at": "2026-12-01T10:30:00+00:00",
+      "source_ids": [
+        "src-shared"
+      ],
+      "sources_total": 1,
+      "sources_succeeded": 1,
+      "sources_failed": 0,
+      "items_seen": 2,
+      "articles_new": 2,
+      "articles_existing": 0,
+      "articles_linked": 2,
+      "observations": 2,
+      "started_at": "2026-12-01T10:00:00+00:00",
+      "finished_at": "2026-12-01T10:30:00+00:00"
+    }
+  ],
+  "collection_observations": [
+    {
+      "collection_run_id": "run-col-001",
+      "article_id": "sc-001",
+      "source_key": "src-rss-001",
+      "source_id": "src-rss-001",
+      "source_url": "https://example.com/rss-feed",
+      "source_type": "rss",
+      "observed_url": "https://www.example-news.com/2026/11/29/port-reopens",
+      "title": "Port reopens after storm",
+      "publisher": "Example News",
+      "author": "Staff",
+      "published_raw": "Sat, 29 Nov 2026 07:30:00 +0200",
+      "published_at": "2026-11-29T05:30:00+00:00",
+      "published_precision": "exact",
+      "published_timezone": "+02:00",
+      "content_hash": "d7c1f6a0",
+      "content_changed": false,
+      "origin_metadata": {
+        "feed_guid": "guid-123",
+        "feed_title": "Example News"
+      }
+    },
+    {
+      "collection_run_id": "run-col-002",
+      "article_id": "sc-dup-url",
+      "source_key": "src-web-001",
+      "source_id": "src-web-001",
+      "source_url": "https://example-business.com",
+      "source_type": "web",
+      "observed_url": "https://www.example-news.com/2026/11/29/port-reopens",
+      "title": "Port reopens after storm (dup)",
+      "publisher": "Example News",
+      "author": "Different Staff",
+      "published_raw": "Sat, 29 Nov 2026 07:30:00 +0200",
+      "published_at": "2026-11-29T05:30:00+00:00",
+      "published_precision": "exact",
+      "published_timezone": "+02:00",
+      "content_hash": "a1b2c3d4e5f67890123456789012345678901234567890123456789012345678",
+      "content_changed": true,
+      "origin_metadata": {
+        "feed_guid": "guid-456"
+      }
+    },
+    {
+      "collection_run_id": "run-shared-001",
+      "article_id": "sc-comp-article",
+      "source_key": "src-shared",
+      "source_id": null,
+      "source_url": "https://shared-source.com/feed",
+      "source_type": "rss",
+      "observed_url": "https://example-business.com/report",
+      "title": "Business Report",
+      "publisher": "Example Business",
+      "author": "Analyst",
+      "published_raw": "2026-06-01",
+      "published_at": "2026-06-01T10:00:00+00:00",
+      "published_precision": "exact",
+      "published_timezone": "+00:00",
+      "content_hash": "e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6",
+      "content_changed": false,
+      "origin_metadata": {
+        "news_collector": "briefing-20261201"
+      }
+    }
+  ],
+  "article_origins": [
+    {
+      "article_id": "sc-001",
+      "first_seen_kind": "collection",
+      "first_seen_at": "2026-11-29T05:02:11+00:00",
+      "first_seen_project_id": 2,
+      "first_seen_collection_run_id": "run-col-001",
+      "first_seen_source_url": "https://example.com/rss-feed",
+      "first_seen_source_type": "rss"
+    },
+    {
+      "article_id": "sc-002",
+      "first_seen_kind": "collection",
+      "first_seen_at": "2026-11-29T05:02:13+00:00",
+      "first_seen_project_id": 2,
+      "first_seen_collection_run_id": "run-col-001",
+      "first_seen_source_url": "https://example.com/feed",
+      "first_seen_source_type": "keyword"
+    },
+    {
+      "article_id": "sc-dup-url",
+      "first_seen_kind": "collection",
+      "first_seen_at": "2026-11-29T05:10:00+00:00",
+      "first_seen_project_id": 2,
+      "first_seen_collection_run_id": "run-col-002",
+      "first_seen_source_url": "https://example-business.com",
+      "first_seen_source_type": "web"
+    },
+    {
+      "article_id": "sc-comp-article",
+      "first_seen_kind": "legacy",
+      "first_seen_at": "2026-06-01T10:05:00+00:00",
+      "first_seen_project_id": 5,
+      "first_seen_collection_run_id": null,
+      "first_seen_source_url": "https://example-business.com/report",
+      "first_seen_source_type": "web"
+    }
+  ],
+  "studies": [
+    {
+      "id": "study-001",
+      "name": "Competitor Study 001",
+      "project_id": 5,
+      "mode": "competitor",
+      "include_collected": true,
+      "findings": [
+        {
+          "id": "find-001",
+          "analysis_run_id": "study-001_analysis-001",
+          "independent_origins": 3,
+          "evidence": {
+            "cited_articles": [
+              "sc-001",
+              "sc-002",
+              "sc-comp-article"
+            ],
+            "citation_notes": [
+              "Three independent origins"
+            ]
+          },
+          "origin": {
+            "kind": "mixed",
+            "sources": [
+              "collection",
+              "document"
+            ]
+          },
+          "scope": {
+            "documents": [
+              {
+                "document_id": "doc-001",
+                "candidate_id": "cand-001",
+                "filename": "report.pdf",
+                "status": "approved",
+                "mirrored": false
+              }
+            ],
+            "collection_run_ids": [
+              "run-col-001",
+              "run-col-002"
+            ]
+          },
+          "review": {
+            "reviewer": "analyst-1",
+            "verdict": "approved",
+            "note": "Initial review"
+          }
+        },
+        {
+          "id": "find-002",
+          "analysis_run_id": "study-001_analysis-001",
+          "independent_origins": 2,
+          "evidence": {
+            "cited_articles": [
+              "sc-001"
+            ],
+            "citation_notes": [
+              "One origin from collection"
+            ]
+          },
+          "origin": {
+            "kind": "collection",
+            "sources": [
+              "run-col-001"
+            ]
+          },
+          "scope": {
+            "documents": [
+              {
+                "document_id": "doc-002",
+                "candidate_id": "cand-002",
+                "filename": "biz-report.pdf",
+                "status": "rejected",
+                "mirrored": true
+              }
+            ],
+            "collection_run_ids": [
+              "run-col-002"
+            ]
+          },
+          "review": {
+            "reviewer": "analyst-2",
+            "verdict": "pending",
+            "note": "Awaiting validation"
+          }
+        }
+      ],
+      "citations": [
+        {
+          "cited_article_id": "sc-001",
+          "origin": {
+            "kind": "collection",
+            "first_seen_kind": "collection",
+            "first_seen_at": "2026-11-29T05:02:11+00:00"
+          },
+          "scope": {
+            "documents": [
+              {
+                "document_id": "doc-001",
+                "candidate_id": "cand-001",
+                "filename": "report.pdf",
+                "status": "approved",
+                "mirrored": false
+              }
+            ],
+            "collection_run_ids": [
+              "run-col-001"
+            ]
+          },
+          "review": {
+            "reviewer": "analyst-1",
+            "verdict": "approved",
+            "note": "Initial review"
+          }
+        },
+        {
+          "cited_article_id": "sc-002",
+          "origin": {
+            "kind": "collection",
+            "first_seen_kind": "collection",
+            "first_seen_at": "2026-11-29T05:02:13+00:00"
+          },
+          "scope": {
+            "documents": [
+              {
+                "document_id": "doc-001",
+                "candidate_id": "cand-001",
+                "filename": "report.pdf",
+                "status": "approved",
+                "mirrored": false
+              }
+            ],
+            "collection_run_ids": [
+              "run-col-001"
+            ]
+          },
+          "review": {
+            "reviewer": "analyst-1",
+            "verdict": "approved",
+            "note": "Initial review"
+          }
+        },
+        {
+          "cited_article_id": "sc-comp-article",
+          "origin": {
+            "kind": "document",
+            "first_seen_kind": "legacy",
+            "first_seen_at": "2026-06-01T10:05:00+00:00"
+          },
+          "scope": {
+            "documents": [
+              {
+                "document_id": "doc-002",
+                "candidate_id": "cand-002",
+                "filename": "biz-report.pdf",
+                "status": "rejected",
+                "mirrored": true
+              }
+            ],
+            "collection_run_ids": [
+              "run-col-002"
+            ]
+          },
+          "review": {
+            "reviewer": "analyst-2",
+            "verdict": "pending",
+            "note": "Awaiting validation"
+          }
+        }
+      ]
+    }
+  ],
+  "verification_requests": [
+    {
+      "id": "verify-media-001",
+      "user_id": 1,
+      "project_id": 1,
+      "article_id": "da-001",
+      "kind": "media",
+      "input_type": "upload",
+      "input_ref": "https://example.com/media/file.jpg",
+      "media_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "media_type": "image",
+      "language": "en",
+      "use_external_providers": false,
+      "external_calls": [],
+      "status": "success",
+      "stage": "completed",
+      "logs": [
+        "File forensic analysis completed"
+      ],
+      "error": null,
+      "verdict": "not_ai_generated",
+      "confidence": 0.95,
+      "result": {
+        "analysis": "Local analysis only"
+      }
+    },
+    {
+      "id": "verify-claim-001",
+      "user_id": 1,
+      "project_id": 2,
+      "article_id": "sc-001",
+      "kind": "claim",
+      "input_type": "text",
+      "input_text": "The port was damaged beyond repair",
+      "media_sha256": null,
+      "media_type": null,
+      "language": "en",
+      "use_external_providers": false,
+      "external_calls": [],
+      "status": "success",
+      "stage": "completed",
+      "logs": [
+        "Claim verified against collected articles"
+      ],
+      "error": null,
+      "verdict": "claim_supported",
+      "confidence": 0.87,
+      "result": {
+        "summary": "Claim supported by evidence"
+      }
+    },
+    {
+      "id": "verify-media-002",
+      "user_id": 2,
+      "project_id": 3,
+      "article_id": "da-002",
+      "kind": "media",
+      "input_type": "upload",
+      "input_ref": "document://project-document/da-doc-2/thumbnail",
+      "media_sha256": "a1b2c3d4e5f67890123456789012345678901234567890123456789012345678",
+      "media_type": "image",
+      "language": "ar",
+      "use_external_providers": false,
+      "external_calls": [
+        {
+          "provider": "sightengine",
+          "kind": "image_check",
+          "redacted": true
+        }
+      ],
+      "status": "running",
+      "stage": "indicators",
+      "logs": [
+        "Initial file forensics started"
+      ],
+      "error": null,
+      "verdict": null,
+      "confidence": null,
+      "result": {}
+    }
+  ],
+  "media_assets": [
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "mime": "image/jpeg",
+      "media_type": "image",
+      "size_bytes": 0,
+      "storage_path": null,
+      "thumb_path": null,
+      "phash": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "sha256": "a1b2c3d4e5f67890123456789012345678901234567890123456789012345678",
+      "mime": "image/png",
+      "media_type": "image",
+      "size_bytes": 0,
+      "storage_path": null,
+      "thumb_path": null,
+      "phash": "1111111111111111111111111111111111111111111111111111111111111111"
+    }
+  ],
+  "schedules": [
+    {
+      "id": "sched-daily-001",
+      "project_id": 1,
+      "schedule_type": "daily",
+      "interval": 24,
+      "weekday_filter": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "sat",
+        "sun"
+      ],
+      "first_run_at": "2026-01-15T09:00:00+00:00",
+      "next_due_at": "2026-12-10T09:00:00+00:00"
+    },
+    {
+      "id": "sched-weekly-001",
+      "project_id": 5,
+      "schedule_type": "weekly",
+      "interval": 168,
+      "weekday_filter": [
+        "mon"
+      ],
+      "first_run_at": "2026-06-02T09:00:00+00:00",
+      "next_due_at": "2026-12-10T09:00:00+00:00"
+    }
+  ]
+}

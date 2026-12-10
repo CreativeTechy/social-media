@@ -1,0 +1,136 @@
+{
+  "articles": [
+    {
+      "id": "da-001",
+      "url": "https://example.com/article-one",
+      "title": "Article One from Upload",
+      "text": "This is the text of article one, uploaded via document.",
+      "summary": "Summary of article one",
+      "author": "John Doe",
+      "published_at": "2026-01-15T10:30:00+00:00",
+      "source": "upload",
+      "source_url": "document://project-document/da-doc-1",
+      "fetched_at": "2026-01-15T10:35:00+00:00",
+      "content_hash": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3",
+      "analysis_status": "success",
+      "project_id": 1
+    },
+    {
+      "id": "da-002",
+      "url": "https://example.com/article-two",
+      "title": "Article Two Pending Analysis",
+      "text": "This article needs analysis",
+      "summary": null,
+      "author": "Jane Smith",
+      "published_at": "2026-02-20T14:00:00+00:00",
+      "source": "upload",
+      "source_url": "document://project-document/da-doc-2",
+      "fetched_at": "2026-02-20T14:05:00+00:00",
+      "content_hash": "b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+      "analysis_status": "pending",
+      "project_id": 1
+    },
+    {
+      "id": "sc-015",
+      "url": "https://example.com/collected-article",
+      "title": "Collected Article",
+      "text": "This was collected via RSS",
+      "summary": null,
+      "author": "Collected Author",
+      "published_at": "2026-03-01T08:00:00+00:00",
+      "source": "collection",
+      "source_url": "https://example.com/feed",
+      "fetched_at": "2026-03-01T08:10:00+00:00",
+      "content_hash": "c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e",
+      "analysis_status": "success",
+      "project_id": 2
+    },
+    {
+      "id": "da-dup1",
+      "url": "https://example.com/article-one",
+      "title": "Article One Duplicate",
+      "text": "Different text for the same URL from a different source",
+      "summary": "Duplicate summary",
+      "author": "Duplicate Author",
+      "published_at": "2026-01-15T10:30:00+00:00",
+      "source": "upload",
+      "source_url": "document://project-document/da-doc-1-dup",
+      "fetched_at": "2026-01-15T11:00:00+00:00",
+      "content_hash": "d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5",
+      "analysis_status": "failed",
+      "project_id": 1
+    },
+    {
+      "id": "da-analyzed",
+      "url": "https://example.com/already-analyzed",
+      "title": "Already Analyzed",
+      "text": "This article was already successfully analyzed",
+      "summary": "Previous analysis exists",
+      "author": "Prev Author",
+      "published_at": "2026-04-01T09:00:00+00:00",
+      "source": "upload",
+      "source_url": "document://project-document/already-doc",
+      "fetched_at": "2026-04-01T09:05:00+00:00",
+      "content_hash": "e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6",
+      "analysis_status": "success",
+      "project_id": 3
+    },
+    {
+      "id": "da-unresolved-1",
+      "url": "https://example.com/unresolved-identity",
+      "title": "Unresolved Identity 1",
+      "text": "First article with unresolved identity",
+      "summary": "First of two unresolved",
+      "author": "Unresolved Author",
+      "published_at": "2026-05-01T12:00:00+00:00",
+      "source": "upload",
+      "source_url": "document://project-document/unresolved-doc-1",
+      "fetched_at": "2026-05-01T12:05:00+00:00",
+      "content_hash": "a1b2c3d4e5f67890123456789012345678901234567890123456789012345678",
+      "analysis_status": "pending",
+      "project_id": 1
+    },
+    {
+      "id": "da-unresolved-2",
+      "url": "https://example.com/unresolved-identity-2",
+      "title": "Unresolved Identity 2",
+      "text": "Second article with unresolved identity - different content",
+      "summary": "Second of two unresolved",
+      "author": "Unresolved Author",
+      "published_at": "2026-05-01T12:30:00+00:00",
+      "source": "upload",
+      "source_url": "document://project-document/unresolved-doc-2",
+      "fetched_at": "2026-05-01T12:35:00+00:00",
+      "content_hash": "b2c3d4e5f6a1b2c3d4e5f678901234567890123456789012345678901234567891",
+      "analysis_status": "pending",
+      "project_id": 1
+    }
+  ],
+  "article_origins": [
+    {
+      "article_id": "da-001",
+      "first_seen_kind": "upload",
+      "first_seen_at": "2026-01-15T10:30:00+00:00"
+    },
+    {
+      "article_id": "da-002",
+      "first_seen_kind": "upload",
+      "first_seen_at": "2026-02-20T14:00:00+00:00"
+    },
+    {
+      "article_id": "da-dup1",
+      "first_seen_kind": "upload",
+      "first_seen_at": "2026-01-15T11:00:00+00:00"
+    },
+    {
+      "article_id": "da-analyzed",
+      "first_seen_kind": "legacy",
+      "first_seen_at": "2026-04-01T09:00:00+00:00"
+    }
+  ],
+  "projects": [
+    {"id": 1, "name": "Phase 07 Test Project", "mode": "analysis"},
+    {"id": 2, "name": "Collection Test Project", "mode": "competitor"},
+    {"id": 3, "name": "Analyzed Project", "mode": "analysis"}
+  ]
+}
