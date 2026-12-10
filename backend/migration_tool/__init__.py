@@ -1,16 +1,22 @@
-"""Legacy-data migration tool for strata-unified phase 07.
+"""Legacy-data migration (phase 07): data-analysis + strata-scraper -> strata-unified.
 
-This module migrates synthetic legacy data from data-analysis and strata-scraper
-into the unified strata-unified database. It supports dry-run, apply, resume
-and reconcile modes and is designed to be repeatable and idempotent.
+Modes (see docs/migration.md):
+  dry-run    the same engine as apply, inside one transaction that is rolled back;
+             reports what would be created / merged / left unresolved. Copies no file.
+  apply      migrates step by step, each step in its own transaction, recording every
+             legacy row in `migration_id_map`. Running it again changes nothing.
+  resume     continues the latest interrupted/failed apply, skipping finished steps.
+  reconcile  read-only checks of the result against the sources (migration_tool.reconcile).
 
-Key features:
-- ID map keyed by (source_system, entity_type, legacy_id)
-- Explicit resolution for ambiguous users, projects, or studies
-- No copying of provider secrets from settings
-- Checksum verification for attachments
-- Reconciliation report with unresolved rows visible
-- Restart, re-run and rollback instructions in docs
+Rules the code enforces:
+  * sources are opened read-only; the target must differ from both sources;
+  * IDs are mapped by (source system, entity type, legacy id); equal names/ids alone
+    never merge users or projects - an explicit entry in the resolutions file is needed;
+  * data-analysis is the canonical lineage: its rows are migrated first and win merges;
+  * a role is reused only when the unified role grants no more than the legacy one;
+  * schedules are imported disabled; provider secrets are never copied; sessions are
+    cleared at the end of apply (users sign in again);
+  * every copied file is hashed at source and target; a mismatch is an error.
 """
 
 from __future__ import annotations
@@ -18,848 +24,861 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import re
 import shutil
-import sys
-from dataclasses import dataclass, field
+from collections import Counter, defaultdict
 from pathlib import Path
-from typing import Any
+from typing import Callable, Iterator
 
-import db
-from core.logging import configure_logging
+import psycopg
+from psycopg.rows import dict_row
+from psycopg.types.json import Jsonb
 
 logger = logging.getLogger(__name__)
 
-BASE_DIR = Path(__file__).resolve().parent.parent
-FIXTURES_DIR = BASE_DIR / "migration_tool" / "fixtures"
-RESOLUTIONS_FILE = BASE_DIR / "migration_tool" / "resolutions.json"
-ID_MAP_FILE = BASE_DIR / "migration_tool" / "id_map.json"
+DA = "data-analysis"
+SC = "strata-scraper"
+MODES = ("dry-run", "apply", "resume", "reconcile")
 
-ENTITY_TYPES = {
-    "article",
-    "project",
-    "study",
-    "collection_run",
-    "source",
-    "verification_request",
-    "media_asset",
-    "pipeline_run",
-    "schedule",
-}
-
-MODES = {"dry-run", "apply", "resume", "reconcile"}
+SECRET_KEY_RE = re.compile(r"(secret|token|password|passwd|api[_-]?key|credential|private[_-]?key)", re.I)
+ANALYSIS_PREFIXES = ("sentiment", "category", "writer_tone", "article_tone", "classification", "analysis",
+                     "analyzed", "extraction", "reprocess")
+ANALYSIS_NAMES = {"summary", "relevance_score", "insight_json", "organizations", "entities", "topics",
+                  "key_points", "risks", "opportunities", "brands", "car_models", "gender", "age_range",
+                  "region", "region_confidence", "segment", "embedding", "embedding_json", "embedding_model"}
 
 
-@dataclass
-class MigrationIDMap:
-    """Maps (source_system, entity_type, legacy_id) -> new unified id."""
-
-    map: dict[tuple[str, str, str], str] = field(default_factory=dict)
-
-    def get(self, source_system: str, entity_type: str, legacy_id: str) -> str | None:
-        return self.map.get((source_system, entity_type, legacy_id))
-
-    def set(self, source_system: str, entity_type: str, legacy_id: str, new_id: str) -> None:
-        self.map[(source_system, entity_type, legacy_id)] = new_id
-
-    def export(self) -> dict:
-        result: dict[str, dict[str, dict[str, str]]] = {}
-        for (source_system, entity_type, legacy_id), new_id in self.map.items():
-            if source_system not in result:
-                result[source_system] = {}
-            if entity_type not in result[source_system]:
-                result[source_system][entity_type] = {}
-            result[source_system][entity_type][legacy_id] = new_id
-        return result
-
-    @classmethod
-    def import_from(cls, data: dict[str, dict[str, dict[str, str]]]) -> "MigrationIDMap":
-        """Import from the nested dict format produced by export()."""
-        m = cls()
-        for source_system, entities in data.items():
-            for entity_type, id_map in entities.items():
-                for legacy_id, new_id in id_map.items():
-                    m.set(source_system, entity_type, legacy_id, new_id)
-        return m
+class Interrupted(RuntimeError):
+    """Raised after a step finished when --stop-after asked for an interruption."""
 
 
-def _checksum_file(path: Path) -> str:
-    """Compute SHA-256 checksum of a file for attachment verification."""
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(8192), b""):
-            h.update(chunk)
-    return h.hexdigest()
+class MigrationError(RuntimeError):
+    pass
 
 
-def _checksum_dict(d: dict) -> str:
-    """Compute a deterministic checksum of a dict (for JSON-based data)."""
-    return hashlib.sha256(json.dumps(d, sort_keys=True).encode("utf-8")).hexdigest()
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for block in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()
 
 
-class MigrationTool:
-    """Main migration tool with dry-run, apply, resume and reconcile modes."""
+def q(name: str) -> str:
+    return '"' + name.replace('"', '""') + '"'
 
-    def __init__(self, mode: str = "apply", test_db_url: str | None = None):
-        if mode not in MODES:
-            raise ValueError(f"Mode must be one of {MODES}, got {mode}")
-        self.mode = mode
-        self.test_db_url = test_db_url
-        self.id_map = MigrationIDMap.import_from({})
-        self.applied_entities: set[tuple[str, str, str]] = set()
-        self.unresolved: list[tuple[str, str, str]] = []
-        self.entity_counts: dict[str, dict[str, int]] = {}
 
-    def set_test_db_url(self, url: str) -> None:
-        self.test_db_url = url
-
-    def _get_connection(self):
-        """Get a database connection, using test DB URL if configured."""
-        if self.test_db_url:
-            import os
-            os.environ["DATABASE_URL"] = self.test_db_url
-        return db.connect()
-
-    def _load_fixtures(self) -> dict[str, dict]:
-        """Load all fixture data from the fixtures directory."""
-        fixtures: dict[str, dict] = {}
-        if not FIXTURES_DIR.is_dir():
-            return fixtures
-        for fixture_file in sorted(FIXTURES_DIR.rglob("*")):
-            if fixture_file.suffix == ".json" and not fixture_file.name.startswith("."):
-                source = fixture_file.stem
-                fixtures[source] = json.loads(fixture_file.read_text(encoding="utf-8"))
-        return fixtures
-
-    def _load_resolutions(self) -> dict:
-        """Load the resolutions file for ambiguous entities."""
-        if RESOLUTIONS_FILE.is_file():
-            return json.loads(RESOLUTIONS_FILE.read_text(encoding="utf-8"))
+def load_resolutions(path: str | Path | None) -> dict:
+    if not path:
         return {}
+    return json.loads(Path(path).read_text(encoding="utf-8"))
 
-    def _write_id_map(self) -> None:
-        """Persist the ID map to disk."""
-        ID_MAP_FILE.parent.mkdir(parents=True, exist_ok=True)
-        ID_MAP_FILE.write_text(json.dumps(self.id_map.export(), indent=2), encoding="utf-8")
 
-    def _backup_storage(self, target_dir: Path) -> None:
-        """Backup storage tree, skipping secrets."""
-        # Copy but skip secrets/.env and any provider credentials
-        skip_patterns = {".env", ".env.*", "secrets", "provider*", "api_key*", "token*"}
-        for item in target_dir.rglob("*"):
+def _cast_id(parent: str, value: str):
+    return int(value) if value.lstrip("-").isdigit() and parent not in ("pipeline_run", "collection_run") else value
+
+
+class Migration:
+    def __init__(self, *, target_url: str, da_url: str | None = None, sc_url: str | None = None,
+                 da_storage: Path | None = None, sc_storage: Path | None = None,
+                 sc_verify_storage: Path | None = None,
+                 target_storage: Path | None = None, verify_storage: Path | None = None,
+                 resolutions: dict | None = None, dry_run: bool = False,
+                 stop_after: str | None = None, reset_sessions: bool = True):
+        if target_url in (da_url, sc_url):
+            raise MigrationError("the target database must not be one of the source databases")
+        self.target_url = target_url
+        self.urls = {DA: da_url, SC: sc_url}
+        self.storage = {DA: Path(da_storage) if da_storage else None, SC: Path(sc_storage) if sc_storage else None}
+        self.sc_verify_storage = Path(sc_verify_storage) if sc_verify_storage else None
+        self.target_storage = Path(target_storage) if target_storage else None
+        self.verify_storage = Path(verify_storage) if verify_storage else None
+        self.resolutions = resolutions or {}
+        self.dry_run = dry_run
+        self.stop_after = stop_after
+        self.reset_sessions = reset_sessions
+        self.tgt = psycopg.connect(target_url, row_factory=dict_row)
+        self.src: dict[str, psycopg.Connection] = {}
+        for system, url in self.urls.items():
+            if url:
+                self.src[system] = psycopg.connect(url, row_factory=dict_row,
+                                                   options="-c default_transaction_read_only=on")
+        self.map: dict[tuple[str, str, str], tuple[str, str]] = {}
+        self.stats: dict[str, Counter] = defaultdict(Counter)
+        self._cols_cache: dict[str, dict[str, tuple[str, bool]]] = {}
+
+    # ------------------------------------------------------------------ plumbing
+    def close(self) -> None:
+        for conn in [self.tgt, *self.src.values()]:
+            try:
+                conn.close()
+            except Exception:  # noqa: BLE001
+                pass
+
+    def _target_cols(self, table: str) -> dict[str, tuple[str, bool]]:
+        if table not in self._cols_cache:
+            rows = self.tgt.execute(
+                """select column_name, udt_name, is_generated, identity_generation
+                   from information_schema.columns where table_schema = 'public' and table_name = %s""",
+                (table,),
+            ).fetchall()
+            self._cols_cache[table] = {
+                r["column_name"]: (r["udt_name"], not (r["is_generated"] == "ALWAYS" or r["identity_generation"] == "ALWAYS"))
+                for r in rows
+            }
+        return self._cols_cache[table]
+
+    def _src_has(self, system: str, table: str) -> bool:
+        conn = self.src.get(system)
+        if not conn:
+            return False
+        return bool(conn.execute("select 1 from information_schema.tables where table_schema='public' and table_name=%s",
+                                 (table,)).fetchone())
+
+    def _src_rows(self, system: str, sql: str, params: tuple = ()) -> list[dict]:
+        if system not in self.src:
+            return []
+        return self.src[system].execute(sql, params).fetchall()
+
+    def _src_table(self, system: str, table: str, order: str = "") -> Iterator[dict]:
+        if not self._src_has(system, table):
+            return iter(())
+        return iter(self._src_rows(system, f"select * from public.{q(table)} {order}"))
+
+    def _reload_map(self) -> None:
+        self.map = {(r["source_system"], r["entity_type"], r["legacy_id"]): (r["new_id"], r["action"])
+                    for r in self.tgt.execute("select * from public.migration_id_map").fetchall()}
+
+    def mapped(self, system: str, etype: str, legacy_id) -> str | None:
+        hit = self.map.get((system, etype, str(legacy_id)))
+        return hit[0] if hit else None
+
+    def mapped_int(self, system: str, etype: str, legacy_id) -> int | None:
+        value = self.mapped(system, etype, legacy_id)
+        return int(value) if value is not None else None
+
+    def _put(self, system: str, etype: str, legacy_id, new_id, action: str = "created", note: str | None = None) -> None:
+        key = (system, etype, str(legacy_id))
+        self.tgt.execute(
+            """insert into public.migration_id_map (source_system, entity_type, legacy_id, new_id, action, note)
+               values (%s,%s,%s,%s,%s,%s) on conflict (source_system, entity_type, legacy_id) do nothing""",
+            (*key, str(new_id), action, note),
+        )
+        self.map[key] = (str(new_id), action)
+        self.stats[etype][action] += 1
+
+    def _unresolved(self, system: str, etype: str, legacy_id, reason: str, **detail) -> None:
+        cur = self.tgt.execute(
+            """insert into public.migration_unresolved (source_system, entity_type, legacy_id, reason, detail)
+               values (%s,%s,%s,%s,%s) on conflict (source_system, entity_type, legacy_id, reason) do nothing
+               returning id""",
+            (system, etype, str(legacy_id), reason, Jsonb(detail)),
+        )
+        if cur.fetchone():
+            self.stats[etype]["unresolved"] += 1
+
+    def _insert(self, table: str, values: dict, returning: str | None = None, on_conflict: str = ""):
+        cols = self._target_cols(table)
+        names = [c for c in values if c in cols and cols[c][1]]
+        params = []
+        for c in names:
+            v = values[c]
+            if cols[c][0] in ("json", "jsonb") and v is not None and not isinstance(v, Jsonb):
+                v = Jsonb(v)
+            params.append(v)
+        sql = (f"insert into public.{q(table)} ({', '.join(q(c) for c in names)}) "
+               f"values ({', '.join(['%s'] * len(names))}) {on_conflict}")
+        if returning:
+            sql += f" returning {q(returning)}"
+        cur = self.tgt.execute(sql, params)
+        if returning:
+            row = cur.fetchone()
+            return row[returning] if row else None
+        return cur.rowcount
+
+    def _common(self, table: str, row: dict, exclude=()) -> dict:
+        cols = self._target_cols(table)
+        return {c: v for c, v in row.items() if c in cols and cols[c][1] and c not in exclude}
+
+    def _one(self, sql: str, params: tuple = ()):
+        row = self.tgt.execute(sql, params).fetchone()
+        return str(next(iter(row.values()))) if row else None
+
+    # ------------------------------------------------------ generic table copies
+    def _copy_entity(self, system: str, src_table: str, tgt_table: str, etype: str, *, id_col: str = "id",
+                     fk: dict | None = None, fk_optional: dict | None = None, exclude=(),
+                     colmap: dict | None = None, find_existing: Callable[[dict], str | None] | None = None,
+                     transform: Callable[[dict], dict | None] | None = None, order: str | None = None,
+                     explicit_id: bool = False, after: Callable[[dict, str, str], None] | None = None) -> None:
+        fk, fk_optional, colmap = fk or {}, fk_optional or {}, colmap or {}
+        for row in self._src_table(system, src_table, f"order by {q(order or id_col)}"):
+            lid = str(row[id_col])
+            if (system, etype, lid) in self.map:
+                self.stats[etype]["already"] += 1
+                continue
+            values = self._common(tgt_table, {colmap.get(k, k): v for k, v in row.items()}, exclude)
+            if not explicit_id:
+                values.pop(id_col, None)
             skip = False
-            for pattern in skip_patterns:
-                if pattern in item.name:
+            for col, parent in fk.items():
+                if row.get(col) is None:
+                    continue
+                new = self.mapped(system, parent, row[col])
+                if new is None:
+                    self._unresolved(system, etype, lid, "parent_unresolved", parent=parent, parent_id=str(row[col]))
                     skip = True
                     break
-            if not skip and item.is_file():
-                shutil.copy2(item, item.parent / item.name)
-
-    def run(self) -> None:
-        """Execute the migration in the selected mode."""
-        configure_logging()
-        logger.info(f"Starting phase 07 migration in {self.mode} mode")
-
-        if self.mode == "reconcile":
-            self._run_reconcile()
-        elif self.mode == "dry-run":
-            self._run_dry_run()
-        elif self.mode == "resume":
-            self._run_resume()
-        elif self.mode == "apply":
-            self._run_apply()
-
-        self._write_id_map()
-        logger.info("Migration complete")
-
-    def _run_apply(self) -> None:
-        """Apply mode: perform the full migration."""
-        with db.connect() as conn:
-            with db.transaction(pin=True) as cur:
-                fixtures = self._load_fixtures()
-                resolutions = self._load_resolutions()
-
-                try:
-                    # Phase 1: Migrate articles (data-analysis legacy)
-                    self._migrate_articles(conn, fixtures.get("data_analysis", {}), "data-analysis", dry_run=False, cur=cur)
-
-                    # Phase 1b: Migrate strata-scraper articles
-                    self._migrate_articles(conn, fixtures.get("strata_scraper", {}), "strata-scraper", dry_run=False, cur=cur)
-
-                    # DEBUG: Print ID map state after article migration
-                    print(f"DEBUG: After all articles, ID map size={len(self.id_map.map)}, "
-                          f"total keys={len(self.id_map.map.keys())}, "
-                          f"strata-scraper article keys={[k for k in self.id_map.map.keys() if k[1]=='article' and k[0]=='strata-scraper']}")
-
-                    # Phase 2: Migrate collection data (strata-scraper legacy)
-                    self._migrate_collection(conn, fixtures.get("strata_scraper", {}), "strata-scraper", dry_run=False, cur=cur)
-
-                    # Phase 3: Migrate competitor findings
-                    self._migrate_competitor_findings(conn, fixtures.get("competitor", {}), "strata-scraper", dry_run=False, cur=cur)
-
-                    # Phase 4: Migrate Under Scope data
-                    self._migrate_under_scope(conn, fixtures.get("under_scope", {}), "strata-scraper", dry_run=False, cur=cur)
-
-                    # Phase 5: Migrate schedules
-                    self._migrate_schedules(conn, fixtures.get("schedules", {}), "strata-scraper", dry_run=False, cur=cur)
-                except Exception as e:
-                    logger.error(f"Migration failed: {e}")
-                    raise
-
-    def _run_dry_run(self) -> None:
-        """Dry-run mode: show what would be done without modifying anything."""
-        with db.connect() as conn:
-            with db.transaction(pin=True) as cur:
-                fixtures = self._load_fixtures()
-                resolutions = self._load_resolutions()
-
-                logger.info("DRY-RUN: would migrate the following:")
-                self._migrate_articles(conn, fixtures.get("data_analysis", {}), "data-analysis", dry_run=True, cur=cur)
-                self._migrate_articles(conn, fixtures.get("strata_scraper", {}), "strata-scraper", dry_run=True, cur=cur)
-                self._migrate_collection(conn, fixtures.get("strata_scraper", {}), "strata-scraper", dry_run=True, cur=cur)
-                self._migrate_competitor_findings(conn, fixtures.get("competitor", {}), "strata-scraper", dry_run=True, cur=cur)
-                self._migrate_under_scope(conn, fixtures.get("under_scope", {}), "strata-scraper", dry_run=True, cur=cur)
-                self._migrate_schedules(conn, fixtures.get("schedules", {}), "strata-scraper", dry_run=True, cur=cur)
-
-                # Print summary
-                print(f"\n=== Migration Summary (dry-run) ===")
-                print(f"ID map entries: {len(self.id_map.map)}")
-                print(f"Unresolved entities: {len(self.unresolved)}")
-                for src, etypes in self.id_map.export().items():
-                    for et, lngs in etypes.items():
-                        print(f"  {src}.{et}: {len(lngs)} mappings")
-
-    def _run_resume(self) -> None:
-        """Resume mode: resume migration from where it left off."""
-        # Load previously saved state
-        if ID_MAP_FILE.is_file():
-            self.id_map = MigrationIDMap.import_from(json.loads(ID_MAP_FILE.read_text(encoding="utf-8")))
-
-        with db.connect() as conn:
-            with db.transaction(pin=True) as cur:
-                fixtures = self._load_fixtures()
-                # Resume: re-apply only what hasn't been applied yet
-                self._run_apply_inner(conn, cur, fixtures)
-
-    def _run_apply_inner(self, conn, cur, fixtures):
-        """Inner apply logic that uses a shared cursor."""
-        self._migrate_articles(conn, fixtures.get("data_analysis", {}), "data-analysis", dry_run=False, cur=cur)
-        self._migrate_articles(conn, fixtures.get("strata_scraper", {}), "strata-scraper", dry_run=False, cur=cur)
-        self._migrate_collection(conn, fixtures.get("strata_scraper", {}), "strata-scraper", dry_run=False, cur=cur)
-        self._migrate_competitor_findings(conn, fixtures.get("competitor", {}), "strata-scraper", dry_run=False, cur=cur)
-        self._migrate_under_scope(conn, fixtures.get("under_scope", {}), "strata-scraper", dry_run=False, cur=cur)
-        self._migrate_schedules(conn, fixtures.get("schedules", {}), "strata-scraper", dry_run=False, cur=cur)
-
-    def _run_reconcile(self) -> None:
-        """Reconcile mode: check and fix inconsistencies."""
-        with db.connect() as conn:
-            with db.transaction(pin=True) as cur:
-                # Check for orphaned records, missing mappings, etc.
-                self._check_orphan_articles(conn)
-                self._check_missing_id_map_entries(conn)
-                self._check_permissions_widening(conn)
-                self._check_checksums(conn)
-
-    # ------------------------------------------------------------------
-    # Migration subroutines - using shared cursor from caller
-    # ------------------------------------------------------------------
-
-    def _migrate_articles(
-        self,
-        conn,
-        fixtures: dict,
-        source_system: str,
-        dry_run: bool = False,
-        cur=None,
-    ) -> None:
-        """Migrate articles from a source system (data-analysis legacy)."""
-        logger.info(f"Migrating articles from {source_system} (dry_run={dry_run})")
-
-        for article_data in fixtures.get("articles", []):
-            legacy_id = article_data.get("id")
-            url = article_data.get("url")
-
-            # Check for duplicate URLs using db.fetch_all
-            existing = db.fetch_all(
-                "SELECT id FROM public.articles WHERE url = %s", (url,)
-            )
-            if existing and not dry_run:
-                # URL already exists - check if it's the same article
-                existing_id = existing[0]["id"]
-                # Compare as strings to avoid bigint vs string issues
-                if str(existing_id) == legacy_id:
-                    # Same article, skip
+                values[colmap.get(col, col)] = _cast_id(parent, new)
+            if skip:
+                continue
+            for col, parent in fk_optional.items():
+                if row.get(col) is None:
                     continue
+                new = self.mapped(system, parent, row[col])
+                if new is None:
+                    self._unresolved(system, etype, lid, "reference_dropped", column=col, parent=parent, parent_id=str(row[col]))
+                    values[colmap.get(col, col)] = None
                 else:
-                    # Duplicate URL from different source - need resolution
-                    key = (source_system, "article", legacy_id)
-                    self.unresolved.append(key)
-                    logger.warning(
-                        f"Duplicate URL {url} from {source_system} article {legacy_id}"
-                        f" conflicts with existing article {existing_id}"
-                    )
+                    values[colmap.get(col, col)] = _cast_id(parent, new)
+            if transform:
+                values["__row__"] = row
+                values = transform(values)
+                if values is None:
                     continue
-
-            # Check ID map for already-migrated article
-            mapped_id = self.id_map.get(source_system, "article", legacy_id)
-            if mapped_id and not dry_run:
-                # Already migrated - use the mapped id
-                # Verify content hash matches
-                content_hash = article_data.get("content_hash")
-                existing_article = db.fetch_one(
-                    "SELECT content_hash FROM public.articles WHERE id = %s", (mapped_id,)
-                )
-                if existing_article and existing_article[0]["content_hash"] != content_hash:
-                    logger.warning(
-                        f"Content hash mismatch for migrated article {mapped_id}"
-                    )
-                continue
-
-            # Materialize the article into the unified schema
-            if not dry_run:
-                cur.execute(
-                    """INSERT INTO public.articles (
-                        url, title, text, summary, author, published,
-                        source, source_url, fetched_at, content_hash
-                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
-                    ON CONFLICT (url) DO UPDATE SET
-                        title = EXCLUDED.title,
-                        text = EXCLUDED.text,
-                        summary = EXCLUDED.summary,
-                        author = EXCLUDED.author,
-                        published = EXCLUDED.published,
-                        source = EXCLUDED.source,
-                        source_url = EXCLUDED.source_url,
-                        fetched_at = EXCLUDED.fetched_at,
-                        content_hash = EXCLUDED.content_hash
-                    RETURNING id
-                    """,
-                    (
-                        url,
-                        article_data.get("title"),
-                        article_data.get("text"),
-                        article_data.get("summary"),
-                        article_data.get("author"),
-                        article_data.get("published_at"),
-                        article_data.get("source", "upload"),
-                        article_data.get("source_url"),
-                        article_data.get("fetched_at"),
-                        article_data.get("content_hash"),
-                    ),
-                )
-                new_id = cur.fetchone()["id"]
-
-                # Record in ID map
-                self.id_map.set(source_system, "article", legacy_id, str(new_id))
-                self.applied_entities.add((source_system, "article", legacy_id))
-
-                # Record article origin
-                cur.execute(
-                    """INSERT INTO public.article_origins (article_id, first_seen_kind, first_seen_at)
-                       VALUES (%s, %s, now())
-                       ON CONFLICT (article_id) DO NOTHING""",
-                    (new_id, "legacy"),
-                )
-
-            logger.info(f"Migrated article {legacy_id} -> {new_id if not dry_run else 'N/A'}")
-
-    def _migrate_collection(
-        self,
-        conn,
-        fixtures: dict,
-        source_system: str,
-        dry_run: bool = False,
-        cur=None,
-    ) -> None:
-        """Migrate collection legacy data (collection runs, sources, observations)."""
-        logger.info(f"Migrating collection data from {source_system} (dry_run={dry_run})")
-
-        # Migrate collection runs
-        for run_data in fixtures.get("collection_runs", []):
-            legacy_id = run_data.get("id")
-            # Skip if already migrated (check ID map)
-            mapped_id = self.id_map.get(source_system, "collection_run", legacy_id)
-            if mapped_id and not dry_run:
-                continue
-
-            if not dry_run:
-                cur.execute(
-                    """INSERT INTO public.collection_runs (
-                        id, project_id, project_name, trigger, status, stage,
-                        message, error, requested_by, claimed_by, claimed_at,
-                        heartbeat_at, source_ids, sources_total,
-                        sources_succeeded, sources_failed, items_seen,
-                        articles_new, articles_existing, articles_linked,
-                        observations, started_at, finished_at
-                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
-                    ON CONFLICT (id) DO NOTHING""",
-                    (
-                        legacy_id,
-                        run_data.get("project_id"),
-                        run_data.get("project_name"),
-                        run_data.get("trigger", "manual"),
-                        run_data.get("status", "queued"),
-                        run_data.get("stage", "queued"),
-                        run_data.get("message"),
-                        run_data.get("error"),
-                        run_data.get("requested_by"),
-                        run_data.get("claimed_by"),
-                        run_data.get("claimed_at"),
-                        run_data.get("heartbeat_at"),
-                        run_data.get("source_ids", []),
-                        run_data.get("sources_total", 0),
-                        run_data.get("sources_succeeded", 0),
-                        run_data.get("sources_failed", 0),
-                        run_data.get("items_seen", 0),
-                        run_data.get("articles_new", 0),
-                        run_data.get("articles_existing", 0),
-                        run_data.get("articles_linked", 0),
-                        run_data.get("observations", 0),
-                        run_data.get("started_at"),
-                        run_data.get("finished_at"),
-                    ),
-                )
-                # Record in ID map
-                self.id_map.set(source_system, "collection_run", legacy_id, legacy_id)
-                self.applied_entities.add((source_system, "collection_run", legacy_id))
-
-        # Migrate sources
-        for source_data in fixtures.get("sources", []):
-            legacy_id = source_data.get("id")
-            mapped_id = self.id_map.get(source_system, "source", legacy_id)
-            if mapped_id and not dry_run:
-                continue
-
-            if not dry_run:
-                cur.execute(
-                    """INSERT INTO public.sources (
-                        url, name, enabled, source_type, limited, settings,
-                        created_by, created_at, updated_at
-                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, now(), now())
-                    ON CONFLICT (url) DO NOTHING
-                    RETURNING id""",
-                    (
-                        source_data.get("url"),
-                        source_data.get("name"),
-                        source_data.get("enabled", True),
-                        source_data.get("source_type", "rss"),
-                        source_data.get("limited", True),
-                        json.dumps(source_data.get("settings", {})),
-                        source_data.get("created_by"),
-                    ),
-                )
-                new_source_row = cur.fetchone()
-                if new_source_row:
-                    new_source_id = new_source_row["id"]
-                else:
-                    # Source already exists - look up by URL
-                    existing = db.fetch_one(
-                        "SELECT id FROM public.sources WHERE url = %s",
-                        (source_data.get("url"),),
-                    )
-                    if existing:
-                        new_source_id = existing["id"]
+                values.pop("__row__", None)
+            try:
+                with self.tgt.transaction():
+                    existing = find_existing(values) if find_existing else None
+                    if existing is not None:
+                        self._put(system, etype, lid, existing, "merged", f"matched existing {tgt_table} {existing}")
+                        new_id = existing
                     else:
-                        logger.error(f"Could not find or insert source {legacy_id}")
-                        continue
+                        has_id = id_col in self._target_cols(tgt_table)
+                        new_id = self._insert(tgt_table, values, returning=id_col if has_id else None)
+                        self._put(system, etype, lid, new_id if new_id is not None else lid, "created")
+                    if after:
+                        after(row, str(new_id), "merged" if existing is not None else "created")
+            except psycopg.Error as exc:
+                self._unresolved(system, etype, lid, "insert_failed", error=str(exc).splitlines()[0][:300])
 
-                # Record in ID map
-                self.id_map.set(source_system, "source", legacy_id, str(new_source_id))
-                self.applied_entities.add((source_system, "source", legacy_id))
-
-        # Migrate collection observations
-        for obs_data in fixtures.get("collection_observations", []):
-            legacy_id = obs_data.get("id")
-            article_id_legacy = obs_data.get("article_id")
-            run_id = obs_data.get("collection_run_id")
-            source_key = obs_data.get("source_key")
-
-            # Look up the mapped article ID from the ID map
-            # (collection_observations.article_id is bigint, fixture has legacy string ID)
-            mapped_article_id = self.id_map.get(source_system, "article", article_id_legacy)
-
-            # Build the params: use mapped article_id if available
-            if mapped_article_id:
-                article_id_param = mapped_article_id
-            else:
-                # Mapped ID not available - skip this observation
-                print(f"SKIPPING observation {legacy_id}: article ID not mapped")
+    def _copy_link(self, system: str, src_table: str, tgt_table: str, etype: str, *, fk: dict,
+                   fk_optional: dict | None = None, exclude=(), colmap: dict | None = None,
+                   where: Callable[[dict], bool] | None = None) -> None:
+        """Rows with a composite key and no surrogate id: idempotent through ON CONFLICT DO NOTHING."""
+        colmap, fk_optional = colmap or {}, fk_optional or {}
+        for row in self._src_table(system, src_table):
+            if where and not where(row):
                 continue
+            ident = "|".join(str(row.get(c)) for c in fk)
+            values = self._common(tgt_table, {colmap.get(k, k): v for k, v in row.items()}, exclude)
+            skip = False
+            for col, parent in fk.items():
+                new = self.mapped(system, parent, row[col]) if row.get(col) is not None else None
+                if new is None:
+                    self._unresolved(system, etype, ident, "parent_unresolved", parent=parent, parent_id=str(row.get(col)))
+                    skip = True
+                    break
+                values[colmap.get(col, col)] = _cast_id(parent, new)
+            if skip:
+                continue
+            for col, parent in fk_optional.items():
+                if row.get(col) is not None:
+                    new = self.mapped(system, parent, row[col])
+                    values[colmap.get(col, col)] = _cast_id(parent, new) if new else None
+                    if new is None:
+                        self._unresolved(system, etype, ident, "reference_dropped", column=col)
+            try:
+                with self.tgt.transaction():
+                    n = self._insert(tgt_table, values, on_conflict="on conflict do nothing")
+                self.stats[etype]["created" if n else "already"] += 1
+            except psycopg.Error as exc:
+                self._unresolved(system, etype, ident, "insert_failed", error=str(exc).splitlines()[0][:300])
 
-            # Look up the mapped source ID from the ID map
-            source_id_legacy = obs_data.get("source_id")
-            mapped_source_id = self.id_map.get(source_system, "source", source_id_legacy) if source_id_legacy else None
-
-            # Build the params: use mapped source_id if available, otherwise legacy ID
-            source_id_param = mapped_source_id if mapped_source_id else source_id_legacy
-
-            # Check if already exists using db.fetch_one
-            # Check with (collection_run_id, source_key) since article_id is now guaranteed mapped
-            existing = db.fetch_one(
-                "SELECT id FROM public.collection_observations "
-                "WHERE collection_run_id = %s AND source_key = %s",
-                (run_id, source_key),
+    # ----------------------------------------------------------------- files
+    def _copy_file(self, system: str, etype: str, lid, source: Path | None, target: Path, *,
+                   expect_sha: str | None = None) -> str | None:
+        """Copy and hash; returns the sha256, or None when the source file is missing/mismatched."""
+        if source is None or not source.is_file():
+            self._unresolved(system, etype, lid, "file_missing", source=str(source) if source else None)
+            return None
+        digest = sha256_file(source)
+        if expect_sha and digest != expect_sha:
+            self._unresolved(system, etype, lid, "file_hash_mismatch", expected=expect_sha, actual=digest)
+            return None
+        if not self.dry_run:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, target)
+            if sha256_file(target) != digest:
+                raise MigrationError(f"checksum mismatch after copying {source} -> {target}")
+            self.tgt.execute(
+                """insert into public.migration_files (source_system, entity_type, legacy_id, source_path, target_path, sha256, size_bytes)
+                   values (%s,%s,%s,%s,%s,%s,%s) on conflict do nothing""",
+                (system, etype, str(lid), source.as_posix(), target.as_posix(), digest, target.stat().st_size),
             )
-            if existing and not dry_run:
-                continue
+        self.stats[etype + ":file"]["copied"] += 1
+        return digest
 
-            if not dry_run:
-                cur.execute(
-                    """INSERT INTO public.collection_observations (
-                        article_id, project_id, collection_run_id, source_key,
-                        source_id, source_url, source_type, observed_url,
-                        title, publisher, author, published_raw,
-                        published_at, published_precision, published_timezone,
-                        content_hash, content_changed, origin_metadata, observed_at
-                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, now())""",
-                    (
-                        article_id_param,
-                        obs_data.get("project_id"),
-                        run_id,
-                        source_key,
-                        source_id_param,
-                        obs_data.get("source_url"),
-                        obs_data.get("source_type"),
-                        obs_data.get("observed_url"),
-                        obs_data.get("title"),
-                        obs_data.get("publisher"),
-                        obs_data.get("author"),
-                        obs_data.get("published_raw"),
-                        obs_data.get("published_at"),
-                        obs_data.get("published_precision"),
-                        obs_data.get("published_timezone"),
-                        obs_data.get("content_hash"),
-                        obs_data.get("content_changed", False),
-                        json.dumps(obs_data.get("origin_metadata", {})),
-                    ),
-                )
-                self.applied_entities.add((source_system, "collection_observation", legacy_id))
-
-        # Migrate article origins
-        for origin_data in fixtures.get("article_origins", []):
-            article_id_legacy = origin_data.get("article_id")
-            first_seen_kind = origin_data.get("first_seen_kind", "legacy")
-
-            # Look up the mapped article ID from the ID map
-            # (article_origins.article_id is bigint, fixture has legacy string ID)
-            mapped_article_id = self.id_map.get(source_system, "article", article_id_legacy)
-
-            # If the article wasn't migrated (no ID map entry), skip this origin
-            # This can happen for duplicate URL articles that were resolved elsewhere
-            if not mapped_article_id:
-                if dry_run:
-                    logger.info(f"DRY-RUN: article {article_id_legacy} not migrated, would skip article_origins entry")
-                else:
-                    logger.warning(
-                        f"Article {article_id_legacy} not migrated (no ID map entry), "
-                        f"skipping article_origins entry"
-                    )
-                continue
-
-            # Build the parameter: use mapped ID if available, otherwise legacy ID
-            article_id_param = mapped_article_id
-
-            # Check if already exists using db.fetch_one
-            existing = db.fetch_one(
-                "SELECT id FROM public.article_origins WHERE article_id = %s", (article_id_param,)
-            )
-            if existing and not dry_run:
-                continue
-
-            if not dry_run:
-                cur.execute(
-                    """INSERT INTO public.article_origins (
-                        article_id, first_seen_kind, first_seen_at
-                    ) VALUES (%s, %s, now())
-                    ON CONFLICT (article_id) DO NOTHING""",
-                    (mapped_article_id, first_seen_kind),
-                )
-                self.applied_entities.add((source_system, "article_origin", str(mapped_article_id)))
-
-    def _migrate_competitor_findings(
-        self,
-        conn,
-        fixtures: dict,
-        source_system: str,
-        dry_run: bool = False,
-        cur=None,
-    ) -> None:
-        """Migrate competitor study findings."""
-        logger.info(f"Migrating competitor findings from {source_system} (dry_run={dry_run})")
-
-        for study_data in fixtures.get("studies", []):
-            study_id = study_data.get("id")
-
-            # Migrate competitor analyses
-            for analysis_data in study_data.get("analyses", []):
-                analysis_id = analysis_data.get("id")
-                legacy_id = f"{study_id}_{analysis_id}"
-
-                # Check if already migrated
-                mapped_id = self.id_map.get(source_system, "competitor_analysis", legacy_id)
-                if mapped_id and not dry_run:
+    # ================================================================== STEPS
+    def step_roles(self) -> None:
+        overrides = self.resolutions.get("roles", {})
+        target_perms: dict[str, set[str]] = defaultdict(set)
+        for r in self.tgt.execute(
+                "select r.name, p.key from public.roles r left join public.role_permissions rp on rp.role_id=r.id "
+                "left join public.permissions p on p.id=rp.permission_id").fetchall():
+            if r["key"]:
+                target_perms[r["name"]].add(r["key"])
+        target_roles = {r["name"]: r for r in self.tgt.execute("select * from public.roles").fetchall()}
+        all_keys = {r["key"] for r in self.tgt.execute("select key from public.permissions").fetchall()}
+        for system in (DA, SC):
+            for role in self._src_table(system, "roles", "order by id"):
+                lid = str(role["id"])
+                if (system, "role", lid) in self.map:
+                    self.stats["role"]["already"] += 1
                     continue
+                src_perms = {r["key"] for r in self._src_rows(
+                    system, "select p.key from public.role_permissions rp join public.permissions p on p.id=rp.permission_id "
+                            "where rp.role_id=%s", (role["id"],))}
+                forced = overrides.get(f"{system}:{role['name']}")
+                if forced and forced in target_roles:
+                    self._put(system, "role", lid, target_roles[forced]["id"], "reused", "operator-chosen role (resolutions)")
+                    continue
+                existing = target_roles.get(role["name"])
+                if existing and (role["full_access"] or (not existing["full_access"] and target_perms[existing["name"]] <= src_perms)):
+                    self._put(system, "role", lid, existing["id"], "reused", "unified role grants no more than the legacy one")
+                    continue
+                name = f"legacy-{'da' if system == DA else 'sc'}-{role['name']}"
+                created = target_roles.get(name)
+                if created:
+                    self._put(system, "role", lid, created["id"], "reused", "legacy role created earlier")
+                    continue
+                new_id = self._insert("roles", {"name": name, "description": f"Imported from {system}: {role['name']}",
+                                                "is_system": False, "full_access": role["full_access"]}, returning="id")
+                for key in sorted(src_perms & all_keys):
+                    self.tgt.execute("insert into public.role_permissions (role_id, permission_id) "
+                                     "select %s, id from public.permissions where key=%s on conflict do nothing", (new_id, key))
+                target_roles[name] = {"id": new_id, "name": name, "full_access": role["full_access"]}
+                missing = sorted(src_perms - all_keys)
+                self._put(system, "role", lid, new_id, "created",
+                          "legacy role kept at its own permissions" + (f"; unknown to unified: {missing}" if missing else ""))
 
-                if not dry_run:
-                    cur.execute(
-                        """INSERT INTO public.competitor_analysis_runs (
-                            id, study_id, include_collected, status
-                        ) VALUES (%s, %s, %s, %s)
-                        ON CONFLICT (id) DO NOTHING""",
-                        (
-                            legacy_id,
-                            study_id,
-                            analysis_data.get("include_collected", False),
-                            analysis_data.get("status", "pending"),
-                        ),
-                    )
+    def _resolution(self, section: str, da_id, sc_id) -> dict | None:
+        for item in self.resolutions.get(section, []):
+            if str(item.get(DA, item.get("da"))) == str(da_id) and str(item.get(SC, item.get("sc"))) == str(sc_id):
+                return item
+        return None
 
-                    # Migrate findings
-                    for finding_data in analysis_data.get("findings", []):
-                        finding_id = finding_data.get("id")
-                        finding_legacy_id = f"{legacy_id}_{finding_id}"
+    def step_users(self) -> None:
+        da_ident: dict[str, int] = {}
+        for u in self._src_table(DA, "users"):
+            da_ident[u["username"].lower()] = u["id"]
+            if u.get("email"):
+                da_ident["mail:" + u["email"].lower()] = u["id"]
+        taken = {r["username"].lower() for r in self.tgt.execute("select username from public.users").fetchall()}
+        taken_mail = {r["email"].lower() for r in self.tgt.execute("select email from public.users where email is not null").fetchall()}
+        for system in (DA, SC):
+            for user in self._src_table(system, "users", "order by id"):
+                lid = str(user["id"])
+                if (system, "user", lid) in self.map:
+                    self.stats["user"]["already"] += 1
+                    continue
+                role_id = self.mapped(system, "role", user["role_id"])
+                if role_id is None:
+                    self._unresolved(system, "user", lid, "parent_unresolved", parent="role", parent_id=str(user["role_id"]))
+                    continue
+                values = {**self._common("users", user, ("id",)), "role_id": int(role_id), "last_login_at": None}
+                if system == SC:
+                    twin = da_ident.get(user["username"].lower()) or (da_ident.get("mail:" + user["email"].lower()) if user.get("email") else None)
+                    if twin is not None:
+                        res = self._resolution("users", twin, user["id"])
+                        if res is None:
+                            self._unresolved(system, "user", lid, "ambiguous_identity", other_system=DA, other_id=str(twin),
+                                             username=user["username"], note="same username/email in both systems; add a resolution")
+                            continue
+                        if res.get("decision") == "merge":
+                            target = self.mapped(DA, "user", twin)
+                            if target is None:
+                                self._unresolved(system, "user", lid, "parent_unresolved", parent="user", parent_id=str(twin))
+                                continue
+                            self._put(system, "user", lid, target, "merged", "same person (resolution); data-analysis role and password kept")
+                            continue
+                        values["username"] = f"{user['username']}-sc"
+                        values["email"] = None
+                if values["username"].lower() in taken or (values.get("email") and values["email"].lower() in taken_mail):
+                    self._unresolved(system, "user", lid, "target_user_exists", username=values["username"],
+                                     note="a different user with this username/email already exists in the target")
+                    continue
+                try:
+                    with self.tgt.transaction():
+                        new_id = self._insert("users", values, returning="id")
+                        self._put(system, "user", lid, new_id, "created")
+                    taken.add(values["username"].lower())
+                    if values.get("email"):
+                        taken_mail.add(values["email"].lower())
+                except psycopg.Error as exc:
+                    self._unresolved(system, "user", lid, "insert_failed", error=str(exc).splitlines()[0][:300])
 
-                        cur.execute(
-                            """INSERT INTO public.competitor_findings (
-                                id, analysis_run_id, independent_origins,
-                                evidence, origin, scope, review
-                            ) VALUES (%s, %s, %s, %s, %s, %s, %s)
-                            ON CONFLICT (id) DO NOTHING""",
-                            (
-                                finding_legacy_id,
-                                legacy_id,
-                                finding_data.get("independent_origins"),
-                                json.dumps(finding_data.get("evidence", {})),
-                                json.dumps(finding_data.get("origin", {})),
-                                json.dumps(finding_data.get("scope", {})),
-                                json.dumps(finding_data.get("review", {})),
-                            ),
-                        )
+    def step_projects(self) -> None:
+        da_names = {p["name"].lower(): p["id"] for p in self._src_table(DA, "projects")}
+        for system in (DA, SC):
+            for project in self._src_table(system, "projects", "order by id"):
+                lid = str(project["id"])
+                if (system, "project", lid) in self.map:
+                    self.stats["project"]["already"] += 1
+                    continue
+                values = self._common("projects", project, ("id",))
+                if system == SC and project["name"].lower() in da_names:
+                    da_id = da_names[project["name"].lower()]
+                    res = self._resolution("projects", da_id, project["id"])
+                    if res is None:
+                        self._unresolved(system, "project", lid, "ambiguous_project", other_id=str(da_id), name=project["name"],
+                                         note="same name in both systems; add a resolution (merge or separate)")
+                        continue
+                    if res.get("decision") == "merge":
+                        target = self.mapped(DA, "project", da_id)
+                        if target is None:
+                            self._unresolved(system, "project", lid, "parent_unresolved", parent="project", parent_id=str(da_id))
+                            continue
+                        self._put(system, "project", lid, target, "merged", "same project (resolution)")
+                        self._collection_settings(project, int(target))
+                        continue
+                    values["name"] = f"{project['name']} (strata-scraper)"
+                try:
+                    with self.tgt.transaction():
+                        new_id = self._insert("projects", values, returning="id")
+                        self._put(system, "project", lid, new_id, "created")
+                        if system == SC:
+                            self._collection_settings(project, new_id)
+                except psycopg.Error as exc:
+                    self._unresolved(system, "project", lid, "insert_failed", error=str(exc).splitlines()[0][:300])
+        for system in (DA, SC):
+            self._copy_entity(system, "business_profiles", "business_profiles", "business_profile", fk={"project_id": "project"},
+                              find_existing=lambda v: self._one("select id from public.business_profiles where project_id=%s", (v.get("project_id"),)))
 
-                    # Migrate evidence scope
-                    for citation_data in analysis_data.get("citations", []):
-                        cur.execute(
-                            """INSERT INTO public.competitor_findings_evidence (
-                                finding_id, cited_article_id, origin, scope, review
-                            ) VALUES (%s, %s, %s, %s, %s)
-                            ON CONFLICT (finding_id, cited_article_id) DO NOTHING""",
-                            (
-                                finding_legacy_id,
-                                citation_data.get("cited_article_id"),
-                                json.dumps(citation_data.get("origin", {})),
-                                json.dumps(citation_data.get("scope", {})),
-                                json.dumps(citation_data.get("review", {})),
-                            ),
-                        )
+    def _collection_settings(self, project: dict, new_id: int) -> None:
+        """strata-scraper's per-project schedule/briefing fields -> project_collection_settings, everything OFF."""
+        if "repeat_enabled" not in project:
+            return
+        self._insert("project_collection_settings", {
+            "project_id": new_id, "repeat_enabled": False,
+            "repeat_interval_value": project.get("repeat_interval_value"), "repeat_interval_unit": project.get("repeat_interval_unit"),
+            "repeat_weekdays": project.get("repeat_weekdays") or [], "first_run_at": project.get("first_run_at"),
+            "next_run_at": None, "uses_default_sources": project.get("uses_default_sources"),
+            "news_collector_enabled": False, "news_collector_language": project.get("ai_briefing_language") or "en",
+            "news_collector_count": project.get("ai_briefing_count") or 5, "news_collector_date": project.get("ai_briefing_date"),
+            "news_collector_timezone": project.get("ai_briefing_timezone") or "UTC",
+            "news_collector_topics": project.get("ai_briefing_topics"),
+            "last_collection_at": project.get("last_run_at"), "last_collection_status": project.get("last_run_status"),
+        }, on_conflict="on conflict do nothing")
+        self.stats["collection_settings"]["created"] += 1
 
-                    self.id_map.set(
-                        source_system,
-                        "competitor_analysis",
-                        legacy_id,
-                        legacy_id,
-                    )
-                    self.applied_entities.add((source_system, "competitor_analysis", legacy_id))
+    def step_project_users(self) -> None:
+        for system in (DA, SC):
+            self._copy_link(system, "project_users", "project_users", "project_user", fk={"project_id": "project", "user_id": "user"})
 
-    def _migrate_under_scope(
-        self,
-        conn,
-        fixtures: dict,
-        source_system: str,
-        dry_run: bool = False,
-        cur=None,
-    ) -> None:
-        """Migrate Under Scope verification data."""
-        logger.info(f"Migrating Under Scope data from {source_system} (dry_run={dry_run})")
+    def step_sources(self) -> None:
+        self._copy_entity(SC, "sources", "sources", "source",
+                          find_existing=lambda v: self._one("select id from public.sources where url=%s", (v["url"],)))
+        self._copy_link(SC, "project_sources", "project_sources", "project_source", fk={"project_id": "project", "source_id": "source"})
 
-        for request_data in fixtures.get("verification_requests", []):
-            request_id = request_data.get("id")
+    def _run_id_transform(self, table: str, system: str, extra: Callable[[dict, dict], None] | None = None):
+        def fn(values: dict) -> dict:
+            row = values["__row__"]
+            new_id = row["id"]
+            if self._one(f"select id from public.{table} where id=%s", (new_id,)) is not None:
+                new_id = f"legacy-{'da' if system == DA else 'sc'}-{row['id']}"
+            values["id"] = new_id
+            if extra:
+                extra(values, row)
+            return values
+        return fn
 
-            # Check if already migrated
-            mapped_id = self.id_map.get(source_system, "verification_request", request_id)
-            if mapped_id and not dry_run:
+    def step_runs(self) -> None:
+        def da_extra(values: dict, row: dict) -> None:
+            if row.get("status") in ("queued", "running"):
+                values["status"] = "failed"
+                values["error"] = row.get("error") or "interrupted before migration"
+
+        self._copy_entity(DA, "pipeline_runs", "pipeline_runs", "pipeline_run", fk_optional={"project_id": "project"},
+                          explicit_id=True, transform=self._run_id_transform("pipeline_runs", DA, da_extra), order="created_at")
+        status_map = {"success": "success", "partial": "partial", "failed": "failed", "cancelled": "cancelled",
+                      "completed": "success", "done": "success"}
+
+        def sc_extra(values: dict, row: dict) -> None:
+            was = row.get("status")
+            values.update({
+                "project_name": self._one("select name from public.projects where id=%s", (values.get("project_id"),)) if values.get("project_id") else None,
+                "trigger": "migration", "status": status_map.get(was, "failed"), "stage": row.get("stage") or "done",
+                "items_seen": row.get("articles_scraped", 0), "articles_new": row.get("articles_saved", 0),
+                "error": row.get("error") or ("interrupted before migration" if was not in status_map else None),
+                "options": {"migrated_from": SC, "legacy_status": was},
+            })
+
+        self._copy_entity(SC, "pipeline_runs", "collection_runs", "collection_run", fk_optional={"project_id": "project"},
+                          explicit_id=True, transform=self._run_id_transform("collection_runs", SC, sc_extra), order="created_at")
+        for row in self._src_table(SC, "pipeline_run_sources"):
+            run = self.mapped(SC, "collection_run", row["run_id"])
+            ident = f"{row['run_id']}|{row['source']}"
+            if run is None:
+                self._unresolved(SC, "collection_run_source", ident, "parent_unresolved", parent="collection_run", parent_id=row["run_id"])
                 continue
+            try:
+                with self.tgt.transaction():
+                    n = self._insert("collection_run_sources", {
+                        "run_id": run, "source_key": row["source"], "source_url": row.get("source_url"), "source_name": row["source"],
+                        "status": "success", "items_seen": row.get("scraped", 0), "duplicate": row.get("duplicate", 0),
+                        "content_filtered": row.get("content_filtered", 0), "date_filtered": row.get("date_filtered", 0),
+                        "articles_new": row.get("saved", 0), "articles_existing": row.get("skipped_existing", 0),
+                        "http_status": row.get("http_status"), "network_blocked": row.get("network_blocked", False),
+                        "fetch_note": row.get("fetch_note"), "created_at": row.get("created_at")},
+                        on_conflict="on conflict do nothing")
+                self.stats["collection_run_source"]["created" if n else "already"] += 1
+            except psycopg.Error as exc:
+                self._unresolved(SC, "collection_run_source", ident, "insert_failed", error=str(exc).splitlines()[0][:300])
 
-            # Verify we're not copying secrets - check input_ref for URLs,
-            # not for embedded credentials
-            input_ref = request_data.get("input_ref", "")
-            media_sha256 = request_data.get("media_sha256")
+    def _first_link_project(self, system: str, article_id) -> int | None:
+        for row in self._src_rows(system, "select project_id from public.article_projects where article_id=%s order by project_id", (article_id,)):
+            new = self.mapped_int(system, "project", row["project_id"])
+            if new is not None:
+                return new
+        return None
 
-            # Sanitize: strip any potential credential patterns from input_ref
-            # (just keep the URL/reference, remove anything that looks like a secret)
+    def step_articles(self) -> None:
+        for system in (DA, SC):
+            self._migrate_articles(system)
+        for system in (DA, SC):
+            self._copy_entity(system, "story_groups", "story_groups", "story_group", fk_optional={"project_id": "project"},
+                              exclude=("canonical_article_id",))
+            for row in self._src_table(system, "articles", "order by id"):
+                if row.get("story_id") is None:
+                    continue
+                sg, art = self.mapped(system, "story_group", row["story_id"]), self.mapped(system, "article", row["id"])
+                if sg and art:
+                    self.tgt.execute("update public.articles set story_id=%s where id=%s and story_id is null", (int(sg), int(art)))
 
-            if not dry_run:
-                cur.execute(
-                    """INSERT INTO public.verification_requests (
-                        user_id, project_id, article_id, kind, input_type,
-                        input_ref, media_sha256, media_type, language,
-                        use_external_providers, external_calls, status, stage,
-                        logs, error, error_code, verdict, confidence, result,
-                        cached_from, review_verdict, review_note, reviewed_by,
-                        reviewed_at, completed_at, created_at, updated_at
-                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, now(), now())""",
-                    (
-                        request_data.get("user_id"),
-                        request_data.get("project_id"),
-                        request_data.get("article_id"),
-                        request_data.get("kind"),
-                        request_data.get("input_type"),
-                        input_ref,  # already sanitized
-                        media_sha256,
-                        request_data.get("media_type"),
-                        request_data.get("language", "en"),
-                        request_data.get("use_external_providers", False),
-                        json.dumps([]),  # sanitized_calls simplified
-                        request_data.get("status", "queued"),
-                        request_data.get("stage"),
-                        json.dumps([]),  # logs simplified
-                        request_data.get("error"),
-                        request_data.get("error_code"),
-                        request_data.get("verdict"),
-                        request_data.get("confidence"),
-                        json.dumps({}),  # result simplified
-                        request_data.get("cached_from"),
-                        request_data.get("review_verdict"),
-                        request_data.get("review_note"),
-                        request_data.get("reviewed_by"),
-                        request_data.get("reviewed_at"),
-                        request_data.get("completed_at"),
-                    ),
-                )
+    def _migrate_articles(self, system: str) -> None:
+        def values_fix(values: dict) -> dict:
+            row = values["__row__"]
+            values.pop("pipeline_run_id", None)
+            values.pop("story_id", None)
+            if system == DA and row.get("pipeline_run_id"):
+                run = self.mapped(DA, "pipeline_run", row["pipeline_run_id"])
+                if run:
+                    values["pipeline_run_id"] = run
+            return values
 
-                self.id_map.set(
-                    source_system,
-                    "verification_request",
-                    request_id,
-                    request_id,
-                )
-                self.applied_entities.add((source_system, "verification_request", request_id))
+        def after(row: dict, new_id: str, action: str) -> None:
+            aid = int(new_id)
+            if action == "merged":
+                self._merge_article(system, row, aid)
+            if system != SC:
+                return
+            project = self._first_link_project(SC, row["id"])
+            run = self.mapped(SC, "collection_run", row.get("pipeline_run_id")) if row.get("pipeline_run_id") else None
+            seen_at = row.get("fetched_at") or row.get("created_at")
+            if action == "created":
+                self.tgt.execute(
+                    """insert into public.article_origins (article_id, first_seen_kind, first_seen_at, first_seen_project_id,
+                           first_seen_collection_run_id, first_seen_source_url)
+                       values (%s,'collection',%s,%s,%s,%s)
+                       on conflict (article_id) do update set first_seen_kind='collection', first_seen_at=excluded.first_seen_at,
+                           first_seen_project_id=excluded.first_seen_project_id,
+                           first_seen_collection_run_id=excluded.first_seen_collection_run_id,
+                           first_seen_source_url=excluded.first_seen_source_url""",
+                    (aid, seen_at, project, run, row.get("source_url")))
+            self.tgt.execute(
+                """insert into public.collection_observations (article_id, project_id, collection_run_id, source_key, source_url,
+                       observed_url, title, author, published_raw, published_at, content_hash, origin_metadata, observed_at)
+                   values (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s, coalesce(%s, now()))""",
+                (aid, project, run, row.get("source") or row.get("source_url") or "legacy", row.get("source_url"), row["url"],
+                 row.get("title"), row.get("author"), row.get("published"), row.get("published_at"), row.get("content_hash"),
+                 Jsonb({"migrated_from": SC, "legacy_article_id": row["id"], "legacy_article_action": action}), seen_at))
 
-                # Migrate media assets if present
-                media = request_data.get("media_assets", {})
-                if media and media_sha256:
-                    sha = media_sha256
-                    # Only copy media metadata, never the actual file content
-                    # (files should be accessed from the original source)
-                    cur.execute(
-                        """INSERT INTO public.media_assets (
-                            sha256, mime, media_type, size_bytes, storage_path,
-                            thumb_path, phash, created_at, last_used_at
-                        ) VALUES (%s, %s, %s, %s, %s, %s, %s, now(), now())
-                        ON CONFLICT (sha256) DO NOTHING""",
-                        (
-                            sha,
-                            media.get("mime"),
-                            media.get("media_type"),
-                            media.get("size_bytes", 0),
-                            None,  # never copy actual storage_path - that's a real file path
-                            None,  # never copy thumb_path
-                            media.get("phash"),
-                        ),
-                    )
-                    self.applied_entities.add((source_system, "media_asset", sha))
+        self._copy_entity(system, "articles", "articles", "article",
+                          find_existing=lambda v: self._one("select id from public.articles where url=%s", (v["url"],)),
+                          transform=values_fix, after=after)
 
-    def _migrate_schedules(
-        self,
-        conn,
-        fixtures: dict,
-        source_system: str,
-        dry_run: bool = False,
-        cur=None,
-    ) -> None:
-        """Migrate project schedules."""
-        logger.info(f"Migrating schedules from {source_system} (dry_run={dry_run})")
-
-        for schedule_data in fixtures.get("schedules", []):
-            project_id = schedule_data.get("project_id")
-            schedule_id = schedule_data.get("id")
-
-            # Check if already migrated
-            mapped_id = self.id_map.get(source_system, "schedule", schedule_id)
-            if mapped_id and not dry_run:
-                continue
-
-            if not dry_run:
-                cur.execute(
-                    """INSERT INTO public.report_schedules (
-                        id, project_id, schedule_type, interval, weekday_filter,
-                        first_run_at, next_due_at, is_enabled
-                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
-                    ON CONFLICT (id) DO NOTHING""",
-                    (
-                        schedule_id,
-                        project_id,
-                        schedule_data.get("schedule_type", "daily"),
-                        schedule_data.get("interval"),
-                        json.dumps(schedule_data.get("weekday_filter", [])),
-                        schedule_data.get("first_run_at"),
-                        schedule_data.get("next_due_at"),
-                        False,  # Import schedules are always disabled
-                    ),
-                )
-
-                # Mark as disabled - never enable collection scheduling
-                cur.execute(
-                    """UPDATE public.project_collection_settings
-                       SET uses_default_sources = false,
-                          news_collector_enabled = false
-                       WHERE id = %s""",
-                    (project_id,),
-                )
-
-                self.id_map.set(
-                    source_system,
-                    "schedule",
-                    schedule_id,
-                    schedule_id,
-                )
-                self.applied_entities.add((source_system, "schedule", schedule_id))
-
-    # ------------------------------------------------------------------
-    # Reconciliation checks
-    # ------------------------------------------------------------------
-
-    def _check_orphan_articles(self, conn) -> None:
-        """Check for articles that have no origin record."""
-        orphans = db.fetch_all(
-            """SELECT a.id, a.url FROM public.articles a
-               LEFT JOIN public.article_origins o ON a.id = o.article_id
-               WHERE o.article_id IS NULL"""
-        )
-        if orphans:
-            logger.warning(f"Found {len(orphans)} articles without origin records")
-            for a in orphans:
-                logger.warning(f"  Article {a['id']}: {a['url']}")
-
-    def _check_missing_id_map_entries(self, conn) -> None:
-        """Check for entities that should have ID map entries but don't."""
-        # Check article_origins without corresponding articles
-        missing = db.fetch_all(
-            """SELECT a.id FROM public.article_origins a
-               LEFT JOIN public.articles b ON a.article_id = b.id
-               WHERE b.id IS NULL"""
-        )
-        if missing:
-            logger.warning(f"Found {len(missing)} article origins without corresponding articles")
-
-        # Check collection runs without sources
-        missing_runs = db.fetch_all(
-            """SELECT id FROM public.collection_runs WHERE sources_total > 0"""
-        )
-        # This is expected for migrated data, just log
-
-    def _check_permissions_widening(self, conn) -> None:
-        """Check that no permissions were widened during migration."""
-        # Verify that no new permissions were added that weren't in the original setup
-        perms = db.fetch_all("SELECT key FROM public.permissions ORDER BY key")
-        logger.info(f"Current permissions: {[p['key'] for p in perms]}")
-
-    def _check_checksums(self, conn) -> None:
-        """Verify attachment checksums where applicable."""
-        # Check that media assets have valid checksums
-        bad_checksums = db.fetch_all(
-            """SELECT sha256, length(sha256) FROM public.media_assets
-               WHERE sha256 !~ '^[0-9a-f]{64}$'"""
-        )
-        if bad_checksums:
-            logger.warning(f"Found {len(bad_checksums)} media assets with invalid checksums")
+    def _merge_article(self, system: str, row: dict, target_id: int) -> None:
+        """Same URL already in the target: documented merge. Analysis transfers only when the body is identical."""
+        cur = self.tgt.execute("select content_hash, analysis_status from public.articles where id=%s", (target_id,)).fetchone()
+        note = ["same url"]
+        if cur and row.get("content_hash") and cur["content_hash"] and cur["content_hash"] != row["content_hash"]:
+            note.append("content differs: canonical text kept, incoming analysis not transferred")
+        elif cur and cur["analysis_status"] != "success" and row.get("analysis_status") == "success":
+            cols = self._target_cols("articles")
+            fields = [c for c in row if c in cols and cols[c][1] and (c in ANALYSIS_NAMES or c.startswith(ANALYSIS_PREFIXES))]
+            if fields:
+                self.tgt.execute(
+                    f"update public.articles set {', '.join(f'{q(c)} = %s' for c in fields)} where id=%s",
+                    [Jsonb(row[c]) if cols[c][0] in ("json", "jsonb") and row[c] is not None else row[c] for c in fields] + [target_id])
+                note.append("analysis taken from the legacy row (existing row was not analyzed)")
         else:
-            logger.info("All media asset checksums are valid")
+            note.append("existing analysis kept")
+        self.tgt.execute("update public.migration_id_map set note=%s where source_system=%s and entity_type='article' and legacy_id=%s",
+                         ("; ".join(note), system, str(row["id"])))
+
+    def step_article_links(self) -> None:
+        self._copy_entity(DA, "removed_article_projects", "removed_article_projects", "removal",
+                          fk={"article_id": "article", "project_id": "project"}, fk_optional={"manual_relevance_reviewer_id": "user"})
+        removed = {(r["article_id"], r["project_id"]) for r in self.tgt.execute("select article_id, project_id from public.removed_article_projects")}
+        for system in (DA, SC):
+            def not_removed(row, system=system):
+                a, p = self.mapped_int(system, "article", row["article_id"]), self.mapped_int(system, "project", row["project_id"])
+                if a is not None and p is not None and (a, p) in removed:
+                    self.stats["article_project"]["removal_respected"] += 1
+                    return False
+                return True
+            self._copy_link(system, "article_projects", "article_projects", "article_project",
+                            fk={"article_id": "article", "project_id": "project"},
+                            fk_optional={"manual_relevance_reviewer_id": "user"}, where=not_removed)
+        for row in self._src_table(SC, "project_article_relevance"):
+            project = self.mapped_int(SC, "project", row["project_id"])
+            art = self._one("select id from public.articles where url=%s", (row["url"],))
+            if project is None or art is None:
+                self._unresolved(SC, "article_relevance", f"{row['project_id']}|{row['url']}", "parent_unresolved")
+                continue
+            self.tgt.execute(
+                """update public.article_projects set relevance_decision=%s, relevance_source=%s, similarity_score=%s,
+                       relevance_explanation=%s, relevance_scope_hash=%s, relevance_content_hash=%s, relevance_model=%s,
+                       relevance_rules_version=%s, relevance_screened_at=%s, manual_relevance_override=%s,
+                       manual_relevance_reason=%s, manual_relevance_reviewer_name=%s, manual_relevance_updated_at=%s
+                   where article_id=%s and project_id=%s and relevance_decision is null""",
+                (row.get("decision"), row.get("decision_source"), row.get("similarity_score"), row.get("explanation"),
+                 row.get("scope_hash"), row.get("content_hash"), row.get("model"), row.get("rules_version"), row.get("screened_at"),
+                 row.get("manual_override"), row.get("manual_reason"), row.get("manual_reviewer_name"), row.get("manual_updated_at"),
+                 int(art), project))
+
+    def step_analysis_history(self) -> None:
+        self._copy_link(DA, "article_analyses", "article_analyses", "article_analysis",
+                        fk={"article_id": "article", "run_id": "pipeline_run"})
+
+    def _document_transform(self, system: str, etype: str):
+        def fn(values: dict) -> dict:
+            row = values["__row__"]
+            name = Path(str(row["storage_path"])).name or row["original_filename"]
+            rel = Path("migrated") / "da" / etype / str(row["id"]) / name
+            root = self.storage[system]
+            self._copy_file(system, etype, row["id"], (root / row["storage_path"]) if root else None,
+                            (self.target_storage / rel) if self.target_storage else rel)
+            values["storage_path"] = str(rel).replace("\\", "/")
+            return values
+        return fn
+
+    def step_documents(self) -> None:
+        for table, etype in (("project_documents", "document"), ("competitor_documents", "competitor_document")):
+            self._copy_entity(DA, table, table, etype, fk={"project_id": "project"},
+                              fk_optional={"source_project_document_id": "document"} if table == "competitor_documents" else None,
+                              transform=self._document_transform(DA, etype))
+        self._copy_entity(DA, "project_document_articles", "project_document_articles", "document_article",
+                          fk={"document_id": "document", "project_id": "project"}, fk_optional={"article_id": "article"})
+        self._copy_entity(DA, "competitor_document_articles", "competitor_document_articles", "competitor_document_article",
+                          fk={"document_id": "competitor_document", "project_id": "project"}, fk_optional={"article_id": "article"})
+        self._copy_link(DA, "pipeline_run_documents", "pipeline_run_documents", "run_document", fk={"run_id": "pipeline_run"},
+                        fk_optional={"document_id": "document"})
+
+    def step_competitors(self) -> None:
+        def find(values: dict) -> str | None:
+            if values.get("domain"):
+                return self._one("select id from public.competitors where project_id=%s and domain=%s", (values["project_id"], values["domain"]))
+            return self._one("select id from public.competitors where project_id=%s and domain is null and lower(name)=lower(%s)",
+                             (values["project_id"], values["name"]))
+        for system in (DA, SC):
+            self._copy_entity(system, "competitors", "competitors", "competitor", fk={"project_id": "project"}, find_existing=find)
+        self._copy_entity(SC, "competitor_accounts", "competitor_accounts", "competitor_account", fk={"competitor_id": "competitor"},
+                          fk_optional={"source_id": "source"})
+        self._copy_entity(DA, "competitor_analysis_runs", "competitor_analysis_runs", "competitor_analysis_run", fk={"project_id": "project"})
+        self._copy_link(DA, "competitor_articles", "competitor_articles", "competitor_article",
+                        fk={"competitor_id": "competitor", "article_id": "article"})
+
+        def remap_evidence(system: str):
+            def fn(values: dict) -> dict:
+                evidence = values.get("evidence")
+                dropped = 0
+                if isinstance(evidence, list):
+                    fixed = []
+                    for item in evidence:
+                        if isinstance(item, dict) and item.get("article_id") is not None:
+                            new = self.mapped_int(system, "article", item["article_id"])
+                            item = {**item, "legacy_article_id": item["article_id"], "legacy_system": system, "article_id": new}
+                            dropped += new is None
+                        fixed.append(item)
+                    values["evidence"] = fixed
+                if dropped:
+                    self._unresolved(system, "competitor_finding", values["__row__"]["id"], "citations_unmapped", count=dropped)
+                return values
+            return fn
+        for system in (DA, SC):
+            optional = {"analysis_run_id": "competitor_analysis_run"}
+            if system == DA:
+                optional["pipeline_run_id"] = "pipeline_run"
+            self._copy_entity(system, "competitor_findings", "competitor_findings", "competitor_finding",
+                              fk={"project_id": "project", "competitor_id": "competitor"}, fk_optional=optional,
+                              exclude=("pipeline_run_id",) if system == SC else (), transform=remap_evidence(system))
+
+    def step_under_scope(self) -> None:
+        root = self.sc_verify_storage
+        for asset in self._src_table(SC, "media_assets"):
+            sha = asset["sha256"]
+            if (SC, "media_asset", sha) in self.map:
+                self.stats["media_asset"]["already"] += 1
+                continue
+            values = self._common("media_assets", asset)
+            found = None
+            if root and asset.get("storage_path"):
+                for cand in (root / sha[:2] / Path(asset["storage_path"]).name, root / Path(asset["storage_path"]).name):
+                    if cand.is_file():
+                        found = cand
+                        break
+            target = (self.verify_storage / sha[:2] / (found.name if found else f"{sha}.bin")) if self.verify_storage else Path(f"{sha}.bin")
+            digest = self._copy_file(SC, "media_asset", sha, found, target, expect_sha=sha)
+            values["storage_path"] = str(target) if digest else None
+            thumb_src = (root / sha[:2] / f"{sha}_thumb.jpg") if root else None
+            values["thumb_path"] = None
+            if thumb_src and thumb_src.is_file():
+                thumb_target = (self.verify_storage / sha[:2] / f"{sha}_thumb.jpg") if self.verify_storage else Path(f"{sha}_thumb.jpg")
+                self._copy_file(SC, "media_thumb", sha, thumb_src, thumb_target)
+                values["thumb_path"] = str(thumb_target)
+            try:
+                with self.tgt.transaction():
+                    self._insert("media_assets", values, on_conflict="on conflict (sha256) do nothing")
+                    self._put(SC, "media_asset", sha, sha, "created", None if digest else "file missing at source")
+            except psycopg.Error as exc:
+                self._unresolved(SC, "media_asset", sha, "insert_failed", error=str(exc).splitlines()[0][:300])
+        self._copy_entity(SC, "verification_requests", "verification_requests", "verification_request",
+                          fk_optional={"user_id": "user", "project_id": "project", "reviewed_by": "user"}, exclude=("cached_from",))
+        for row in self._src_table(SC, "verification_requests"):
+            if row.get("cached_from") is not None:
+                new, parent = self.mapped(SC, "verification_request", row["id"]), self.mapped(SC, "verification_request", row["cached_from"])
+                if new and parent:
+                    self.tgt.execute("update public.verification_requests set cached_from=%s where id=%s and cached_from is null", (int(parent), int(new)))
+        self._copy_entity(SC, "verification_usage", "verification_usage", "verification_usage",
+                          fk={"user_id": "user"}, fk_optional={"request_id": "verification_request"})
+
+    def step_news_collector(self) -> None:
+        def transform(values: dict) -> dict | None:
+            row = values["__row__"]
+            run = self.mapped(SC, "collection_run", row["pipeline_run_id"]) if row.get("pipeline_run_id") else None
+            interrupted = row["status"] in ("running", "queued")
+            if run is None:
+                run = f"legacy-sc-briefing-{row['id']}"
+                self._insert("collection_runs", {"id": run, "project_id": values.get("project_id"), "trigger": "migration",
+                                                "status": "failed" if interrupted else "success", "stage": "done",
+                                                "message": "News Collector run imported from strata-scraper",
+                                                "options": {"migrated_from": SC}, "started_at": row.get("started_at"),
+                                                "finished_at": row.get("finished_at")}, on_conflict="on conflict (id) do nothing")
+            values["collection_run_id"] = run
+            if interrupted:
+                values["status"] = "failed"
+                values["error"] = values.get("error") or "interrupted before migration"
+            return values
+        self._copy_entity(SC, "briefing_runs", "news_collector_runs", "news_collector_run", fk={"project_id": "project"},
+                          transform=transform)
+        self._copy_link(SC, "briefing_items", "news_collector_items", "news_collector_item",
+                        fk={"briefing_run_id": "news_collector_run", "article_id": "article"},
+                        colmap={"briefing_run_id": "news_collector_run_id"})
+
+    def step_schedules_and_settings(self) -> None:
+        for row in self._src_table(DA, "report_schedules", "order by id"):
+            lid = str(row["id"])
+            if (DA, "report_schedule", lid) in self.map:
+                self.stats["report_schedule"]["already"] += 1
+                continue
+            existing = self._one("select id from public.report_schedules where key=%s", (row["key"],))
+            if existing:
+                self._put(DA, "report_schedule", lid, existing, "reused", "schedule key already present; left unchanged")
+                continue
+            projects = [p for p in (self.mapped_int(DA, "project", x) for x in (row.get("project_ids") or [])) if p is not None]
+            new_id = self._insert("report_schedules", {**self._common("report_schedules", row, ("id",)), "enabled": False,
+                                                       "project_ids": projects, "updated_by": None}, returning="id")
+            self._put(DA, "report_schedule", lid, new_id, "created", "imported disabled")
+        allowed: set[str] = set()
+        try:
+            from services.settings.runtime_settings import SETTINGS_SCHEMA  # type: ignore
+            allowed = set(SETTINGS_SCHEMA)
+        except Exception:  # noqa: BLE001
+            logger.warning("unified settings schema not importable; no setting will be migrated")
+        for system, table in ((DA, "runtime_settings"), (SC, "app_settings")):
+            for row in self._src_table(system, table, "order by key"):
+                key = row["key"]
+                if (system, "setting", key) in self.map:
+                    self.stats["setting"]["already"] += 1
+                elif SECRET_KEY_RE.search(key):
+                    self._unresolved(system, "setting", key, "secret_not_copied")
+                elif key not in allowed:
+                    self._unresolved(system, "setting", key, "not_in_unified_settings")
+                else:
+                    n = self.tgt.execute("insert into public.runtime_settings (key, value, set_by_name) values (%s,%s,'migration') "
+                                         "on conflict (key) do nothing", (key, row["value"])).rowcount
+                    if n:
+                        self._put(system, "setting", key, key, "created")
+                    else:
+                        self._put(system, "setting", key, key, "reused", "already set; value kept")
+                        if self._one("select value from public.runtime_settings where key=%s", (key,)) != row["value"]:
+                            self._unresolved(system, "setting", key, "setting_conflict", note="a different value is already set; kept")
+        self._copy_entity(DA, "source_trust", "source_trust", "source_trust", fk_optional={"project_id": "project", "set_by_user_id": "user"})
+        self._copy_entity(DA, "source_profiles", "source_profiles", "source_profile", fk_optional={"project_id": "project", "set_by_user_id": "user"})
+        self._copy_entity(DA, "evidence_provenance_reviews", "evidence_provenance_reviews", "evidence_review",
+                          fk={"project_id": "project", "article_id": "article"}, fk_optional={"reviewer_id": "user"})
+
+    def step_cutover(self) -> None:
+        if self.reset_sessions:
+            self.stats["session"]["reset"] += self.tgt.execute("delete from public.sessions").rowcount or 0
+
+    STEPS = [
+        ("roles", step_roles), ("users", step_users), ("projects", step_projects), ("project_users", step_project_users),
+        ("sources", step_sources), ("runs", step_runs), ("articles", step_articles), ("article_links", step_article_links),
+        ("analysis_history", step_analysis_history), ("documents", step_documents), ("competitors", step_competitors),
+        ("under_scope", step_under_scope), ("news_collector", step_news_collector),
+        ("schedules_and_settings", step_schedules_and_settings), ("cutover", step_cutover),
+    ]
+
+    # =================================================================== runner
+    def run(self, mode: str) -> dict:
+        if not self.tgt.execute("select to_regclass('public.migration_id_map') as t").fetchone()["t"]:
+            raise MigrationError("target has no migration ledger; run `python migrate.py` on the target first")
+        self.tgt.commit()
+        self._reload_map()
+        run_id, done = None, []
+        if mode == "resume":
+            row = self.tgt.execute("select * from public.migration_runs where status in ('interrupted','failed') order by id desc limit 1").fetchone()
+            if not row:
+                raise MigrationError("nothing to resume: no interrupted or failed run")
+            run_id, done = row["id"], list(row["steps_done"])
+            self.tgt.execute("update public.migration_runs set status='running', error=null where id=%s", (run_id,))
+            self.tgt.commit()
+        elif not self.dry_run:
+            run_id = self.tgt.execute("insert into public.migration_runs (mode) values ('apply') returning id").fetchone()["id"]
+            self.tgt.commit()
+        try:
+            for name, fn in self.STEPS:
+                if name in done:
+                    continue
+                logger.info("step %s", name)
+                fn(self)
+                if not self.dry_run:
+                    done.append(name)
+                    self.tgt.execute("update public.migration_runs set steps_done=%s where id=%s", (Jsonb(done), run_id))
+                    self.tgt.commit()
+                if self.stop_after == name:
+                    raise Interrupted(name)
+        except Interrupted:
+            if run_id:
+                self.tgt.execute("update public.migration_runs set status='interrupted', finished_at=now() where id=%s", (run_id,))
+                self.tgt.commit()
+            raise
+        except Exception as exc:
+            self.tgt.rollback()
+            self._reload_map()
+            if run_id:
+                self.tgt.execute("update public.migration_runs set status='failed', error=%s, finished_at=now() where id=%s",
+                                 (str(exc)[:500], run_id))
+                self.tgt.commit()
+            raise
+        unresolved = self.tgt.execute("select source_system, entity_type, legacy_id, reason, detail from public.migration_unresolved order by id").fetchall()
+        merges = self.tgt.execute("select source_system, entity_type, legacy_id, new_id, note from public.migration_id_map where action='merged' order by entity_type, legacy_id").fetchall()
+        if self.dry_run:
+            self.tgt.rollback()
+        elif run_id:
+            self.tgt.execute("update public.migration_runs set status='complete', finished_at=now() where id=%s", (run_id,))
+            self.tgt.commit()
+        return {"mode": "dry-run" if self.dry_run else "apply", "entities": {k: dict(v) for k, v in sorted(self.stats.items())},
+                "unresolved": unresolved, "merges": merges}
