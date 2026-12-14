@@ -121,7 +121,7 @@
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
-  margin-top: var(--space-4);
+  margin-top: var(--space-6);
 }
 
 .project-wizard-nav-actions {
