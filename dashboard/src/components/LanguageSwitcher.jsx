@@ -9,9 +9,26 @@ import { SUPPORTED_LOCALES, LOCALE_NATIVE_NAMES, isRtlLocale } from '../i18n/loc
  *  authenticated shell"). A pill-shaped button group rather than a <select> -
  *  both options are always visible so the active language is obvious at a
  *  glance without opening a dropdown first. */
-export default function LanguageSwitcher({ className = '' }) {
+export default function LanguageSwitcher({ compact = false, className = '' }) {
   const { t } = useTranslation('auth');
   const { locale, setLocale } = useLocale();
+
+  if (compact) {
+    const index = SUPPORTED_LOCALES.findIndex((language) => language === locale);
+    const next = SUPPORTED_LOCALES[(index + 1) % SUPPORTED_LOCALES.length];
+    const label = t('language.switchTo', { language: next });
+    return (
+      <button
+        type="button"
+        className={`language-switcher-compact ${className}`.trim()}
+        onClick={() => setLocale(next)}
+        title={label}
+        aria-label={label}
+      >
+        <Languages size={16} />
+      </button>
+    );
+  }
 
   return (
     <div className={`language-switcher ${className}`.trim()} role="group" aria-label={t('languageSwitcher.label')}>

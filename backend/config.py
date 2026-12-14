@@ -372,11 +372,14 @@ except ValueError:
 # fuel-crisis project, a relevant one 0.84-0.88): an accept line any lower
 # auto-accepts off-topic articles without the borderline LLM check. Re-measure
 # if EMBEDDING_MODEL changes.
+# `enforce` (default since the unified run): an article scored not relevant is
+# skipped by analysis but stays stored and linked, so an operator can
+# override it. It is never deleted or unlinked.
 ARTICLE_RELEVANCE_SCREENING_MODE = os.environ.get(
-    "ARTICLE_RELEVANCE_SCREENING_MODE", "observe"
+    "ARTICLE_RELEVANCE_SCREENING_MODE", "enforce"
 ).strip().lower()
 if ARTICLE_RELEVANCE_SCREENING_MODE not in {"off", "observe", "enforce"}:
-    ARTICLE_RELEVANCE_SCREENING_MODE = "observe"
+    ARTICLE_RELEVANCE_SCREENING_MODE = "enforce"
 try:
     ARTICLE_RELEVANCE_ACCEPT_THRESHOLD = float(
         os.environ.get("ARTICLE_RELEVANCE_ACCEPT_THRESHOLD", "0.88")
@@ -946,8 +949,8 @@ COLLECTOR_WORKER_STALE_SECONDS = int(os.environ.get("COLLECTOR_WORKER_STALE_SECO
 # double-start a project.
 COLLECTOR_SCHEDULER_ENABLED = _env_bool("COLLECTOR_SCHEDULER_ENABLED", True)
 # Relevance screening of what a collection run observed (services/collection/
-# screening.py): off | observe (record decisions only) | enforce (unlink
-# unprotected not-relevant articles from that project only, restorably).
+# screening.py): off | observe (record decisions only). `enforce` is retired: it read as
+# observe - skipping what is not relevant is the analysis gate's job.
 COLLECTION_RELEVANCE_SCREENING_MODE = (
     os.environ.get("COLLECTION_RELEVANCE_SCREENING_MODE", "observe").strip().lower() or "observe"
 )

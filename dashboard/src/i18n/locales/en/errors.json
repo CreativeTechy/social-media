@@ -130,5 +130,9 @@
     "not_ready": "This check has no result to translate yet.",
     "translation_failed": "The summary could not be written in this language right now. Try again later.",
     "invalid_language": "Invalid language."
-  }
+  },
+  "run_collecting": "Collecting from the project's sources...",
+  "run_collection_failed": "Collection failed, so analysis did not start.",
+  "run_collect_complete": "Collection finished (no analysis requested).",
+  "run_waiting_other": "Waiting for another analysis run on this project to finish..."
 }

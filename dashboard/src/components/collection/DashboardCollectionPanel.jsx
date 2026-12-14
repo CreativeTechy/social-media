@@ -66,7 +66,7 @@ export default function DashboardCollectionPanel({ projectId }) {
           ) : '—'}
         </div>
         <div style={{ marginInlineStart: 'auto', display: 'flex', gap: 8, alignItems: 'end' }}>
-          <Link to="/collection" className="btn-secondary">{t('collectionPanel.open')}</Link>
+          <Link to="/runs" className="btn-secondary">{t('collectionPanel.open')}</Link>
           <Link to={`/runs?project_id=${projectId}`} className="btn-secondary btn-ghost">{t('collectionPanel.allRuns')}</Link>
         </div>
       </div>

@@ -7,8 +7,6 @@ import {
   Newspaper,
   Globe2,
   Map as MapIcon,
-  Database,
-  Rss,
   ScanSearch,
   ScanEye,
   CalendarDays,
@@ -28,8 +26,6 @@ import {
   CalendarClock,
   ScrollText,
   ClipboardList,
-  Sparkles,
-  Layers,
   ListChecks,
   X,
 } from 'lucide-react';
@@ -37,6 +33,7 @@ import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/useAuth.js';
 import { transferableIntelligenceScope } from '../lib/intelligenceScope.js';
 import ThemeSwitcher from './ThemeSwitcher.jsx';
+import LanguageSwitcher from './LanguageSwitcher';
 
 // Grouped by the question each page answers, so no section grows into one
 // long flat list: "Overview" is the headline read (dashboard, reports, ask);
@@ -91,9 +88,8 @@ function buildNavSections(t) {
       label: t('sections.analysis'),
       items: [
         { to: '/under-scope', label: t('items.underScope'), icon: ScanEye, permission: 'verify.view' },
-        // Every run of either kind; each row opens its own kind's page.
+        // The one place to start a run and see every run's history.
         { to: '/runs', label: t('items.runs'), icon: ListChecks, anyPermission: ['pipeline.view', 'collection.view'] },
-        { to: '/pipeline-runs', label: t('items.analysisRuns'), icon: Database, permission: 'pipeline.view' },
         { to: '/analysis', label: t('items.performanceLogs'), icon: ScanSearch, permission: 'pipeline.view' },
       ],
     },
@@ -268,6 +264,7 @@ export default function Sidebar({
             )}
           </div>
           <ThemeSwitcher compact={showCollapsed} />
+          <LanguageSwitcher compact={showCollapsed} className="sidebar-language-switcher" />
           <button
             type="button"
             className="btn-secondary btn-ghost sidebar-logout"

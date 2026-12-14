@@ -44,8 +44,10 @@ Dashboard → **Collection** (sidebar, Analysis section; needs `collection.view`
   nothing new, failed with HTTP status/note, skipped, cancelled), the articles
   it observed, and **Stop** (`collection.stop`) while it is active.
 
-Collected articles land as `analysis_status = pending` in the project. Collection
-never starts analysis; run it from **Analysis Runs** as for uploads. The
+Collected articles land as `analysis_status = pending` in the project. Since
+phase 09 a run started from **Runs** (or by a schedule) continues on its own:
+collect → relevance scoring → analysis (see "One Run section" below). A collection
+run made directly with `POST /api/collection-runs` still only collects. The
 article page's **Provenance** panel shows how the article first arrived and
 links every collection run that observed it.
 
@@ -219,6 +221,24 @@ the News Collector step if it failed). Codes: `run_not_retryable`,
 the crawl; the page has a checkbox for it. The step runs only when the News
 Collector is enabled for the project and on the server.
 
+## One Run section (phase 09)
+
+`/runs` is the one place to start and follow a run. Modes: **collect, score and
+analyze** (`full`), **collect only**, **analyze only** (the only one while
+`COLLECTION_ENABLED` is off), plus **Re-analyze everything** (analysis scope
+`all`). `POST /api/runs` `{project_id, mode, scope}`; `pipeline.run`, plus
+`collection.run` when collecting.
+
+A run is the analysis `pipeline_runs` row, linked to its collection run by
+`pipeline_runs.collection_run_id` (`0084`). A collection run with
+`options.analyze` is *adopted* by the backend (`services/pipeline/unified_run.py`):
+a driver thread waits for it, and on `success`/`partial` hands the same row to the
+ordinary analysis pipeline (which only scores what collection did not: decisions
+are cached). `failed`/`cancelled` end the run without analysis; Stop cancels both.
+Scheduled runs set `analyze`, so a schedule now collects and analyzes; a poller
+(every 15 s) adopts them and re-attaches after a restart. Old links to
+`/collection-runs/:id` redirect to the run's page.
+
 ## Relevance screening of collected articles
 
 After a run's crawl, the worker screens the articles **that run** collected
@@ -228,10 +248,12 @@ every decision in `collection_run_screenings` (shown on the run page). The
 mode is `COLLECTION_RELEVANCE_SCREENING_MODE`:
 
 * `observe` (default) - decide and record, change nothing;
-* `enforce` - a `not_relevant` article is unlinked from **that project only**
-  through the same removal path as the Articles page (restorable, and a later
-  collection will not re-link it);
 * `off` - skip the step.
+
+`enforce` (unlinking) is retired in phase 09 and reads as `observe`: skipping
+what is not relevant is the analysis gate's job (`ARTICLE_RELEVANCE_SCREENING_MODE`,
+default `enforce`): such an article is not analyzed but stays stored and linked,
+and a human include override puts it back.
 
 Never touched, whatever the mode: an article with a human relevance override,
 an uploaded or imported article (`document://` source or a non-collection

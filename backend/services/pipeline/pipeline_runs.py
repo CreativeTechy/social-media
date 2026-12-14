@@ -26,7 +26,8 @@ RUN_COLUMNS = (
     "id,pipeline,project_id,status,stage,message,articles_selected,articles_screened,"
     "articles_included,articles_excluded,articles_needs_review,screening_mode,articles_analyzed,"
     "articles_failed,error,started_at,finished_at,cancel_requested_at,cancelled_at,has_detail,"
-    "prepare_started_at,prepare_finished_at,analysis_started_at,analysis_finished_at,created_at,updated_at"
+    "prepare_started_at,prepare_finished_at,analysis_started_at,analysis_finished_at,created_at,updated_at,"
+    "collection_run_id"
 )
 # INSERT/UPDATE ... RETURNING can only reference the table being written, so those
 # statements use RUN_COLUMNS unqualified; anything reading via a join uses RUN_SELECT.
@@ -73,6 +74,7 @@ def _normalize(row):
         "analysis_finished_at": row.get("analysis_finished_at"),
         "created_at": row.get("created_at"),
         "updated_at": row.get("updated_at"),
+        "collection_run_id": row.get("collection_run_id"),
         "analysis_result_count": int(row.get("analysis_result_count") or 0),
         "analytics_eligible": bool(
             (row.get("pipeline") or ANALYSIS_PIPELINE) == ANALYSIS_PIPELINE

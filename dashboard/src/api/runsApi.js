@@ -8,8 +8,13 @@ import { apiErrorFromPayload } from '../lib/apiError.js';
 import { stopPipelineRun } from './pipelineRunsApi.js';
 import { stopCollectionRun } from './collectionApi.js';
 
-async function request(path) {
-  const response = await fetch(`/api${path}`, { credentials: 'include' });
+async function request(path, { method = 'GET', body } = {}) {
+  const response = await fetch(`/api${path}`, {
+    method,
+    credentials: 'include',
+    headers: body ? { 'Content-Type': 'application/json' } : undefined,
+    body: body ? JSON.stringify(body) : undefined,
+  });
   let payload;
   try {
     payload = await response.json();
@@ -39,3 +44,12 @@ export function stopRun(entry) {
   if (entry?.kind === 'analysis') return stopPipelineRun(entry.id);
   return Promise.reject(new Error(`Unknown run kind: ${entry?.kind}`));
 }
+
+/**
+ * Starts a run: `mode` is 'full' (collect, screen, analyze), 'collect' or
+ * 'analyze'; `scope` 'pending' or 'all' (re-analyze everything) is what the
+ * analysis stage covers. Resolves `{run_id, started, detail_path, ...}`; an
+ * already-active run for the project comes back with `started: false`.
+ */
+export const startRun = ({ projectId, mode, scope = 'pending' }) =>
+  request('/runs', { method: 'POST', body: { project_id: Number(projectId), mode, scope } });

@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
-import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useDocumentLocaleSync } from './i18n/useLocale.js';
 import AppShell from './components/AppShell';
@@ -28,11 +28,7 @@ import CompetitorsPage from './components/CompetitorsPage';
 import CompetitorEditPage from './components/CompetitorEditPage';
 import CompetitorDocumentsPage from './components/CompetitorDocuments';
 import CompetitorReportPage from './components/CompetitorReportPage';
-import PipelineRunsPage from './components/PipelineRunsPage';
-import CollectionPage from './components/CollectionPage';
-import CollectionRunDetailPage from './components/CollectionRunDetailPage';
-import NewsCollectorPage from './components/NewsCollectorPage';
-import CollectionSourcesPage from './components/CollectionSourcesPage';
+import CollectionRunRedirect from './components/CollectionRunRedirect';
 import PipelineRunDetailPage from './components/PipelineRunDetailPage';
 import RunsPage from './components/RunsPage';
 import RunLookupPage from './components/RunLookupPage';
@@ -526,7 +522,8 @@ export default function App() {
               </RequirePermission>
             )}
           />
-          <Route path="/pipeline-runs" element={<RequirePermission permissions={['pipeline.view']}><PipelineRunsPage projects={projects} /></RequirePermission>} />
+          <Route path="/pipeline-runs" element={<Navigate to={{ pathname: '/runs', search: location.search }} replace />} />
+          <Route path="/collection-runs/:runId" element={<RequirePermission anyOf={['pipeline.view', 'collection.view']}><CollectionRunRedirect /></RequirePermission>} />
           <Route path="/pipeline-runs/:runId" element={<RequirePermission permissions={['pipeline.view']}><PipelineRunDetailPage projects={projects} /></RequirePermission>} />
           <Route path="/runs" element={<RequirePermission anyOf={['pipeline.view', 'collection.view']}><RunsPage projects={projects} /></RequirePermission>} />
           <Route path="/runs/:runId" element={<RequirePermission anyOf={['pipeline.view', 'collection.view']}><RunLookupPage /></RequirePermission>} />

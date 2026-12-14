@@ -125,7 +125,7 @@ def _now():
     return datetime.now(timezone.utc).isoformat()
 
 
-def start_or_reuse_analysis_run(project_id: int) -> dict:
+def start_or_reuse_analysis_run(project_id: int, scope: str = "pending") -> dict:
     """Start a tracked pipeline run over this project's pending articles, or
     hand back whichever run is already active for it.
 
@@ -172,7 +172,7 @@ def start_or_reuse_analysis_run(project_id: int) -> dict:
     run_id = run["id"] if run else uuid.uuid4().hex
     threading.Thread(
         target=run_analysis_pipeline,
-        args=(run_id, project_id, "pending"),
+        args=(run_id, project_id, scope if scope in ("pending", "all") else "pending"),
         name=f"analysis-run-{run_id}",
         daemon=True,
     ).start()

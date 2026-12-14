@@ -13,6 +13,7 @@ import {
   CircleCheck,
   FileText,
   ListChecks,
+  Rss,
   ScanSearch,
   Sparkles,
   ShieldCheck,
@@ -29,6 +30,7 @@ import { formatStoredMessage } from '../lib/storedMessage.js';
 function prettyStage(t, stage) {
   if (!stage) return t('shared.stage.queued');
   if (stage === 'done') return t('shared.stage.completed');
+  if (stage === 'collect') return t('shared.stage.collecting');
   if (stage === 'prepare') return t('shared.stage.selectingArticles');
   if (stage === 'analyze') return t('shared.stage.analyzing');
   if (stage === 'no_work') return t('shared.stage.noAnalysisRequired');
@@ -241,6 +243,7 @@ export default function PipelineRunDetailPage({ projects = [] }) {
   const [run, setRun] = useState(null);
   const [documents, setDocuments] = useState([]);
   const [screenings, setScreenings] = useState([]);
+  const [collection, setCollection] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [expandedDocuments, setExpandedDocuments] = useState(() => new Set());
@@ -274,6 +277,7 @@ export default function PipelineRunDetailPage({ projects = [] }) {
           setRun(data?.run || null);
           setDocuments(Array.isArray(data?.documents) ? data.documents : []);
           setScreenings(Array.isArray(data?.screenings) ? data.screenings : []);
+          setCollection(data?.collection || null);
           return data?.run || null;
         })
         .catch((err) => {
@@ -331,6 +335,7 @@ export default function PipelineRunDetailPage({ projects = [] }) {
       setRun(data?.run || null);
       setDocuments(Array.isArray(data?.documents) ? data.documents : []);
       setScreenings(Array.isArray(data?.screenings) ? data.screenings : []);
+      setCollection(data?.collection || null);
     } catch (err) {
       setStopError(err?.code ? translateApiError(tErrors, err) : (err?.message || t('runsList.stopRunFailed')));
     } finally {
@@ -489,6 +494,21 @@ export default function PipelineRunDetailPage({ projects = [] }) {
               </div>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                {collection?.run ? (
+                  <div
+                    style={{
+                      display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+                      padding: '10px 14px', borderRadius: 12, background: 'rgb(var(--ink-rgb) / 0.03)',
+                    }}
+                  >
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.85rem', fontWeight: 600 }}>
+                      <Rss size={15} style={{ color: 'var(--primary-color)' }} /> {t('runDetail.stageRows.collecting')}
+                    </span>
+                    <span style={{ fontSize: '0.85rem', color: 'var(--text-light)' }}>
+                      {stageDuration(collection.run.started_at, collection.run.finished_at).text}
+                    </span>
+                  </div>
+                ) : null}
                 {buildStageRows(t).map(({ key, label, startField, endField, Icon }) => {
                   const duration = stageDuration(run[startField], run[endField]);
                   return (
@@ -516,6 +536,42 @@ export default function PipelineRunDetailPage({ projects = [] }) {
               </div>
             )}
           </div>
+
+          {collection?.run ? (
+            <div className="glass-card" style={{ marginBottom: 18 }}>
+              <h3 className="run-detail-section-title">{t('runDetail.collection.title')}</h3>
+              <p className="runs-ledger-message">
+                {t('runDetail.collection.summary', {
+                  created: collection.run.articles_new || 0, existing: collection.run.articles_existing || 0,
+                  failed: collection.run.sources_failed || 0,
+                })}
+              </p>
+              {Array.isArray(collection.sources) && collection.sources.length ? (
+                <div className="table-scroll">
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>{t('runDetail.collection.source')}</th>
+                        <th>{t('runDetail.collection.status')}</th>
+                        <th>{t('runDetail.collection.new')}</th>
+                        <th>{t('runDetail.collection.existing')}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {collection.sources.map((source) => (
+                        <tr key={source.source_key}>
+                          <td dir="auto">{source.source_name || source.source_key}</td>
+                          <td title={source.error || source.fetch_note || ''}>{t(`unifiedRuns.status.${source.status}`, { defaultValue: source.status })}</td>
+                          <td>{source.articles_new ?? 0}</td>
+                          <td>{source.articles_existing ?? 0}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
 
           {run.articles_screened > 0 || screenings.length > 0 ? (
             <div className="glass-card" style={{ marginBottom: 18 }}>

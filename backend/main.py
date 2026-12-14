@@ -110,6 +110,7 @@ from services.intelligence.trend_summary import generate_trend_summary
 from services.reports import newspaper as report_newspaper
 from services.reports import sunday_report as report_sunday
 from services.reports import predictions as report_predictions
+from services.pipeline import unified_run
 from services.reports import page_exports, scheduled_reports, summary_export_jobs
 from services.geo import article_locations, location_backfill, map_data, place_corrections
 from services.intelligence import wording_comparison
@@ -327,6 +328,18 @@ async def _start_report_scheduler():
 @app.on_event("shutdown")
 async def _stop_report_scheduler():
     scheduled_reports.stop_scheduler()
+
+
+@app.on_event("startup")
+async def _start_unified_run_poller():
+    """Adopts scheduled collection runs into unified runs and re-attaches the
+    driver of a run still collecting after a restart (pipeline/unified_run.py)."""
+    unified_run.start_poller()
+
+
+@app.on_event("shutdown")
+async def _stop_unified_run_poller():
+    unified_run.stop_poller()
 
 
 @app.get("/")
@@ -1024,6 +1037,7 @@ def get_pipeline_run_detail(run_id: str, user: dict = Depends(require_permission
         "run": run,
         "documents": get_pipeline_run_documents(run_id) if run.get("has_detail") else [],
         "screenings": get_pipeline_run_screenings(run_id),
+        "collection": unified_run.collection_summary(run, user),
     }
 
 
@@ -1072,6 +1086,11 @@ def stop_pipeline_run(run_id: str, user: dict = Depends(require_permission("pipe
                     "message": "Run already finished; nothing to stop."}
     else:
         cancel_pipeline_run(run_id)
+        if run.get("collection_run_id"):
+            # A unified run still collecting: stop the crawl as well.
+            from services.collection import runs_store as _collection_runs
+
+            _collection_runs.cancel_run(run["collection_run_id"])
 
     now = datetime.now(timezone.utc).isoformat()
     updated = update_pipeline_run(

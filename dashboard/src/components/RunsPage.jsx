@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Database, RefreshCw, Rss } from 'lucide-react';
+import { Database, Layers, RefreshCw, Rss, Trash2 } from 'lucide-react';
+import ConfirmModal from './ConfirmModal';
+import StartRunPanel from './runs/StartRunPanel.jsx';
 import { listRuns, stopRun } from '../api/runsApi.js';
+import { deletePipelineRun } from '../api/pipelineRunsApi.js';
 import { useAuth } from '../auth/useAuth.js';
 import { translateApiError } from '../lib/apiError.js';
 import { formatDateTime, formatNumber } from '../lib/i18nFormat.js';
@@ -24,22 +27,25 @@ function countsLine(t, run, locale) {
   return t('unifiedRuns.counts.analysis', { selected: n(c.selected), analyzed: n(c.analyzed), failed: n(c.failed) });
 }
 
-export function RunKindBadge({ kind }) {
+/** `unified` = an analysis run that also collected (a full or collect-only run). */
+export function RunKindBadge({ kind, unified = false }) {
   const { t } = useTranslation('analysis');
-  const Icon = kind === 'collection' ? Rss : Database;
+  const Icon = unified ? Layers : kind === 'collection' ? Rss : Database;
+  const label = unified ? 'unified' : kind;
   return (
     <span className={`panel-chip run-kind run-kind-${kind}`}>
-      <Icon size={12} aria-hidden="true" /> {t(`unifiedRuns.kinds.${kind}`)}
+      <Icon size={12} aria-hidden="true" /> {t(`unifiedRuns.kinds.${label}`)}
     </span>
   );
 }
 
 /**
- * Every run the user may see, analysis and collection together (phase 06).
- * Each row says which kind it is and opens that kind's own detail page, so a
- * collection run and an analysis run that share an id never open each
- * other. Starting runs stays where it was: Analysis Runs for analysis, the
- * Collection page for collection.
+ * The one Runs section (phase 09): where a run is started (StartRunPanel) and
+ * the history of every run the user may see. A run that collects and analyzes
+ * is one row (an analysis run linked to its collection run); standalone
+ * collection runs from before still list as their own rows. Each row opens its
+ * own detail page, so a collection run and an analysis run that share an id
+ * never open each other.
  */
 export default function RunsPage({ projects = [] }) {
   const { t, i18n } = useTranslation(['analysis', 'common']);
@@ -53,6 +59,8 @@ export default function RunsPage({ projects = [] }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [stopping, setStopping] = useState(null);
+  const [pendingDelete, setPendingDelete] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   const projectsById = useMemo(() => new Map(projects.map((p) => [Number(p.id), p])), [projects]);
 
@@ -101,6 +109,19 @@ export default function RunsPage({ projects = [] }) {
     }
   };
 
+  const handleDelete = async (run) => {
+    setDeleting(true);
+    try {
+      await deletePipelineRun(run.id);
+      reload();
+    } catch (err) {
+      setError(err?.code ? translateApiError(tErrors, err) : (err?.message || t('runsList.deleteRunFailed')));
+    } finally {
+      setDeleting(false);
+      setPendingDelete(null);
+    }
+  };
+
   const projectName = (run) => {
     const project = projectsById.get(Number(run.project_id));
     return project?.display_name || project?.name || run.project_name
@@ -118,14 +139,12 @@ export default function RunsPage({ projects = [] }) {
           <button type="button" className="btn-secondary" onClick={reload} disabled={loading}>
             <RefreshCw size={16} aria-hidden="true" /> {t('common:actions.refresh')}
           </button>
-          {hasPermission('pipeline.view') ? (
-            <Link to="/pipeline-runs" className="btn-secondary btn-ghost">{t('unifiedRuns.startAnalysis')}</Link>
-          ) : null}
-          {hasPermission('collection.view') ? (
-            <Link to="/collection" className="btn-secondary btn-ghost">{t('unifiedRuns.startCollection')}</Link>
-          ) : null}
         </div>
       </div>
+
+      {hasPermission('pipeline.run') ? (
+        <StartRunPanel projects={projects} defaultProjectId={projectId} onStarted={reload} />
+      ) : null}
 
       {error ? <div className="inline-alert inline-alert-error" role="alert" dir="auto">{error}</div> : null}
 
@@ -171,12 +190,12 @@ export default function RunsPage({ projects = [] }) {
                   </span>
                   <div className="runs-ledger-main">
                     <div className="runs-ledger-title">
-                      <RunKindBadge kind={run.kind} />
+                      <RunKindBadge kind={run.kind} unified={Boolean(run.collection_run_id)} />
                       <Link to={run.detail_path} dir="auto">{projectName(run)}</Link>
                       {run.pipeline === 'competitor-analysis' ? (
                         <span className="panel-chip">{t('runsList.competitorAnalysisChip')}</span>
                       ) : null}
-                      {run.kind === 'collection' && run.trigger === 'schedule' ? (
+                      {run.trigger === 'schedule' ? (
                         <span className="panel-chip muted">{t('unifiedRuns.scheduled')}</span>
                       ) : null}
                     </div>
@@ -203,6 +222,15 @@ export default function RunsPage({ projects = [] }) {
                         {stopping === key ? t('runsList.stopping') : t('runsList.stop')}
                       </button>
                     ) : null}
+                    {run.kind === 'analysis' && run.pipeline === 'analysis' && !run.can_stop
+                      && !ACTIVE.has(run.status) && hasPermission('pipeline.delete') ? (
+                      <button
+                        type="button" className="btn-secondary" onClick={() => setPendingDelete(run)}
+                        aria-label={t('unifiedRuns.delete.aria', { project: projectName(run) })}
+                      >
+                        <Trash2 size={14} aria-hidden="true" />
+                      </button>
+                    ) : null}
                   </div>
                 </li>
               );
@@ -210,6 +238,16 @@ export default function RunsPage({ projects = [] }) {
           </ol>
         )}
       </section>
+
+      <ConfirmModal
+        open={Boolean(pendingDelete)}
+        title={t('unifiedRuns.delete.title')}
+        message={t('unifiedRuns.delete.message')}
+        confirmLabel={deleting ? t('runsList.deleteConfirm.deleting') : t('runsList.deleteConfirm.confirmLabel')}
+        confirmButtonStyle={{ background: '#b42318' }}
+        onConfirm={() => pendingDelete && handleDelete(pendingDelete)}
+        onClose={() => setPendingDelete(null)}
+      />
     </div>
   );
 }

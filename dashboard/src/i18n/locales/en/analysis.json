@@ -5,7 +5,8 @@
       "completed": "completed",
       "selectingArticles": "selecting articles",
       "analyzing": "analyzing",
-      "noAnalysisRequired": "no analysis required"
+      "noAnalysisRequired": "no analysis required",
+      "collecting": "collecting"
     },
     "runStatusLabels": {
       "queued": "Queued",
@@ -122,7 +123,8 @@
     "timingFallback": "Details unavailable for this run — it finished before per-stage timing was tracked.",
     "stageRows": {
       "selectingArticles": "Selecting articles",
-      "analyzing": "Analyzing"
+      "analyzing": "Analyzing",
+      "collecting": "Collecting"
     },
     "documentBreakdownTitle": "Per-document breakdown",
     "documentBreakdownFallback": "Details unavailable for this run — it finished before per-document stats were tracked.",
@@ -181,18 +183,25 @@
       "savedInclude": "Saved. The article is included in dashboards and evidence now, and future analysis runs will reflect it too.",
       "savedExclude": "Saved. The article is excluded from dashboards and evidence now, and future analysis runs will reflect it too.",
       "saveFailed": "Unable to save the relevance override."
+    },
+    "collection": {
+      "title": "Collection",
+      "summary": "{{created}} new articles · {{existing}} already known · {{failed}} source(s) failed",
+      "source": "Source",
+      "status": "Status",
+      "new": "New",
+      "existing": "Known"
     }
   },
   "unifiedRuns": {
     "title": "Runs",
-    "subtitle": "Analysis and collection runs together. Each row opens its own kind's page.",
-    "startAnalysis": "Analysis runs",
-    "startCollection": "Collection",
+    "subtitle": "Start a run and see every run: collect, relevance scoring and analysis in one place.",
     "kindFilter": "Run kind",
     "allKinds": "All kinds",
     "kinds": {
       "analysis": "Analysis",
-      "collection": "Collection"
+      "collection": "Collection",
+      "unified": "Collect + analyze"
     },
     "projectFilter": "Project",
     "allProjects": "All projects",
@@ -225,7 +234,46 @@
       "open": {
         "analysis": "Open the analysis run",
         "collection": "Open the collection run"
+      },
+      "standaloneTitle": "Collection run",
+      "standaloneBody": "This collection run was not part of a combined run, so it has no page of its own. Its articles and sources are visible from the Articles page and the run list."
+    },
+    "start": {
+      "title": "Start a run",
+      "mode": "What to run",
+      "started": "Run started.",
+      "alreadyActive": "This project already has an active run; opened that one instead.",
+      "failed": "Could not start the run.",
+      "submit": "Start run",
+      "starting": "Starting...",
+      "reanalyze": "Re-analyze everything",
+      "reanalyzeHint": "Analyze every article in the project again, not only the ones not yet analyzed.",
+      "collectionOff": "Online collection is off, so only analysis of uploaded or imported articles is available.",
+      "modes": {
+        "full": {
+          "label": "Collect, score and analyze",
+          "hint": "Fetch from the project's sources, score relevance, then analyze."
+        },
+        "collect": {
+          "label": "Collect only",
+          "hint": "Fetch and score relevance; do not analyze yet."
+        },
+        "analyze": {
+          "label": "Analyze only",
+          "hint": "Score and analyze what the project already holds (uploads, imports, earlier collections)."
+        }
       }
+    },
+    "delete": {
+      "title": "Delete this run?",
+      "message": "The run and what was recorded about it (per-document breakdown, per-article snapshots) are removed from the history. The articles keep the analysis they currently hold.",
+      "aria": "Delete the run for {{project}}"
+    },
+    "stages": {
+      "collect": "Collect",
+      "screen": "Score relevance",
+      "analyze": "Analyze",
+      "finalize": "Finalize"
     }
   }
 }
