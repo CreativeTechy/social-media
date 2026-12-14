@@ -10,9 +10,10 @@
 /* ---------- Project creation/edit wizard shell ---------- */
 
 .project-wizard-shell {
+  /* The app shell (.main-content) owns the page gutter. */
   max-width: 1320px;
-  margin: 0 auto;
-  padding: 32px;
+  margin: 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -365,18 +366,6 @@
 
 /* ---------- Responsive breakpoints ---------- */
 
-@media (max-width: 1180px) {
-  .project-wizard-shell {
-    padding: 26px;
-  }
-}
-
-@media (max-width: 960px) {
-  .project-wizard-shell {
-    padding: 22px;
-  }
-}
-
 @media (max-width: 720px) {
   .form-row-location,
   .form-row-even {
@@ -386,7 +375,6 @@
 
 @media (max-width: 640px) {
   .project-wizard-shell {
-    padding: 18px;
     gap: 16px;
   }
 
@@ -419,10 +407,6 @@
 }
 
 @media (max-width: 480px) {
-  .project-wizard-shell {
-    padding: 14px;
-  }
-
   .project-wizard-panel {
     padding: 14px;
   }
