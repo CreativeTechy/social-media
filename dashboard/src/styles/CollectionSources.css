@@ -49,8 +49,17 @@
   font-size: var(--text-xs);
 }
 
+.sources-table {
+  min-width: 40rem;
+}
+
 .sources-table td {
   vertical-align: top;
+}
+
+.sources-table td:first-child {
+  min-width: 12rem;
+  overflow-wrap: anywhere;
 }
 
 .sources-name {

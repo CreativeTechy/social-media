@@ -130,6 +130,8 @@ export default function Sidebar({
   onToggleCollapse = () => {},
   mobileOpen = false,
   onCloseMobile = () => {},
+  closeButtonRef = null,
+  inert = false,
 }) {
   const { t } = useTranslation(['nav', 'common']);
   const { user, hasPermission, logout } = useAuth();
@@ -167,6 +169,8 @@ export default function Sidebar({
 
   return (
     <div
+      id="app-sidebar"
+      inert={inert}
       className={`sidebar${showCollapsed ? ' sidebar-collapsed' : ''}${mobileOpen ? ' sidebar-mobile-open' : ''}`}
     >
       <div className="sidebar-header">
@@ -181,6 +185,7 @@ export default function Sidebar({
         </div>
         <button
           type="button"
+          ref={closeButtonRef}
           className="sidebar-toggle-btn"
           onClick={mobileOpen ? onCloseMobile : onToggleCollapse}
           title={mobileOpen ? t('toggle.closeNavigation') : (collapsed ? t('toggle.expandNavigation') : t('toggle.collapseNavigation'))}

@@ -78,6 +78,28 @@ describe('AppShell / Sidebar - RTL navigation and mobile drawer', () => {
     expect(screen.getByRole('button', { name: 'إغلاق التنقل' })).toBeInTheDocument();
   });
 
+  it.each([
+    ['LTR', 'en', 'ltr', 'Open navigation', 'Close navigation'],
+    ['RTL', 'ar', 'rtl', 'فتح التنقل', 'إغلاق التنقل'],
+  ])('moves focus into the drawer, closes on Escape and restores focus (%s)', async (_label, lang, dir, openName, closeName) => {
+    await act(async () => {
+      await i18n.changeLanguage(lang);
+    });
+    document.documentElement.dir = dir;
+    const user = userEvent.setup();
+    renderShell();
+
+    await user.click(screen.getByRole('button', { name: openName }));
+    expect(screen.getByRole('button', { name: closeName })).toHaveFocus();
+
+    await user.keyboard('{Escape}');
+    expect(screen.getByRole('button', { name: openName })).toHaveFocus();
+
+    await user.click(screen.getByRole('button', { name: openName }));
+    await user.click(screen.getByRole('button', { name: closeName }));
+    expect(screen.getByRole('button', { name: openName })).toHaveFocus();
+  });
+
   it('renders the logout label translated and keeps the raw role value as user content (dir=auto)', async () => {
     await act(async () => {
       await i18n.changeLanguage('ar');

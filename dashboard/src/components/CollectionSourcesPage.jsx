@@ -191,6 +191,7 @@ export default function CollectionSourcesPage({ projects = [] }) {
         {status === 'ready' && sources.length > 0 && !visible.length && <p className="collection-empty">{t('emptyFiltered')}</p>}
 
         {status === 'ready' && visible.length > 0 && (
+          <div className="collection-table-scroll">
           <table className="collection-table sources-table">
             <thead>
               <tr>
@@ -293,6 +294,7 @@ export default function CollectionSourcesPage({ projects = [] }) {
               })}
             </tbody>
           </table>
+          </div>
         )}
       </section>
     </section>
