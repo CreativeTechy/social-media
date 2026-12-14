@@ -138,6 +138,7 @@
 
 .wizard-btn-back {
   min-width: 120px;
+  justify-content: center;
 }
 
 .wizard-btn-continue {
