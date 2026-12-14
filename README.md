@@ -6,10 +6,13 @@ repository was created from) and **strata-scraper** (online collection). See
 `docs/integration-map.md` for where every feature of both apps lands, and in
 which phase.
 
-**Default configuration is offline / document-only.** Files go in, a local LLM
-reads them, and the dashboard reports what people are saying, which topics
-repeat, and what competitors are up to. Nothing is fetched from the web unless
-an operator enables an online collection feature explicitly.
+**Default configuration is collection and analysis.** The app collects articles
+from configured sources (RSS, Google News, GDELT) and takes uploaded files; a
+local LLM reads them all, and the dashboard reports what people are saying,
+which topics repeat, and what competitors are up to. Uploaded text, evidence,
+prompts and credentials never leave the machine except to the configured LLM.
+For a document-only deployment that fetches nothing, set
+`COLLECTION_ENABLED=false` (`docs/deployment.md`).
 
 Development happens on feature branches with a pull request per change (see
 `AGENTS.md`). The repository has no remote configured; publishing it is a
@@ -287,10 +290,11 @@ read `backend/.env` via `env_file`.
 
 ### Configurations
 
-There are two supported setups, both from `compose.yaml`. **Document-only**
-(the default, network-locked with `compose.offline.yaml` after provisioning
-the models) and **online collection** (`--profile online`, which adds the
-`collector` worker). `docs/deployment.md` covers each one, plus the `STRATA_*`
+There are two supported setups, both from `compose.yaml`. **Collection and
+analysis** is the default: `podman compose up -d` starts the `collector`
+worker with the rest of the stack. **Document-only** sets
+`COLLECTION_ENABLED=false` and starts with `--scale collector=0`.
+`docs/deployment.md` covers each one, plus the `STRATA_*`
 variables that run a second stack from the same checkout on its own ports,
 env file and storage, the image build switches and every service's
 healthcheck.

@@ -928,11 +928,18 @@ DEFAULT_LOCALE = "en"
 
 
 # --- Online collection (integration phases 03-04) ---------------------------
-# Everything below is OFF by default: the default deployment is document-only
-# and fetches nothing. COLLECTION_ENABLED gates the whole online tier - the
-# API refuses to queue a collection run without it and the collector worker
-# refuses to start. It is read by both processes, so set it in backend/.env.
-COLLECTION_ENABLED = _env_bool("COLLECTION_ENABLED", False)
+# The app is a collection-and-analysis app by default: COLLECTION_ENABLED is
+# ON, as are the keyless providers and discovery tiers below (Google News,
+# GDELT, DuckDuckGo search, URL resolving). What stays OFF until an operator
+# opts in: every provider that needs a credential or scrapes a social
+# platform (X, Telegram, Reddit, Apify), and Under Scope's external providers.
+# Set COLLECTION_ENABLED=false for a document-only deployment that fetches
+# nothing (docs/deployment.md). COLLECTION_ENABLED gates the whole online
+# tier - the API refuses to queue a collection run without it and the
+# collector worker refuses to start. It is read by both processes, so set it
+# in backend/.env. Uploaded text, evidence, private prompts and credentials
+# never go to any of these, whatever is enabled.
+COLLECTION_ENABLED = _env_bool("COLLECTION_ENABLED", True)
 # Identity this worker process records on the runs it claims.
 COLLECTOR_WORKER_ID = os.environ.get("COLLECTOR_WORKER_ID", "").strip()
 # How often the worker looks for queued runs, and how often a running crawl
@@ -968,10 +975,11 @@ COLLECTION_ALLOW_PRIVATE_HOSTS = _env_bool("COLLECTION_ALLOW_PRIVATE_HOSTS", Fal
 
 
 # --- Online collection providers (phase 04) ---------------------------------
-# strata-scraper's per-source-type providers (collector/providers/). Every
-# one is OFF or empty by default, and each needs COLLECTION_ENABLED *and* its
-# own setting or credential below - a source whose provider is not enabled is
-# reported `skipped` on the run (naming the setting it needs), never fetched.
+# strata-scraper's per-source-type providers (collector/providers/). Each
+# needs COLLECTION_ENABLED *and* its own setting or credential below; the
+# keyless Google News and GDELT are on by default, the rest are off or empty.
+# A source whose provider is not enabled is reported `skipped` on the run
+# (naming the setting it needs), never fetched.
 # Credentials are read only from the environment and are never logged or put
 # into a run's notes (collector/providers/common.redact). Nothing uploaded, no
 # evidence and no prompt is ever sent to a provider: a request carries only
@@ -993,13 +1001,13 @@ def _collection_list(name: str, *, upper: bool = False) -> list[str]:
 # `keyword` sources: Google News RSS search feeds (news.google.com), each
 # item's news.google.com redirect link decoded to the publisher's own URL
 # (googlenewsdecoder, GOOGLE_NEWS_DECODE_CONCURRENCY decodes at a time).
-COLLECTION_GOOGLE_NEWS_ENABLED = _env_bool("COLLECTION_GOOGLE_NEWS_ENABLED", False)
+COLLECTION_GOOGLE_NEWS_ENABLED = _env_bool("COLLECTION_GOOGLE_NEWS_ENABLED", True)
 GOOGLE_NEWS_DECODE_CONCURRENCY = max(1, _collection_int("GOOGLE_NEWS_DECODE_CONCURRENCY", 8))
 # `keyword` sources: GDELT DOC 2.0 news search (free, no key). Optional
 # publisher country (ISO 3166-1 alpha-2) / language filters; a project's
 # business profile target countries win over GDELT_SOURCE_COUNTRIES, and a
 # source's own settings.gdelt_countries/gdelt_languages win over both.
-COLLECTION_GDELT_ENABLED = _env_bool("COLLECTION_GDELT_ENABLED", False)
+COLLECTION_GDELT_ENABLED = _env_bool("COLLECTION_GDELT_ENABLED", True)
 COLLECTION_GDELT_MAX_RECORDS = max(1, min(250, _collection_int("COLLECTION_GDELT_MAX_RECORDS", 10)))
 GDELT_SOURCE_COUNTRIES = _collection_list("GDELT_SOURCE_COUNTRIES", upper=True)
 GDELT_SOURCE_LANGUAGES = _collection_list("GDELT_SOURCE_LANGUAGES")
@@ -1163,20 +1171,21 @@ if NEWS_COLLECTOR_RELEVANCE_EXCLUDE_THRESHOLD > NEWS_COLLECTOR_RELEVANCE_ACCEPT_
 # fetches nothing else.
 #
 # Web search engines that ground suggestions in real results, tried in order
-# (strata-scraper used "duckduckgo,bing"). Empty = no web search.
+# (strata-scraper used "duckduckgo,bing"). Default duckduckgo; set the
+# variable empty for no web search.
 PROJECT_DISCOVERY_SEARCH_ENGINES = [
     engine.strip().lower()
-    for engine in os.environ.get("PROJECT_DISCOVERY_SEARCH_ENGINES", "").split(",")
+    for engine in os.environ.get("PROJECT_DISCOVERY_SEARCH_ENGINES", "duckduckgo").split(",")
     if engine.strip().lower() in {"duckduckgo", "bing"}
 ]
 # Fetch each suggested URL (HEAD, then a streamed GET) to drop dead links and
 # resolve a site to its RSS/Atom feed. Off = suggestions stay unverified.
-PROJECT_DISCOVERY_RESOLVE_URLS = _env_bool("PROJECT_DISCOVERY_RESOLVE_URLS", False)
+PROJECT_DISCOVERY_RESOLVE_URLS = _env_bool("PROJECT_DISCOVERY_RESOLVE_URLS", True)
 # Ask GDELT's DOC API which publishers cover the project's keywords, fetch
 # each publisher's homepage and suggest the feed it advertises (a publisher
 # without one is skipped). Optional language filter: GDELT language names,
 # comma-separated (e.g. "arabic,english").
-PROJECT_DISCOVERY_GDELT_ENABLED = _env_bool("PROJECT_DISCOVERY_GDELT_ENABLED", False)
+PROJECT_DISCOVERY_GDELT_ENABLED = _env_bool("PROJECT_DISCOVERY_GDELT_ENABLED", True)
 PROJECT_DISCOVERY_GDELT_LANGUAGES = [
     lang.strip().lower()
     for lang in os.environ.get("PROJECT_DISCOVERY_GDELT_LANGUAGES", "").split(",")

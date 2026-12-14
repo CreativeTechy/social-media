@@ -2,15 +2,12 @@
 # stack never shares state with a data-analysis or strata-scraper deployment
 # on the same host, whatever directory it is checked out in.
 #
-# Two configurations, both from this file (docs/deployment.md):
-#   document-only (default)  podman compose -f compose.yaml -f compose.offline.yaml up -d
-#                            db/backend/ollama sit on an internal network with
-#                            no route out; models are provisioned beforehand.
-#   online collection        COLLECTION_ENABLED=true in the env file, then
-#                            podman compose --profile online up -d
-#                            (backend/.env.online.example).
-# A plain `podman compose up -d` is the document-only app without the network
-# lock-down - what a development checkout usually runs.
+# One stack (docs/deployment.md): `podman compose up -d` starts the
+# collection-and-analysis app, including the `collector` worker
+# (COLLECTION_ENABLED is on by default). For a document-only deployment that
+# fetches nothing, set COLLECTION_ENABLED=false in the env file and start
+# without the worker:
+#   podman compose up -d --scale collector=0
 #
 # Per-deployment knobs, read from the shell or a top-level .env (never from
 # backend/.env, which only the containers read):
@@ -101,16 +98,15 @@ services:
       - unified-hf-cache:/root/.cache/huggingface
     restart: unless-stopped
 
-  # Online collection worker (integration phase 03+). Opt-in twice: it is in
-  # the `online` profile, so a plain `podman compose up` never starts it, and
-  # it refuses to run unless the env file sets COLLECTION_ENABLED=true. Start
-  # it with `podman compose --profile online up -d collector`. It claims
-  # queued collection runs from Postgres and crawls each in a subprocess; it
-  # needs no port and no access to storage/ (uploads never reach it). Healthy
-  # while it beats in collection_workers (collector/healthcheck.py); it waits
-  # for a healthy backend so the schema is migrated before it polls.
+  # Online collection worker (integration phase 03+). Part of the default
+  # stack; it refuses to run if the env file sets COLLECTION_ENABLED=false, so
+  # a document-only deployment starts without it (`--scale collector=0`). It
+  # claims queued collection runs from Postgres and crawls each in a
+  # subprocess; it needs no port and no access to storage/ (uploads never
+  # reach it). Healthy while it beats in collection_workers
+  # (collector/healthcheck.py); it waits for a healthy backend so the schema
+  # is migrated before it polls.
   collector:
-    profiles: ["online"]
     build:
       context: ./backend
       dockerfile: Containerfile

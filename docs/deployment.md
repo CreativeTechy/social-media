@@ -1,23 +1,25 @@
 # Deployment configurations
 
-One `compose.yaml` and one optional override, `compose.offline.yaml`, give the
-two supported configurations. README's "Podman Deployment" covers installing
-Podman and the compose provider; this page covers choosing a configuration.
+One `compose.yaml` gives the two supported configurations. README's "Podman
+Deployment" covers installing Podman and the compose provider; this page
+covers choosing a configuration.
 
-| | Document-only (default) | Online collection |
+| | Collection and analysis (default) | Document-only |
 |---|---|---|
-| Command | `podman compose -f compose.yaml -f compose.offline.yaml up -d` | `podman compose --profile online up -d` |
-| Env file | `backend/.env.example` | `backend/.env.online.example` |
-| Services | db, backend, ollama, frontend, nginx, adminer | the same + `collector` |
-| Outbound network | none: db/backend/ollama/frontend sit on an `internal` network with no gateway | the collector and the online features each operator enables |
-| `COLLECTION_ENABLED` | forced `false` by the override | `true` |
-| Models | provisioned once beforehand (below) | downloaded on first use, or provisioned the same way |
+| Command | `podman compose up -d` | `podman compose up -d --scale collector=0` |
+| Env file | `backend/.env.example` | the same, with `COLLECTION_ENABLED=false` |
+| Services | db, backend, ollama, frontend, nginx, adminer, `collector` | the same without `collector` |
+| Outbound network | the collector and the keyless providers (Google News, GDELT, DuckDuckGo search), plus whatever else an operator enables | none beyond the configured LLM |
+| `COLLECTION_ENABLED` | `true` (the default) | `false` |
+| Models | downloaded on first use, or provisioned beforehand (below) | the same |
 
-A plain `podman compose up -d` is the document-only app without the network
-lock-down - what a development checkout normally runs. Everything online is
-opt-in on top of either: `COLLECTION_ENABLED` and the `online` profile for
-collection, and per-feature settings for each provider (`docs/collection.md`,
-`docs/competitors.md`, `docs/under-scope.md`).
+Collection is on by default, together with the keyless providers and
+discovery tiers (Google News, GDELT, DuckDuckGo web search, URL resolving).
+Everything that needs a credential or scrapes a social platform stays off
+until an operator enables it: X, Telegram, Reddit, Apify, and Under Scope's
+external providers. Per-feature settings are in `docs/collection.md`,
+`docs/competitors.md` and `docs/under-scope.md`. Uploaded text, evidence,
+private prompts and credentials never go to any of them.
 
 ## Per-deployment settings
 
@@ -78,10 +80,22 @@ where `staging.compose.env` sets its own `STRATA_ENV_FILE`,
 Inside the app, the dashboard's Collection panel and `GET /api/collection/health` show
 whether a worker is alive and what it last did.
 
-## Document-only, network-locked
+## Document-only
 
-1. Provision the models once per volume. This step needs the network, so use the
-   plain stack:
+For a deployment that fetches nothing from the network except the configured
+LLM, set `COLLECTION_ENABLED=false` in the env file and start without the
+worker (it refuses to run when collection is off, so leaving it up would
+restart-loop):
+
+```bash
+podman compose up -d --scale collector=0
+```
+
+To also keep models from being fetched at runtime, provision them first and
+set the offline variables yourself. There is no network-lock override: block
+egress at the host or network level if you need it to be enforced.
+
+1. Provision the models once per volume:
 
    ```bash
    podman compose up -d ollama
@@ -99,27 +113,15 @@ whether a worker is alive and what it last did.
 
    These go into the `unified-hf-cache` volume. `--check` downloads nothing and
    exits 1 when a model is missing.
-2. Start the locked configuration:
+2. Set `HF_HUB_OFFLINE=1` and `TRANSFORMERS_OFFLINE=1` in the env file, so a
+   model that was not provisioned fails at load instead of waiting on the
+   network, and start without the worker as above.
 
-   ```bash
-   podman compose -f compose.yaml -f compose.offline.yaml up -d
-   ```
-
-   The override:
-   - puts db, backend, ollama and frontend on `internal`, a network with no route out;
-   - joins nginx and Adminer to it as well, so their ports can be published;
-   - sets `HF_HUB_OFFLINE`/`TRANSFORMERS_OFFLINE`, so a model that was not
-     provisioned fails at load instead of waiting on the network;
-   - forces `COLLECTION_ENABLED=false`;
-   - moves `ollama-pull` to a `provision` profile.
-
-Bring it down with the same `-f` pair.
-
-## Online collection
+## Collection
 
 ```bash
-cp backend/.env.online.example backend/.env   # then review it
-podman compose --profile online up -d
+cp backend/.env.example backend/.env   # then review it
+podman compose up -d
 ```
 
 The `collector` image is built with the crawler and waits for a healthy
@@ -127,7 +129,7 @@ backend, so the schema is migrated before the worker polls. It mounts only
 `storage/prompts`, read-only, for the News Collector step it runs. Uploads and
 the rest of `storage/` never reach it.
 
-`.env.online.example` keeps `LLM_PROVIDER=ollama`: uploaded and collected
+`.env.example` keeps `LLM_PROVIDER=ollama`: uploaded and collected
 articles are still analyzed locally. If you want discovery on a hosted model,
 set `DISCOVERY_LLM_PROVIDER` (plus that provider's key). It applies only to
 the online discovery calls, which see project and business metadata only:
@@ -137,8 +139,9 @@ the online discovery calls, which see project and business metadata only:
 - the website profile
 
 Analysis and document-side competitor work keep their own providers
-(`tests/test_outbound_boundaries.py`). Every provider ships switched off, and
-each one names the setting that enables it.
+(`tests/test_outbound_boundaries.py`). The keyless providers (Google News,
+GDELT) ship on; every provider needing a credential or scraping a platform
+ships off, and each one names the setting that enables it.
 
 ## What never leaves the machine implicitly
 

@@ -1,18 +1,19 @@
 # Online collection - operator guide
 
-Integration phases 03-04. Collection is **off by default**: out of the box this app
-is document-only and fetches nothing. This page covers turning RSS collection
-on, how a collection run works, and what it guarantees.
+Integration phases 03-04. Collection is **on by default**: out of the box this
+app collects and analyzes. This page covers how a collection run works, what
+it guarantees, and how to run document-only instead (set
+`COLLECTION_ENABLED=false` and start with `--scale collector=0`).
 
-## Turning it on
+## Running it
 
-1. In `backend/.env` set `COLLECTION_ENABLED=true` (see the "Online
-   collection" block in `.env.example` for the tuning knobs).
-2. Start the worker. It is in the compose `online` profile, so a plain
-   `podman compose up` never starts it:
+1. `COLLECTION_ENABLED` defaults to `true`; see the "Online collection" block
+   in `.env.example` for the tuning knobs.
+2. The worker is part of the default stack, so a plain
+   `podman compose up -d` starts it. To rebuild just the worker:
 
    ```
-   podman compose --profile online up -d --build collector
+   podman compose up -d --build collector
    ```
 
    The `collector` image is the backend image built with
@@ -116,11 +117,11 @@ the suggestions (prompts `storage/prompts/project_discovery_*`); if it is
 unreachable, terms fall back to words from the project's own name and
 description and the response carries `warnings: ["llm_unavailable"]`.
 
-**Outbound tiers** - each its own switch, all off by default, so with only
-`COLLECTION_ENABLED=true` discovery talks to the configured LLM and nothing
-else:
+**Outbound tiers** - each its own switch. Web search, URL resolving and
+GDELT publisher discovery are on by default; the X handle check is off. With
+`COLLECTION_ENABLED=false` discovery is refused outright:
 
-* `PROJECT_DISCOVERY_SEARCH_ENGINES` (`duckduckgo,bing`; empty = off): ground
+* `PROJECT_DISCOVERY_SEARCH_ENGINES` (default `duckduckgo`; `duckduckgo,bing`; empty = off): ground
   suggestions in real search results; the model then picks numbered results
   and never writes a URL itself. Off, sources come from the model's knowledge
   (`grounded: false`).
@@ -265,8 +266,9 @@ run's project.
 ## Source types (phase 04)
 
 `COLLECTION_ENABLED=true` only allows collection to run. Each provider beyond
-plain RSS/web also needs its **own** setting or credential, every one of them
-off or empty by default (the "Online collection providers" block in
+plain RSS/web also needs its **own** setting or credential. Google News and
+GDELT (both keyless) are on by default; every other one is off or empty (the
+"Online collection providers" block in
 `.env.example`, `config.py`'s phase 04 section). A source whose provider is not
 enabled ends its run as **skipped**, with the setting it needs named in the
 note. It is never fetched some other way.
