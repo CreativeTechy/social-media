@@ -32,6 +32,7 @@ import {
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/useAuth.js';
 import { transferableIntelligenceScope } from '../lib/intelligenceScope.js';
+import { isPageShown, usePageVisibility } from '../lib/pageVisibility.js';
 import ThemeSwitcher from './ThemeSwitcher.jsx';
 import LanguageSwitcher from './LanguageSwitcher';
 
@@ -40,7 +41,8 @@ import LanguageSwitcher from './LanguageSwitcher';
 // "Coverage" is who wrote what (articles, outlets, the actors named);
 // "Events & places" is what happened where (incidents, events, map);
 // "Monitoring" is the ongoing watch programs (opinion monitor, competitor
-// analysis). Section/item ids are stable (never
+// analysis). An item with a `page` is optional and shown only when the
+// Settings page turns it on (lib/pageVisibility.js). Section/item ids are stable (never
 // translated) - only labels are resolved through `t()` at render time, in
 // buildNavSections() below, so localStorage's collapsed-section state and
 // sectionDomId() stay keyed on an id that doesn't change with locale.
@@ -52,8 +54,8 @@ function buildNavSections(t) {
       items: [
         { to: '/dashboard', label: t('items.dashboard'), icon: LayoutDashboard, permission: 'articles.view' },
         { to: '/reports', label: t('items.reports'), icon: BarChart3, permission: 'articles.view' },
-        { to: '/newspaper', label: t('items.newspaper'), icon: ScrollText, permission: 'articles.view' },
-        { to: '/sunday-report', label: t('items.sundayReport'), icon: ClipboardList, permission: 'articles.view' },
+        { to: '/newspaper', label: t('items.newspaper'), icon: ScrollText, permission: 'articles.view', page: 'newspaper' },
+        { to: '/sunday-report', label: t('items.sundayReport'), icon: ClipboardList, permission: 'articles.view', page: 'sunday_report' },
         { to: '/intelligence', label: t('items.copilot'), icon: MessageSquare, permission: 'articles.view' },
       ],
     },
@@ -70,8 +72,8 @@ function buildNavSections(t) {
       id: 'events',
       label: t('sections.events'),
       items: [
-        { to: '/incidents', label: t('items.incidents'), icon: Siren, permission: 'articles.view' },
-        { to: '/events', label: t('items.events'), icon: Swords, permission: 'articles.view' },
+        { to: '/incidents', label: t('items.incidents'), icon: Siren, permission: 'articles.view', page: 'incidents' },
+        { to: '/events', label: t('items.events'), icon: Swords, permission: 'articles.view', page: 'events' },
         { to: '/map', label: t('items.map'), icon: MapIcon, permission: 'articles.view' },
       ],
     },
@@ -100,8 +102,8 @@ function buildNavSections(t) {
         { to: '/admin/users', label: t('items.users'), icon: Users, permission: 'users.view' },
         { to: '/admin/roles', label: t('items.roles'), icon: ShieldCheck, permission: 'roles.view' },
         { to: '/admin/project-linkage', label: t('items.projectAccess'), icon: Link2, permission: 'projects.link_users' },
-        { to: '/admin/event-types', label: t('items.eventTypes'), icon: Tags, permission: 'settings.view' },
-        { to: '/admin/scheduled-reports', label: t('items.scheduledReports'), icon: CalendarClock, permission: 'settings.view' },
+        { to: '/admin/event-types', label: t('items.eventTypes'), icon: Tags, permission: 'settings.view', page: 'event_types' },
+        { to: '/admin/scheduled-reports', label: t('items.scheduledReports'), icon: CalendarClock, permission: 'settings.view', page: 'scheduled_reports' },
         { to: '/admin/settings', label: t('items.settings'), icon: Settings, permission: 'settings.view' },
       ],
     },
@@ -134,6 +136,7 @@ export default function Sidebar({
   const navigate = useNavigate();
   const location = useLocation();
   const [openSections, setOpenSections] = useState(loadSectionState);
+  const { pages } = usePageVisibility();
   const navSections = buildNavSections(t);
   const isScopePage = ['/dashboard', '/reports'].includes(location.pathname);
 
@@ -195,7 +198,8 @@ export default function Sidebar({
         {navSections.map((section) => {
           // A section with nothing the user may see should not leave a stray heading.
           const visible = section.items.filter((item) => (
-            (!item.permission || hasPermission(item.permission))
+            isPageShown(pages, item.page)
+            && (!item.permission || hasPermission(item.permission))
             && (!item.anyPermission || item.anyPermission.some((key) => hasPermission(key)))
           ));
           if (!visible.length) return null;

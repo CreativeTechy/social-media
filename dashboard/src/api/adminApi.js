@@ -56,3 +56,7 @@ export const deleteRole = (roleId) => request(`/roles/${roleId}`, { method: 'DEL
 export const listRuntimeSettings = () => request('/settings');
 export const updateRuntimeSetting = (key, value) => request(`/settings/${key}`, { method: 'PATCH', body: { value } });
 export const resetRuntimeSetting = (key) => request(`/settings/${key}`, { method: 'DELETE' });
+
+// Which optional pages the sidebar shows (Settings page, "Pages" group) -
+// readable by any signed-in user.
+export const getPageVisibility = () => request('/ui/page-visibility');

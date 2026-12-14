@@ -173,6 +173,46 @@ SETTINGS_SCHEMA = {
     },
 }
 
+# Sidebar visibility of the pages built around a military/political news
+# focus - display only, the dashboard reads them through page_visibility()
+# (GET /api/ui/page-visibility, any signed-in user). Key -> the page id the
+# dashboard uses (Sidebar.jsx's `page`).
+PAGE_VISIBILITY_KEYS = {
+    "SHOW_PAGE_NEWSPAPER": "newspaper",
+    "SHOW_PAGE_SUNDAY_REPORT": "sunday_report",
+    "SHOW_PAGE_INCIDENTS": "incidents",
+    "SHOW_PAGE_EVENTS": "events",
+    "SHOW_PAGE_EVENT_TYPES": "event_types",
+    "SHOW_PAGE_SCHEDULED_REPORTS": "scheduled_reports",
+}
+_PAGE_LABELS = {
+    "SHOW_PAGE_NEWSPAPER": "Newspaper",
+    "SHOW_PAGE_SUNDAY_REPORT": "Sunday Report",
+    "SHOW_PAGE_INCIDENTS": "Incidents",
+    "SHOW_PAGE_EVENTS": "Events",
+    "SHOW_PAGE_EVENT_TYPES": "Event types",
+    "SHOW_PAGE_SCHEDULED_REPORTS": "Scheduled reports",
+}
+for _key, _label in _PAGE_LABELS.items():
+    SETTINGS_SCHEMA[_key] = {
+        "type": "enum",
+        "choices": ("off", "on"),
+        "description": (
+            f"Whether the {_label} page appears in the sidebar (and the links into it elsewhere) for every user. "
+            "Hidden pages keep working at their address, and their scheduled jobs keep running."
+        ),
+    }
+
+
+def page_visibility() -> dict[str, bool]:
+    """Which optional pages the dashboard shows - from the live config values
+    (an override is applied to config as soon as it is saved, and at startup)."""
+    return {
+        page: str(getattr(config, key, "off") or "off").strip().lower() == "on"
+        for key, page in PAGE_VISIBILITY_KEYS.items()
+    }
+
+
 # Captured once, at module import (before any override is ever applied), so
 # resolve_all() can always show what ".env default" actually means even after
 # an override has overwritten config's own attribute.

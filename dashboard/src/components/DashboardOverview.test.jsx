@@ -5,6 +5,7 @@ import DashboardOverview from './DashboardOverview.jsx';
 import { getIdeaComparisons } from '../api/projectsApi.js';
 import i18n from '../i18n/index.js';
 import { useAuth } from '../auth/useAuth.js';
+import { usePageVisibility } from '../lib/pageVisibility.js';
 import { LabelProjectProvider } from '../i18n/LabelProjectContext.jsx';
 import { resetTranslatedLabelsCache } from '../i18n/useTranslatedLabels.js';
 
@@ -13,6 +14,7 @@ vi.mock('../api/incidentsApi.js', () => ({
   listProjectIncidents: vi.fn(() => Promise.resolve({ counts: { total: 4, with_conflicts: 1, by_certainty: {} } })),
 }));
 vi.mock('./CompetitorPulseCard.jsx', () => ({ default: () => null }));
+vi.mock('../lib/pageVisibility.js', () => ({ usePageVisibility: vi.fn() }));
 // Charts need real layout to draw anything, so they're stubbed out - these
 // tests are about the text around them.
 vi.mock('./ResponsiveChartContainer.jsx', () => ({ default: () => null }));
@@ -95,6 +97,13 @@ describe('DashboardOverview', () => {
     getIdeaComparisons.mockReset();
     getIdeaComparisons.mockResolvedValue({ ok: true, data: { comparisons: [] } });
     useAuth.mockReturnValue({ hasPermission: () => true });
+    usePageVisibility.mockReturnValue({ loaded: true, pages: { incidents: true } });
+  });
+
+  it('leaves the incidents tile off while Settings hides the Incidents page', () => {
+    usePageVisibility.mockReturnValue({ loaded: true, pages: { incidents: false } });
+    renderDashboard();
+    expect(screen.queryByText('Incidents')).toBeNull();
   });
 
   it('shows the incidents tile linking to the project\'s incidents', async () => {

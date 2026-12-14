@@ -218,7 +218,8 @@
       "preferences": "Preferences",
       "ai": "AI providers",
       "performance": "Performance",
-      "relevanceScreening": "Relevance & evidence"
+      "relevanceScreening": "Relevance & evidence",
+      "pages": "Pages"
     },
     "language": {
       "label": "Language",
@@ -239,7 +240,13 @@
       "ARTICLE_RELEVANCE_SCREENING_MODE": "Relevance screening mode",
       "ARTICLE_RELEVANCE_ACCEPT_THRESHOLD": "Relevance accept threshold",
       "ARTICLE_RELEVANCE_EXCLUDE_THRESHOLD": "Relevance exclude threshold",
-      "EVIDENCE_CLAIM_SIMILARITY_THRESHOLD": "Evidence claim similarity threshold"
+      "EVIDENCE_CLAIM_SIMILARITY_THRESHOLD": "Evidence claim similarity threshold",
+      "SHOW_PAGE_NEWSPAPER": "Show Newspaper",
+      "SHOW_PAGE_SUNDAY_REPORT": "Show Sunday Report",
+      "SHOW_PAGE_INCIDENTS": "Show Incidents",
+      "SHOW_PAGE_EVENTS": "Show Events",
+      "SHOW_PAGE_EVENT_TYPES": "Show Event types",
+      "SHOW_PAGE_SCHEDULED_REPORTS": "Show Scheduled reports"
     },
     "descriptions": {
       "LLM_PROVIDER": "Which backend every AI feature (article analysis, Ask Insights, document splitting) talks to. Switching to a hosted provider sends uploaded document text to it, and only works if that provider's API key is already set in the server's .env.",
@@ -256,7 +263,13 @@
       "ARTICLE_RELEVANCE_SCREENING_MODE": "\"Off\" skips relevance screening entirely; \"Observe\" records a score without excluding anything; \"Enforce\" actually excludes articles scoring below the exclude threshold.",
       "ARTICLE_RELEVANCE_ACCEPT_THRESHOLD": "Cosine-similarity score at or above which an article is confidently in-scope. Not a probability - tune it empirically. Must stay at or above the exclude threshold below.",
       "ARTICLE_RELEVANCE_EXCLUDE_THRESHOLD": "Cosine-similarity score at or below which an article is excluded when the mode above is \"Enforce\". Must stay at or below the accept threshold above.",
-      "EVIDENCE_CLAIM_SIMILARITY_THRESHOLD": "Legacy compatibility knob: current Evidence rules don't use embedding similarity to merge assertions, so this has no effect unless an older ruleset reads it."
+      "EVIDENCE_CLAIM_SIMILARITY_THRESHOLD": "Legacy compatibility knob: current Evidence rules don't use embedding similarity to merge assertions, so this has no effect unless an older ruleset reads it.",
+      "SHOW_PAGE_NEWSPAPER": "Whether the Newspaper page appears in the sidebar, and the links into it elsewhere, for every user. A hidden page still opens at its address, and its scheduled jobs keep running.",
+      "SHOW_PAGE_SUNDAY_REPORT": "Whether the Sunday Report page appears in the sidebar, and the links into it elsewhere, for every user. A hidden page still opens at its address, and its scheduled jobs keep running.",
+      "SHOW_PAGE_INCIDENTS": "Whether the Incidents page appears in the sidebar, and the links into it elsewhere, for every user. A hidden page still opens at its address, and its scheduled jobs keep running.",
+      "SHOW_PAGE_EVENTS": "Whether the Events page appears in the sidebar, and the links into it elsewhere, for every user. A hidden page still opens at its address, and its scheduled jobs keep running.",
+      "SHOW_PAGE_EVENT_TYPES": "Whether the Event types page appears in the sidebar, and the links into it elsewhere, for every user. A hidden page still opens at its address, and its scheduled jobs keep running.",
+      "SHOW_PAGE_SCHEDULED_REPORTS": "Whether the Scheduled reports page appears in the sidebar, and the links into it elsewhere, for every user. A hidden page still opens at its address, and its scheduled jobs keep running."
     },
     "choices": {
       "SENTIMENT_MARKET_REPORTS": {
@@ -279,6 +292,30 @@
       "DEMOGRAPHICS_LLM_FALLBACK": {
         "off": "Off",
         "on": "On"
+      },
+      "SHOW_PAGE_NEWSPAPER": {
+        "off": "Hidden",
+        "on": "Shown"
+      },
+      "SHOW_PAGE_SUNDAY_REPORT": {
+        "off": "Hidden",
+        "on": "Shown"
+      },
+      "SHOW_PAGE_INCIDENTS": {
+        "off": "Hidden",
+        "on": "Shown"
+      },
+      "SHOW_PAGE_EVENTS": {
+        "off": "Hidden",
+        "on": "Shown"
+      },
+      "SHOW_PAGE_EVENT_TYPES": {
+        "off": "Hidden",
+        "on": "Shown"
+      },
+      "SHOW_PAGE_SCHEDULED_REPORTS": {
+        "off": "Hidden",
+        "on": "Shown"
       }
     },
     "status": {
