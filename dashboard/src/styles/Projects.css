@@ -11,8 +11,9 @@
 
 .project-wizard-shell {
   /* The app shell (.main-content) owns the page gutter. */
+  width: 100%;
   max-width: 1320px;
-  margin: 0;
+  margin-inline: auto;
   padding: 0;
   display: flex;
   flex-direction: column;
@@ -120,6 +121,7 @@
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
+  margin-top: var(--space-4);
 }
 
 .project-wizard-nav-actions {
@@ -138,6 +140,7 @@
 
 /* Final step's Back / Prefill with AI / Create / Cancel row */
 .project-wizard-final-actions {
+  margin-top: var(--space-4);
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
