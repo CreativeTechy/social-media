@@ -10,10 +10,11 @@
 /* ---------- Project creation/edit wizard shell ---------- */
 
 .project-wizard-shell {
-  /* The app shell (.main-content) owns the page gutter. */
+  /* The shell is a card: it keeps its own inner padding. */
+  width: 100%;
   max-width: 1320px;
-  margin: 0;
-  padding: 0;
+  margin-inline: auto;
+  padding: 32px;
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -92,6 +93,12 @@
   background: rgb(var(--surface-rgb) / 0.55);
 }
 
+/* Cards inside a wizard step are separated from whatever is above them. */
+.project-wizard-form .admin-item-card,
+.project-wizard-form .assign-sources-panel {
+  margin-top: var(--space-4);
+}
+
 /* Two-column form rows used across the wizard steps (location, dates, repeat interval) */
 .form-row-location,
 .form-row-even {
@@ -120,6 +127,7 @@
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
+  margin-top: var(--space-6);
 }
 
 .project-wizard-nav-actions {
@@ -130,6 +138,7 @@
 
 .wizard-btn-back {
   min-width: 120px;
+  justify-content: center;
 }
 
 .wizard-btn-continue {
@@ -138,6 +147,7 @@
 
 /* Final step's Back / Prefill with AI / Create / Cancel row */
 .project-wizard-final-actions {
+  margin-top: var(--space-4);
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
@@ -366,6 +376,18 @@
 
 /* ---------- Responsive breakpoints ---------- */
 
+@media (max-width: 1180px) {
+  .project-wizard-shell {
+    padding: 26px;
+  }
+}
+
+@media (max-width: 960px) {
+  .project-wizard-shell {
+    padding: 22px;
+  }
+}
+
 @media (max-width: 720px) {
   .form-row-location,
   .form-row-even {
@@ -375,6 +397,7 @@
 
 @media (max-width: 640px) {
   .project-wizard-shell {
+    padding: 18px;
     gap: 16px;
   }
 
@@ -407,6 +430,10 @@
 }
 
 @media (max-width: 480px) {
+  .project-wizard-shell {
+    padding: 14px;
+  }
+
   .project-wizard-panel {
     padding: 14px;
   }
@@ -427,7 +454,7 @@
 .dstep-mode-text span { font-size: .8rem; color: var(--text-light); line-height: 1.4; }
 .dstep-icon { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 32px; height: 32px;
   border-radius: 8px; background: color-mix(in srgb, var(--primary, #4f46e5) 12%, transparent); color: var(--primary, #4f46e5); }
-.dstep-card { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--border-color, rgba(128,128,128,.25)); border-radius: 12px; }
+.dstep-card { display: grid; gap: 10px; margin-top: var(--space-4); padding: 14px; border: 1px solid var(--border-color, rgba(128,128,128,.25)); border-radius: 12px; }
 .dstep-card-head { display: flex; align-items: center; gap: 8px; }
 .dstep-card-head .dstep-icon { width: 28px; height: 28px; }
 .dstep-count { margin-inline-start: auto; }

@@ -252,7 +252,7 @@ export default function SourcesStep({
       </div>
 
       <div className="project-wizard-form">
-        <div className="admin-item-card" style={{ margin: 0 }}>
+        <div className="admin-item-card">
           <div className="panel-header-tight project-wizard-card-header">
             <strong style={{ fontSize: '0.94rem' }}>{t('wizard.sources.windowTitle')}</strong>
           </div>
@@ -284,7 +284,7 @@ export default function SourcesStep({
         </div>
 
         {canEditSources && !defaultsInUse && defaultSources.length > 0 && (
-          <div className="admin-item-card" style={{ margin: 0 }}>
+          <div className="admin-item-card">
             <div className="panel-header-tight project-wizard-card-header">
               <strong style={{ fontSize: '0.94rem' }}>{t('wizard.sources.defaultsTitle')}</strong>
               <span className={`panel-chip ${includeDefaults ? 'success' : 'muted'}`}>

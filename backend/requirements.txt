@@ -5,7 +5,7 @@ psycopg-pool>=3.2  # pooled connections behind db.py's connect()/fetch_*/execute
 fastapi>=0.110
 python-multipart>=0.0.9  # required by FastAPI for UploadFile/File(...) parsing
 uvicorn[standard]>=0.29  # ~73.2 kB, plus platform-dependent standard extras 10-20 MB
-sentence-transformers>=3.0.0  # ~596.4 kB, plus large ML transitive deps: torch 540-560 MB
+# sentence-transformers>=3.0.0  # ~596.4 kB, plus large ML transitive deps: torch 540-560 MB
 bcrypt>=4.1
 transformers>=4.40.0  # ~11.6 MB; runs the local classification models (CLASSIFICATION_PROVIDER=local)
 # SentencePiece-based tokenizers (the default classification model,

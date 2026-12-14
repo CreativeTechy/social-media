@@ -38,7 +38,7 @@ export default function NewsCollectorSettingsCard({ value, defaults, onChange, d
   minDate.setDate(minDate.getDate() - maxDaysBack);
 
   return (
-    <div className="admin-item-card" style={{ margin: 0 }}>
+    <div className="admin-item-card">
       <div className="panel-header-tight" style={{ marginBottom: 10 }}>
         <strong style={{ fontSize: '0.94rem' }}>{t('wizard.newsCollector.title')}</strong>
         <span className={`panel-chip ${enabled ? 'success' : 'muted'}`}>

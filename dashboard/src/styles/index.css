@@ -2376,14 +2376,43 @@ p.news-meta { margin: 4px 0 0; }
 
 .admin-page-toolbar {
   display: flex;
-  gap: 8px;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2) var(--space-3);
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* A toolbar that carries stat blocks reads from the start, with room between them. */
+.admin-page-toolbar:has(> .admin-page-toolbar-meta) {
+  justify-content: flex-start;
+  gap: var(--space-2) var(--space-8);
+}
+
+/* Buttons and links in the toolbar share one height, centred label, and never
+   squash: they wrap onto the next line instead. */
+.admin-page-toolbar > .btn-secondary,
+.admin-page-toolbar > .btn-primary {
+  flex: 0 0 auto;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.admin-page-toolbar > .filter-select {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.admin-page-toolbar > .btn-secondary:focus-visible,
+.admin-page-toolbar > .btn-primary:focus-visible,
+.admin-page-toolbar > .filter-select:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
 }
 
 .admin-page-toolbar-meta {
   min-width: 0;
-  padding: 0 0 0 0;
 }
 
 .admin-page-toolbar-meta span {
@@ -4200,10 +4229,21 @@ p.news-meta { margin: 4px 0 0; }
     padding-bottom: 12px;
   }
 
-  .admin-page-toolbar,
   .admin-toolbar-row {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  /* Page toolbars keep wrapping as a row: buttons share the line, each at least
+     9rem wide, instead of becoming a stack of full-width bars. */
+  .admin-page-toolbar {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .admin-page-toolbar > .btn-secondary,
+  .admin-page-toolbar > .btn-primary {
+    flex: 1 1 9rem;
   }
 
   .admin-page-toolbar-meta {
