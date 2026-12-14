@@ -13,6 +13,7 @@ import {
 import { placeEvidencePath } from '../lib/evidenceLinks.js';
 import { eventTypeLabel, eventTypesLine, isEventTypeKey, useEventTypes } from '../lib/eventTypes.js';
 import { incidentPath } from '../lib/incidents.js';
+import { usePageVisibility } from '../lib/pageVisibility.js';
 import CertaintyBadge from './articles/CertaintyBadge.jsx';
 import { categoryLabel } from '../lib/articleHelpers.jsx';
 import { formatDate, formatNumber } from '../lib/i18nFormat.js';
@@ -420,6 +421,8 @@ function Legend({ mode, basemapNote, t, defaultOpen, showJumps, points }) {
 }
 
 function SelectedPlace({ selected, onClose, viewAllPath, fmt, locale, t, projectId, className = '', windowLabel = '', detailLoading = false }) {
+  // Incident links go with the Incidents page when Settings hides it.
+  const { pages } = usePageVisibility();
   return (
     <div className={`glass-card news-map-selected ${className}`} role="region" aria-label={selected.label}>
       <button type="button" className="news-map-back" onClick={onClose}>
@@ -453,7 +456,7 @@ function SelectedPlace({ selected, onClose, viewAllPath, fmt, locale, t, project
           </li>
         ))}
       </ul>
-      {selected.incidents?.length ? (
+      {pages.incidents && selected.incidents?.length ? (
         <>
           <h3>{t('incidents:map.heading')}</h3>
           <ul className="news-map-articles news-map-incidents">

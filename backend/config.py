@@ -707,6 +707,19 @@ REGION_DETECTION_LLM_FALLBACK = os.environ.get("REGION_DETECTION_LLM_FALLBACK", 
 # a per-article LLM round trip against a single local Ollama server isn't free.
 DEMOGRAPHICS_LLM_FALLBACK = os.environ.get("DEMOGRAPHICS_LLM_FALLBACK", "off").strip().lower()
 
+# Pages built around a military/political, Lebanon-and-region news focus
+# (Newspaper, Sunday Report, Incidents, Events, Event types, Scheduled
+# reports): "off" (default) hides each from the sidebar and from the links
+# into it elsewhere in the dashboard; "on" shows it. Display only - the routes,
+# APIs and scheduled jobs keep working either way. Switched per page on the
+# Settings page (services/settings/runtime_settings.py's PAGE_VISIBILITY_KEYS).
+SHOW_PAGE_NEWSPAPER = os.environ.get("SHOW_PAGE_NEWSPAPER", "off").strip().lower()
+SHOW_PAGE_SUNDAY_REPORT = os.environ.get("SHOW_PAGE_SUNDAY_REPORT", "off").strip().lower()
+SHOW_PAGE_INCIDENTS = os.environ.get("SHOW_PAGE_INCIDENTS", "off").strip().lower()
+SHOW_PAGE_EVENTS = os.environ.get("SHOW_PAGE_EVENTS", "off").strip().lower()
+SHOW_PAGE_EVENT_TYPES = os.environ.get("SHOW_PAGE_EVENT_TYPES", "off").strip().lower()
+SHOW_PAGE_SCHEDULED_REPORTS = os.environ.get("SHOW_PAGE_SCHEDULED_REPORTS", "off").strip().lower()
+
 # Location stage for the news map (analysis/location_extraction.py,
 # services/geo/article_locations.py): one extra LLM call per analyzed
 # article, naming the places it mentions down to neighborhood level. On by

@@ -3,12 +3,13 @@ import { useTranslation } from 'react-i18next';
 import {
   Settings, RotateCcw, Languages, Brain, Radar, Tags, Cpu, Timer, Check,
   Users, Building2, Filter, CheckCircle2, XCircle, Link, ChevronDown, Globe,
-  UserCheck, ChartPie,
+  UserCheck, ChartPie, ScrollText, ClipboardList, Siren, Swords, CalendarClock,
 } from 'lucide-react';
 import { useAuth } from '../auth/useAuth.js';
 import { listRuntimeSettings, updateRuntimeSetting, resetRuntimeSetting } from '../api/adminApi.js';
 import LanguageSwitcher from './LanguageSwitcher.jsx';
 import SentimentPovSection from './settings/SentimentPovSection.jsx';
+import { PAGE_SETTING_KEYS, setPageVisible } from '../lib/pageVisibility.js';
 import '../styles/AdminUsers.css';
 import '../styles/Settings.css';
 
@@ -40,6 +41,12 @@ const GROUPS = [
       'EVIDENCE_CLAIM_SIMILARITY_THRESHOLD',
     ],
   },
+  {
+    // Optional pages built around a military/political news focus - hidden
+    // from the sidebar unless switched on here (lib/pageVisibility.js).
+    key: 'pages',
+    keys: Object.keys(PAGE_SETTING_KEYS),
+  },
 ];
 
 const ICONS = {
@@ -58,6 +65,12 @@ const ICONS = {
   ARTICLE_RELEVANCE_ACCEPT_THRESHOLD: CheckCircle2,
   ARTICLE_RELEVANCE_EXCLUDE_THRESHOLD: XCircle,
   EVIDENCE_CLAIM_SIMILARITY_THRESHOLD: Link,
+  SHOW_PAGE_NEWSPAPER: ScrollText,
+  SHOW_PAGE_SUNDAY_REPORT: ClipboardList,
+  SHOW_PAGE_INCIDENTS: Siren,
+  SHOW_PAGE_EVENTS: Swords,
+  SHOW_PAGE_EVENT_TYPES: Tags,
+  SHOW_PAGE_SCHEDULED_REPORTS: CalendarClock,
 };
 
 // Persisted the same way Sidebar.jsx remembers its own nav sections - open by
@@ -116,6 +129,12 @@ export default function SettingsPage({ projects = [] }) {
     load();
   }, []);
 
+  // A page-visibility switch updates every open sidebar right away.
+  const applySaved = (key, setting) => {
+    const page = PAGE_SETTING_KEYS[key];
+    if (page) setPageVisible(page, setting?.value === 'on');
+  };
+
   const flashSaved = (key) => {
     setSavedKey(key);
     setTimeout(() => setSavedKey((prev) => (prev === key ? null : prev)), 1800);
@@ -126,6 +145,7 @@ export default function SettingsPage({ projects = [] }) {
     setSavingKey(key);
     try {
       const { setting } = await updateRuntimeSetting(key, drafts[key]);
+      applySaved(key, setting);
       setSettings((prev) => ({ ...prev, [key]: setting }));
       setDrafts((prev) => ({ ...prev, [key]: setting.value }));
       flashSaved(key);
@@ -141,6 +161,7 @@ export default function SettingsPage({ projects = [] }) {
     setSavingKey(key);
     try {
       const { setting } = await resetRuntimeSetting(key);
+      applySaved(key, setting);
       setSettings((prev) => ({ ...prev, [key]: setting }));
       setDrafts((prev) => ({ ...prev, [key]: setting.value }));
       flashSaved(key);

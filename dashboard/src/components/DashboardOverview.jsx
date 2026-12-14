@@ -18,6 +18,7 @@ import IntelligenceEmptyState, { DashboardSkeleton, MetricValueSkeleton, NoProje
 import ResponsiveContainer from './ResponsiveChartContainer.jsx';
 import { getIdeaComparisons, getProjectIntelligence } from '../api/projectsApi.js';
 import { listProjectIncidents } from '../api/incidentsApi.js';
+import { usePageVisibility } from '../lib/pageVisibility.js';
 import { isIntelligenceStale, resolveIntelligenceState } from '../lib/intelligenceState.js';
 import { useDemographicLabels } from '../lib/demographicLabels.js';
 import { formatDate as formatLocaleDate, formatLanguageName, formatNumber, formatPercent, formatTime } from '../lib/i18nFormat.js';
@@ -411,7 +412,9 @@ export default function DashboardOverview({
   const bucketLabel = useDemographicLabels([...regionData, ...genderData, ...ageRangeData, ...segmentData].map((entry) => entry.value));
   const selectedProject = useMemo(() => projects.find((project) => Number(project.id) === Number(selectedProjectId)), [projects, selectedProjectId]);
   // Incidents come from opinion-monitor news; a competitor study has none.
-  const showIncidents = Boolean(selectedProjectId) && selectedProject?.mode !== 'competitor';
+  // ...and the tile goes with the Incidents page when Settings hides it.
+  const { pages: optionalPages } = usePageVisibility();
+  const showIncidents = optionalPages.incidents && Boolean(selectedProjectId) && selectedProject?.mode !== 'competitor';
   const selectedRunIndex = selectedRunId ? runs.findIndex((run) => run.id === selectedRunId) : -1;
   const selectedRun = selectedRunIndex >= 0 ? runs[selectedRunIndex] : null;
   const isStale = isIntelligenceStale(intelligence, selectedProjectId);

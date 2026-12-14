@@ -10,6 +10,7 @@ import { useAuth } from '../auth/useAuth.js';
 import ConfirmModal from './ConfirmModal';
 import CertaintyPanel from './articles/CertaintyPanel.jsx';
 import IncidentPanel from './articles/IncidentPanel.jsx';
+import { usePageVisibility } from '../lib/pageVisibility.js';
 import CollectionProvenancePanel from './collection/CollectionProvenancePanel.jsx';
 import NewsDetailsPanel from './articles/NewsDetailsPanel.jsx';
 import ArticleTranslation, { TranslationTargetSelect } from './articles/ArticleTranslation.jsx';
@@ -85,6 +86,7 @@ export default function ArticleDetailPage() {
   const { t: tErrors } = useTranslation('errors');
   const locale = i18n.language;
   const { articleId } = useParams();
+  const { pages: optionalPages } = usePageVisibility();
   const location = useLocation();
   // Where "Back to Articles" should return to - the article list's own
   // path+query at the moment Details was clicked, so its filters/search/page
@@ -555,7 +557,8 @@ export default function ArticleDetailPage() {
         <CertaintyPanel projectId={effectiveProjectId} articleId={articleId} />
       ) : null}
 
-      {!loading && !error && data?.analysis_status === 'success' && effectiveProjectId ? (
+      {/* The incident card goes with the Incidents page when Settings hides it. */}
+      {optionalPages.incidents && !loading && !error && data?.analysis_status === 'success' && effectiveProjectId ? (
         <IncidentPanel projectId={effectiveProjectId} articleId={articleId} />
       ) : null}
 
