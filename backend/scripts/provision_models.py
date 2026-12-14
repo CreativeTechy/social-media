@@ -9,9 +9,9 @@ huggingface.co, against the same HF cache the backend reads:
     podman compose run --rm backend python scripts/provision_models.py
     podman compose run --rm backend python scripts/provision_models.py --check
 
-then start the document-only stack with compose.offline.yaml, which sets
-HF_HUB_OFFLINE/TRANSFORMERS_OFFLINE so a missing model fails loudly instead
-of being fetched. --check never downloads: it reports, per model, whether the
+then start the document-only stack (COLLECTION_ENABLED=false, `--scale
+collector=0`) with HF_HUB_OFFLINE/TRANSFORMERS_OFFLINE set in its env file, so
+a missing model fails loudly instead of being fetched. --check never downloads: it reports, per model, whether the
 cache already holds it, and exits 1 when something is missing.
 
 What it fetches follows the configuration, not a fixed list:
