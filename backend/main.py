@@ -589,6 +589,14 @@ def get_runtime_settings(user: dict = Depends(require_permission("settings.view"
     return {"settings": runtime_settings.resolve_all()}
 
 
+@app.get("/api/ui/page-visibility")
+def get_page_visibility(user: dict = Depends(require_permission())):
+    """Which optional pages (Newspaper, Sunday Report, Incidents, Events,
+    Event types, Scheduled reports) the sidebar shows - any signed-in user,
+    since every sidebar reads it. Set on the Settings page."""
+    return {"pages": runtime_settings.page_visibility()}
+
+
 @app.patch("/api/settings/{key}")
 def update_runtime_setting(
     key: str, payload: dict,

@@ -95,3 +95,14 @@ class ResetSettingTests(SettingsRoutesTestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PageVisibilityRouteTests(SettingsRoutesTestCase):
+    def test_any_signed_in_user_reads_it(self):
+        with self._with_permissions():
+            resp = self.client.get("/api/ui/page-visibility")
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(
+            set(resp.json()["pages"]),
+            {"newspaper", "sunday_report", "incidents", "events", "event_types", "scheduled_reports"},
+        )
