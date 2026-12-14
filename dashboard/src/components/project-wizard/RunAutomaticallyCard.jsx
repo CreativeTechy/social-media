@@ -70,7 +70,7 @@ export default function RunAutomaticallyCard({ form, onChange, disabled }) {
         />
       </label>
 
-      <div className="admin-item-card" style={{ margin: 0 }}>
+      <div className="admin-item-card">
         <div className="panel-header-tight project-wizard-card-header">
           <strong style={{ fontSize: '0.94rem' }}>{t('wizard.schedule.runAutomatically')}</strong>
           <span className={`panel-chip ${form.repeat_enabled ? 'success' : 'muted'}`}>
