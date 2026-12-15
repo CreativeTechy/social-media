@@ -201,6 +201,85 @@ def upsert_competitor(project_id: int, values: dict) -> dict | None:
     return row
 
 
+class CompetitorEditError(ValueError):
+    """An edit that can't be saved; `str(error)` is the code the route returns
+    (`competitor_name_required`, `country_invalid`, `competitor_duplicate`)."""
+
+
+def _website_url(value) -> str | None:
+    website = str(value or "").strip()
+    if website and not website.lower().startswith(("http://", "https://")):
+        website = f"https://{website}"
+    return website or None
+
+
+def update_competitor(competitor_id: int, values: dict) -> dict | None:
+    """Edit one competitor in place, by id - only the fields `values` names
+    (name, website, description, country, aliases, operates_in_countries).
+
+    upsert_competitor() can't do this: it finds the row by domain (or name when
+    there is none), so a rename or a new website through it inserts a second
+    competitor instead. A change that would collide with another competitor of
+    the same study (same domain, or same name when neither has one) is refused
+    with `competitor_duplicate` rather than merged. Returns None when the
+    competitor doesn't exist."""
+    current = get_competitor(competitor_id)
+    if not current:
+        return None
+    values = values or {}
+    sets: dict = {}
+    if "name" in values:
+        name = str(values.get("name") or "").strip()
+        if not name:
+            raise CompetitorEditError("competitor_name_required")
+        sets["name"] = name
+    if "website" in values:
+        website = _website_url(values.get("website"))
+        sets["website"] = website
+        sets["domain"] = (_domain(website) or None) if website else None
+    if "description" in values:
+        sets["description"] = str(values.get("description") or "").strip() or None
+    if "country" in values:
+        raw_country = str(values.get("country") or "").strip().upper()
+        if raw_country and raw_country not in COUNTRIES:
+            raise CompetitorEditError("country_invalid")
+        sets["country"] = raw_country or None
+    if "aliases" in values:
+        sets["aliases"] = Jsonb(clean_aliases(values.get("aliases")))
+    if "operates_in_countries" in values:
+        sets["operates_in_countries"] = Jsonb(validate_countries(values.get("operates_in_countries")))
+    if not sets:
+        return current
+
+    name = sets.get("name", current["name"])
+    domain = sets["domain"] if "domain" in sets else current.get("domain")
+    clash = db.fetch_one(
+        """
+        select id from competitors
+        where project_id = %s and id <> %s
+          and ((%s::text is not null and domain = %s)
+               or (%s::text is null and domain is null and lower(name) = lower(%s)))
+        limit 1
+        """,
+        (int(current["project_id"]), int(competitor_id), domain, domain, domain, name),
+    )
+    if clash:
+        raise CompetitorEditError("competitor_duplicate")
+
+    fields = list(sets)
+    row = db.fetch_one(
+        f"""
+        update competitors set {', '.join(f'{field} = %s' for field in fields)}, updated_at = now()
+        where id = %s
+        returning {COMPETITOR_COLUMNS}
+        """,
+        (*[sets[field] for field in fields], int(competitor_id)),
+    )
+    if row and {"name", "description", "aliases"} & set(fields):
+        _persist_competitor_embedding(row)
+    return row
+
+
 def _persist_competitor_embedding(competitor: dict) -> None:
     """Keep the competitor's identity embedding (name + aliases + description)
     in step with every create/update, so semantic-similarity matching in
@@ -481,6 +560,69 @@ def set_account_validation(account_id: int, status: str, reason: str = "", *,
         link_account_as_source(row, created_by=created_by)
     else:
         unlink_account_source(row)
+    return get_account(account_id)
+
+
+class AccountEditError(ValueError):
+    """An account edit that can't be saved; `str(error)` is the route's code
+    (`account_platform_invalid`, `account_url_invalid`, `account_duplicate`)."""
+
+
+def update_account(account_id: int, values: dict, *, link_sources: bool = True,
+                   created_by: int | None = None) -> dict | None:
+    """Edit one account in place: its platform and its URL or handle.
+
+    `url` and `handle` are alternatives, as on the add form: naming one clears
+    the other, naming neither keeps both. The URL is resolved exactly as on
+    add (resolve_account_url), so an account and its source still agree. The
+    validation status is kept. When the platform or URL changes, the old
+    source link is removed first (only what this account made, as on reject),
+    and a valid account is then linked under its new URL (`link_sources`, as
+    upsert_account). A change that would duplicate another account of the same
+    competitor is refused. Returns None when the account doesn't exist."""
+    current = get_account(account_id)
+    if not current:
+        return None
+    values = values or {}
+    platform = str(values.get("platform") or current["platform"] or "").strip().lower()
+    if platform not in PLATFORM_SOURCE_TYPE:
+        raise AccountEditError("account_platform_invalid")
+    if "url" in values or "handle" in values:
+        url_input = values.get("url")
+        handle = str(values.get("handle") or "").strip().lstrip("@") or None
+    else:
+        url_input = current["url"]
+        handle = current.get("handle")
+    kind = str(values.get("kind") or "").strip().lower() or None
+    url = resolve_account_url(platform, url_input, handle, kind)
+    if not url:
+        raise AccountEditError("account_url_invalid")
+
+    target_changed = platform != current["platform"] or url.lower() != str(current["url"] or "").lower()
+    if target_changed:
+        clash = db.fetch_one(
+            """
+            select id from competitor_accounts
+            where competitor_id = %s and platform = %s and lower(url) = lower(%s) and id <> %s
+            limit 1
+            """,
+            (int(current["competitor_id"]), platform, url, int(account_id)),
+        )
+        if clash:
+            raise AccountEditError("account_duplicate")
+        unlink_account_source(current)
+
+    row = db.fetch_one(
+        f"""
+        update competitor_accounts set platform = %s, handle = %s, url = %s
+        where id = %s returning {ACCOUNT_COLUMNS}
+        """,
+        (platform, handle, url, int(account_id)),
+    )
+    if not row:
+        return None
+    if target_changed and link_sources and row["validation_status"] == "valid":
+        link_account_as_source(row, created_by=created_by)
     return get_account(account_id)
 
 

@@ -768,21 +768,6 @@
   box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.14);
 }
 
-/* Alternate-name editor inside a competitor's expanded panel. */
-.cs-alias-editor {
-  padding: 10px 0 12px;
-  border-bottom: 1px solid var(--rule);
-}
-
-.cs-alias-editor-row {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  margin: 5px 0 4px;
-}
-
-.cs-alias-editor-row .cs-input { flex: 1; min-width: 0; }
-
 /* Evidence window picker in the "Run analysis" dialog. */
 .cs-run-period {
   display: grid;
@@ -1294,3 +1279,150 @@
   background: var(--bg-subtle, transparent);
 }
 .cs-evidence-origins { color: var(--text-light); font-size: 0.82rem; margin: 0 0 8px; }
+
+/* --- Channels card (Competitors page, "Sources & channels" tab) ------------ */
+.cs-channels-layout {
+  display: grid;
+  grid-template-columns: minmax(200px, 260px) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.cs-channel-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 12px;
+  background: rgb(var(--ink-rgb) / 0.03);
+  border: 1px solid var(--rule);
+  max-height: 520px;
+  overflow-y: auto;
+}
+.cs-channel-picker-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-dark);
+  text-align: start;
+  font: inherit;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+.cs-channel-picker-item:hover { background: var(--surface); }
+.cs-channel-picker-item.active {
+  background: var(--surface);
+  border-color: var(--rule-strong);
+  box-shadow: var(--shadow-sm);
+}
+.cs-channel-picker-item:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+.cs-channel-picker-main { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.cs-channel-picker-name {
+  font-size: 0.84rem;
+  font-weight: 620;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cs-channel-picker-meta { font-size: 0.74rem; color: var(--text-light); }
+
+.cs-channels-pane { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.cs-channels-pane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.cs-channel-filters { margin-inline-start: 0; align-self: flex-start; flex-wrap: wrap; }
+.cs-channel-filter-count {
+  min-width: 18px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgb(var(--ink-rgb) / 0.07);
+  font-size: 0.7rem;
+  line-height: 18px;
+  text-align: center;
+}
+.cs-channel-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: var(--blue-tint);
+  color: var(--blue);
+}
+.cs-channel-add {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px dashed var(--rule-strong);
+  background: rgb(var(--ink-rgb) / 0.02);
+}
+.cs-channel-add .cs-label { margin: 0; }
+.cs-channel-add-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.cs-channel-add-row .cs-select { flex: 0 0 auto; width: auto; min-width: 140px; }
+.cs-channel-add-row .cs-input { flex: 1 1 220px; }
+
+@media (max-width: 760px) {
+  .cs-channels-layout { grid-template-columns: 1fr; }
+  .cs-channel-picker { flex-direction: row; overflow-x: auto; max-height: none; }
+  .cs-channel-picker-item { width: auto; flex: 0 0 auto; }
+}
+
+/* The study page's links to its other pages (Reports, Competitors,
+   Documents, Edit), above the KPI tiles. */
+.cs-study-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+/* Competitors page: one card per competitor, its sources inside it. */
+.cs-competitor-cards { display: flex; flex-direction: column; gap: 14px; }
+.cs-competitor-cards .cs-panel + .cs-panel { margin-top: 0; }
+.cs-competitor-card { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.cs-competitor-card-head { padding: 0; border: 0; background: none; }
+.cs-competitor-card-head:hover { background: none; }
+.cs-competitor-card-head .cs-row-name { margin: 0; }
+
+.cs-competitor-edit {
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid var(--rule);
+  background: rgb(var(--ink-rgb) / 0.02);
+}
+.cs-competitor-edit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0 14px;
+}
+.cs-competitor-edit textarea.cs-input { resize: vertical; min-height: 56px; }
+.cs-competitor-edit-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+.cs-competitor-channels {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+}
+.cs-competitor-channels-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.cs-channel-row { padding: 9px 12px; }
+.cs-channel-row .cs-channel-add-row { width: 100%; }

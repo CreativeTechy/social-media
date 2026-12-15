@@ -30,6 +30,7 @@ import CompetitorsPage from './components/CompetitorsPage';
 import CompetitorEditPage from './components/CompetitorEditPage';
 import CompetitorDocumentsPage from './components/CompetitorDocuments';
 import CompetitorReportPage from './components/CompetitorReportPage';
+import CompetitorReportsPage from './components/CompetitorReportsPage';
 import CollectionRunRedirect from './components/CollectionRunRedirect';
 import PipelineRunDetailPage from './components/PipelineRunDetailPage';
 import RunsPage from './components/RunsPage';
@@ -655,6 +656,14 @@ export default function App() {
             element={(
               <RequirePermission permissions={['competitors.manage']}>
                 <CompetitorEditPage />
+              </RequirePermission>
+            )}
+          />
+          <Route
+            path="/competitors/:studyId/reports"
+            element={(
+              <RequirePermission permissions={['competitors.view']}>
+                <CompetitorReportsPage />
               </RequirePermission>
             )}
           />

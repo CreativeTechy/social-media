@@ -273,6 +273,53 @@ class TestAccountsToSources:
         assert row["account_count"] == 1 and row["pending_account_count"] == 1 and len(row["accounts"]) == 1
 
 
+class TestEdits:
+    def test_rename_without_a_website_edits_the_same_row(self, cdb, client):
+        study = _study(cdb)
+        editor = _user(cdb, "ed", "editor", [study])
+        competitor = _competitor(study, website=None)
+        resp = client.put(f"/api/competitor/competitors/{competitor['id']}",
+                          json={"name": "Cedar Beans Co", "aliases": ["Cedar Co"]}, headers=editor)
+        assert resp.status_code == 200, resp.text
+        rows = cdb.fetch_all("select id, name, aliases from competitors where project_id = %s", (study,))
+        assert [(r["id"], r["name"], r["aliases"]) for r in rows] == [
+            (competitor["id"], "Cedar Beans Co", ["Cedar Co"])]
+
+    def test_edit_onto_another_competitor_is_409(self, cdb, client):
+        study = _study(cdb)
+        editor = _user(cdb, "ed", "editor", [study])
+        _competitor(study, name="Other", website="https://other.example-lb.com")
+        competitor = _competitor(study)
+        resp = client.put(f"/api/competitor/competitors/{competitor['id']}",
+                          json={"website": "other.example-lb.com"}, headers=editor)
+        assert resp.status_code == 409 and resp.json()["error"] == "competitor_duplicate"
+
+    def test_editing_a_valid_account_moves_its_source_link(self, cdb, client):
+        study = _study(cdb)
+        editor = _user(cdb, "ed", "editor", [study])
+        account = _account(_competitor(study)["id"])
+        old_source = client.post(f"/api/competitor/accounts/{account['id']}/validate", json={"status": "valid"},
+                                 headers=editor).json()["account"]["source_id"]
+
+        resp = client.put(f"/api/competitor/accounts/{account['id']}", json={"handle": "cedar_beans"},
+                          headers=editor)
+        assert resp.status_code == 200, resp.text
+        edited = resp.json()["account"]
+        assert edited["url"] == "https://x.com/cedar_beans" and edited["validation_status"] == "valid"
+        assert edited["source_id"] and edited["source_id"] != old_source
+        assert _links(cdb, old_source) == [] and _links(cdb, edited["source_id"]) == [study]
+
+    def test_account_edit_onto_a_sibling_is_409(self, cdb, client):
+        study = _study(cdb)
+        editor = _user(cdb, "ed", "editor", [study])
+        competitor = _competitor(study)
+        _account(competitor["id"], url="https://x.com/taken")
+        account = _account(competitor["id"])
+        resp = client.put(f"/api/competitor/accounts/{account['id']}", json={"url": "https://x.com/taken"},
+                          headers=editor)
+        assert resp.status_code == 409 and resp.json()["error"] == "account_duplicate"
+
+
 class TestOffline:
     def test_online_routes_answer_409_and_touch_nothing(self, cdb, client, model, monkeypatch):
         import config

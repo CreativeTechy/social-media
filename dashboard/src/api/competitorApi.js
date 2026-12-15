@@ -118,14 +118,18 @@ export const approveAllDocumentArticles = (id) =>
  *  (the interface language unless given) adds a translated `display_name` to
  *  each competitor - show that, but edit and match on `name`. `force` asks
  *  for missing names to be translated now, even right after a provider
- *  failure - the competitors card's own language switch. */
-export const listCompetitors = (id, { locale = i18n.language, force = false } = {}) =>
-  request(`/studies/${id}/competitors?locale=${encodeURIComponent(locale)}${force ? '&force=true' : ''}`);
+ *  failure - the competitors card's own language switch. `includeAccounts`
+ *  attaches each competitor's channels (`accounts`). */
+export const listCompetitors = (id, { locale = i18n.language, force = false, includeAccounts = false } = {}) =>
+  request(`/studies/${id}/competitors?locale=${encodeURIComponent(locale)}${force ? '&force=true' : ''}${
+    includeAccounts ? '&include_accounts=true' : ''}`);
 export const addCompetitor = (id, body) => request(`/studies/${id}/competitors`, { method: 'POST', body });
 export const setCompetitorStatus = (competitorId, status) =>
   request(`/competitors/${competitorId}/status`, { method: 'POST', body: { status } });
-/** Partial update - the backend merges onto the stored row, so a body of just
- *  { aliases } leaves every other field alone. */
+/** Edits a competitor in place, by id: only the fields sent (name, website,
+ *  description, country, aliases, operates_in_countries) change. Fails with
+ *  detail `competitor_duplicate` (409) when the edit matches another
+ *  competitor of the study, `competitor_name_required`/`country_invalid` (400). */
 export const updateCompetitor = (competitorId, body) =>
   request(`/competitors/${competitorId}`, { method: 'PUT', body });
 export const deleteCompetitor = (competitorId) =>
@@ -459,6 +463,10 @@ export const addAccount = (competitorId, body) =>
   request(`/competitors/${competitorId}/accounts`, { method: 'POST', body });
 export const setAccountValidation = (accountId, status, reason = '') =>
   request(`/accounts/${accountId}/validate`, { method: 'POST', body: { status, reason } });
+/** Edits a channel's platform and its URL or handle (send one; it replaces
+ *  the other). Keeps its validation status. Fails with detail
+ *  `account_duplicate` (409), `account_url_invalid`/`account_platform_invalid` (400). */
+export const updateAccount = (accountId, body) => request(`/accounts/${accountId}`, { method: 'PUT', body });
 export const deleteAccount = (accountId) => request(`/accounts/${accountId}`, { method: 'DELETE' });
 export const addCompetitorManual = (id, body) =>
   request(`/studies/${id}/competitors/manual`, { method: 'POST', body });

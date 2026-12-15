@@ -83,7 +83,7 @@ export default function CompetitorReportPage() {
   const locale = i18n.language;
   const { studyId, findingId } = useParams();
   const location = useLocation();
-  const backTo = location.state?.from || `/competitors/${studyId}`;
+  const backTo = location.state?.from || `/competitors/${studyId}/reports`;
   const backLabel = location.state?.fromLabel || t('reportPage.backToWorkspace');
   // The report's own output-language choice - deliberately separate state from
   // the interface locale, same reasoning as VariationFromLastRun's

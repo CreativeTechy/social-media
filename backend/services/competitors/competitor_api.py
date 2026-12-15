@@ -520,10 +520,18 @@ async def import_competitors(
 
 @router.put("/competitors/{competitor_id}")
 def update_competitor(competitor_id: int, payload: dict, user: dict = Depends(require_permission("competitors.manage"))):
+    """Edit a competitor in place: name, website, description, country,
+    aliases, operates_in_countries (only the fields sent). 400 for an empty
+    name or unknown country, 409 `competitor_duplicate` when the change would
+    match another competitor of the same study."""
     competitor = _competitor_or_404(competitor_id, user)
-    record = competitors_store.upsert_competitor(
-        competitor["project_id"], {**competitor, **(payload or {})}
-    )
+    try:
+        record = competitors_store.update_competitor(competitor_id, payload or {})
+    except competitors_store.CompetitorEditError as error:
+        code = str(error)
+        raise HTTPException(status_code=409 if code == "competitor_duplicate" else 400, detail=code) from error
+    if not record:
+        raise HTTPException(status_code=404, detail="Competitor not found")
     competitors_store.rerank_competitors(competitor["project_id"])
     return {"competitor": record}
 
@@ -689,6 +697,26 @@ def validate_account(account_id: int, payload: dict, user: dict = Depends(requir
     if not account:
         raise HTTPException(status_code=404, detail="Account not found")
     return {"account": account}
+
+
+@router.put("/accounts/{account_id}")
+def update_account(account_id: int, payload: dict, user: dict = Depends(require_permission("competitors.manage"))):
+    """Edit a channel's platform and URL or handle (`url` / `handle`, as on
+    add). The validation status is kept; a valid channel whose URL changes is
+    re-linked as a source under the new URL, so editing one needs
+    sources.create/update like validating it. 400 `account_platform_invalid` /
+    `account_url_invalid`, 409 `account_duplicate`."""
+    account = _account_or_404(account_id, user)
+    if account.get("validation_status") == "valid":
+        _require_source_permissions(user)
+    try:
+        record = competitors_store.update_account(account_id, payload or {}, created_by=user.get("id"))
+    except competitors_store.AccountEditError as error:
+        code = str(error)
+        raise HTTPException(status_code=409 if code == "account_duplicate" else 400, detail=code) from error
+    if not record:
+        raise HTTPException(status_code=404, detail="Account not found")
+    return {"account": record}
 
 
 @router.delete("/accounts/{account_id}")

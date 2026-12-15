@@ -199,16 +199,14 @@
       "reports": "Reports",
       "highImpact": "High impact",
       "lastRun": "Last run",
-      "never": "Never"
+      "never": "Never",
+      "sources": "Sources"
     },
     "backToAllStudies": "All studies",
     "measuredAgainstPrefix": "Measured against",
     "measuredAgainstSuffix": ". Each card is one competitor: what they are doing, what it means for you, and what to do about it.",
     "inMarket": " in {{market}}",
     "noProfileHint": "Add your business profile so competitor activity can be judged against it.",
-    "competitorCount_one": "{{count}} competitor",
-    "competitorCount_other": "{{count}} competitors",
-    "addDocuments": "Add documents",
     "notice": {
       "reportsGenerated_one": "Generated {{count}} report",
       "reportsGenerated_other": "Generated {{count}} reports",
@@ -241,7 +239,55 @@
       "title": "Export every competitor report from this analysis run as one PDF",
       "button": "Export consolidated report (PDF)",
       "preparing": "Preparing..."
-    }
+    },
+    "trackedAgainst": "Tracked against <strong>{{name}}</strong>. Confirm each competitor's channels and they are collected on every run of this study.",
+    "trackedAgainstInMarket": "Tracked against <strong>{{name}}</strong> in {{market}}. Confirm each competitor's channels and they are collected on every run of this study.",
+    "noProfile": "Add your business profile so competitor discovery has something to compare against.",
+    "deleteStudy": "Delete study",
+    "pendingChannels_one": "{{count}} channel still awaiting confirmation. Unconfirmed channels are not scraped, so nothing from them is collected.",
+    "pendingChannels_other": "{{count}} channels still awaiting confirmation. Unconfirmed channels are not scraped, so nothing from them is collected.",
+    "reviewThem": "Review them",
+    "deleteConfirm": {
+      "title": "Delete study \"{{name}}\"?",
+      "message": "This will permanently remove the study, its business profile, tracked competitors, and findings.",
+      "confirm": "Delete study",
+      "cancel": "Keep study"
+    },
+    "distribution": {
+      "title": "Sources distribution",
+      "hint": "Every discovered or manually-added source across all competitors, by source type.",
+      "typeCount_one": "{{count}} source type",
+      "typeCount_other": "{{count}} source types",
+      "empty": "No sources yet."
+    },
+    "sources": {
+      "confidence": "{{percent}} confidence"
+    },
+    "cultural": {
+      "title": "Cultural fit",
+      "targeting": "Targeting {{countries}}.",
+      "showDetails": "Show details",
+      "hideDetails": "Hide details",
+      "analyzing": "Analyzing…",
+      "rerun": "Re-run analysis",
+      "run": "Run analysis",
+      "summary": "Summary",
+      "successFactors": "Success factors",
+      "benefits": "Benefits",
+      "challenges": "Challenges",
+      "insights": "Other insights",
+      "languageMismatch": "This saved analysis was generated in another or unknown language. Re-run it to generate the content in your current language.",
+      "failed": "The analysis could not be generated.",
+      "notYet": "Not yet analyzed — run it here, or from the study wizard."
+    },
+    "reports": {
+      "title": "Reports",
+      "hint": "What each competitor is doing, what it means for you and what to do about it, from the latest analysis."
+    },
+    "online": {
+      "title": "Discovery, channels and schedule"
+    },
+    "deleteFailed": "The study could not be deleted."
   },
   "competitorsPage": {
     "nameLanguage": {
@@ -254,7 +300,7 @@
     "competitorCount_one": "{{count}} competitor",
     "competitorCount_other": "{{count}} competitors",
     "emptyTitle": "No competitors yet",
-    "emptyBody": "Import a tracked-competitors list above, or add competitors by hand from the new study wizard.",
+    "emptyBody": "Discover competitors with AI, import a tracked-competitors list above, or add competitors by hand from the new study wizard.",
     "reportCount_one": "{{count}} report",
     "reportCount_other": "{{count}} reports",
     "noReportYet": "No report yet",
@@ -263,8 +309,6 @@
     "basedIn": "Based in {{country}}",
     "competesInTitle": "Where this competitor actually competes with your business",
     "competesIn": "Competes in {{countries}}",
-    "hideNames": "Hide names",
-    "otherNames": "Other names",
     "notice": {
       "imported_one": "Imported {{count}} competitor from the scraper export.",
       "imported_other": "Imported {{count}} competitors from the scraper export.",
@@ -278,8 +322,45 @@
     "aliasEditor": {
       "label": "Other names",
       "placeholder": "e.g. Younes Bros, قهوة يونس",
-      "saved": "Saved",
       "hint": "Comma separated. Articles naming any of these count as evidence for this competitor."
+    },
+    "discovery": {
+      "button": "Discover competitors with AI",
+      "discovered_one": "Discovered {{count}} competitor.",
+      "discovered_other": "Discovered {{count}} competitors.",
+      "dropped_one": "{{count}} suggestion dropped during checking.",
+      "dropped_other": "{{count}} suggestions dropped during checking.",
+      "failed": "Competitor discovery failed.",
+      "needsProfile": "Save a business profile first (Full edit) so discovery has something to compare against.",
+      "running": "Discovering…"
+    },
+    "edit": {
+      "formLabel": "Edit competitor",
+      "editAria": "Edit {{name}}",
+      "name": "Name",
+      "website": "Website",
+      "country": "Based in",
+      "noCountry": "Not set",
+      "description": "Description"
+    },
+    "delete": {
+      "aria": "Delete {{name}}",
+      "competitorTitle": "Delete competitor \"{{name}}\"?",
+      "competitorMessage": "This removes the competitor, its sources and its reports from this study. Sources it linked for collection are unlinked from this study only.",
+      "channelTitle": "Delete source {{channel}}?",
+      "channelMessage": "This removes the source from this competitor. If it was linked for collection, it is unlinked from this study only.",
+      "confirm": "Delete"
+    },
+    "channels": {
+      "title_one": "{{count}} source",
+      "title_other": "{{count}} sources",
+      "empty": "No sources yet.",
+      "editAria": "Edit {{channel}}"
+    },
+    "status": {
+      "tracked": "Tracking",
+      "suggested": "Suggested",
+      "ignored": "Not tracked"
     }
   },
   "editPage": {
@@ -326,7 +407,7 @@
       "title": "Download a PDF of this report, with an evidence appendix",
       "failed": "Couldn't export the report."
     },
-    "backToWorkspace": "Back to workspace",
+    "backToWorkspace": "Back to reports",
     "notFound": "This report could not be found.",
     "sizeRank": "#{{rank}} by size",
     "storyCount_one": "{{count}} distinct story",
@@ -485,7 +566,11 @@
       "account_url_invalid": "That doesn't look like a link or handle for this platform.",
       "account_platform_invalid": "Pick a platform.",
       "forbidden": "You don't have permission to do that.",
-      "generic": "Something went wrong."
+      "generic": "Something went wrong.",
+      "account_duplicate": "This competitor already has that source.",
+      "competitor_duplicate": "Another competitor in this study already has that name or website.",
+      "competitor_name_required": "A competitor needs a name.",
+      "country_invalid": "Pick a country from the list."
     },
     "discovery": {
       "title": "Find competitors",
@@ -534,7 +619,15 @@
         "pending": "Needs review",
         "valid": "Valid",
         "rejected": "Rejected"
-      }
+      },
+      "confirmedCount": "{{valid}}/{{total}} confirmed",
+      "toReview": "To review: {{count}}",
+      "all": "All",
+      "finding": "Finding channels…",
+      "findOff": "Finding channels with AI needs online collection, which is off. You can still add channels by hand.",
+      "noMatch": "No channels with this status.",
+      "emptyHint": "Find channels with AI, or add one by hand below.",
+      "addTitle": "Add a channel by hand"
     },
     "platforms": {
       "website": "Website",
@@ -658,5 +751,18 @@
       "invalidUrl": "Enter a valid URL."
     }
   },
-  "optional": "optional"
+  "optional": "optional",
+  "accountStatus": {
+    "valid": "Valid",
+    "pending": "Pending",
+    "rejected": "Rejected"
+  },
+  "studyNav": {
+    "label": "Study pages",
+    "reports": "Reports",
+    "competitors": "Competitors",
+    "documents": "Documents",
+    "edit": "Edit",
+    "backToStudy": "Back to study"
+  }
 }

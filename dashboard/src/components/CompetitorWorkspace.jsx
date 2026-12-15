@@ -1,173 +1,61 @@
 /**
- * Competitor reports — the card grid.
+ * Competitor study page (`/competitors/:studyId`), laid out like
+ * strata-scraper's: the navigation to the study's other pages (Reports,
+ * Competitors, Documents, Edit), the KPI tiles (tracked competitors, sources,
+ * reports, last run), the cultural fit and the source-type distribution.
  *
- * Each card answers the same three questions in the same order, so the eye learns
- * the shape once: what they're up to, how it affects us, what to do. Cards are
- * ordered by impact then competitor size, because the point of the screen is to
- * put the thing worth acting on first rather than the most recent thing.
- *
- * Clicking a card opens the full report. The card is a genuine <button> so it is
- * keyboard-reachable, since the whole surface is the click target.
- *
- * Managing who's tracked lives on the Competitors page; editing the study and
- * its business profile lives on the Full edit page - this screen is just the
- * evidence and the action to (re)generate it.
+ * The reports have their own page (CompetitorReportsPage); managing who's
+ * tracked and their sources is the Competitors page; editing the study and its
+ * business profile is the Edit page. A run started here opens the reports
+ * with its outcome.
  */
 
-import { useEffect, useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
-  Activity, AlertTriangle, BarChart3, CalendarClock, Check, ChevronRight,
-  Download, Languages, Layers, LayoutGrid, Lightbulb, List, Pencil, Radar, Search,
-  Sparkles, Target, TrendingUp, Upload, X,
+  AlertTriangle, BarChart3, CalendarClock, ChevronDown, ChevronRight, ChevronUp, FileText, Layers, Link2,
+  Pencil, Radar, ShieldCheck, Sparkles, Trash2, Upload, Users,
 } from 'lucide-react';
+import { deleteStudy, getStudy, listCompetitors, runCulturalAnalysis } from '../api/competitorApi.js';
+import { countryLabel } from '../constants/countries.js';
 import {
-  IMPACT_LABELS, SIZE_TIER_LABELS, avatarGradient, exportAnalysisRunReportPdf, getStudy,
-  initials, listCompetitors, listFindings,
-} from '../api/competitorApi.js';
-import { formatDate, formatRelativeTime, formatTime } from '../lib/i18nFormat.js';
-import {
-  DEFAULT_LOCALE, LOCALE_NATIVE_NAMES, SUPPORTED_LOCALES, isRtlLocale, isSupportedLocale,
-} from '../i18n/locales.js';
+  generatedLanguageNeedsRefresh, generatedTextDirection,
+} from '../lib/competitorText.js';
+import { formatNumber, formatRelativeTime } from '../lib/i18nFormat.js';
+import ConfirmModal from './ConfirmModal.jsx';
+import { Pager } from './CompetitorPager.jsx';
+import { countSourceTypes, flattenSources } from '../lib/competitorSources.js';
 import { useAuth } from '../auth/useAuth.js';
 import {
   RunAnalysisButton, RunAnalysisChoiceModal, RunAnalysisLog,
 } from './CompetitorRunAnalysis.jsx';
 import { useRunAnalysis } from '../useRunAnalysis.js';
-import { rejectionReasonsList, skipReasonText } from '../lib/competitorAnalysisLog.js';
-import CompetitorOnlinePanel from './CompetitorOnlinePanel.jsx';
+import { runNotice } from '../lib/competitorAnalysisLog.js';
 import '../styles/Competitors.css';
 import { formatStoredMessage } from '../lib/storedMessage.js';
 
-function impactLabel(t, level) {
-  return t(`labels.impact.${level}`, { defaultValue: IMPACT_LABELS[level] || level });
-}
+// The distribution chart lists every source type actually present, paged
+// 4 rows at a time.
+const DISTRIBUTION_PAGE_SIZE = 4;
 
-function sizeTierLabel(t, tier) {
-  return t(`labels.sizeTier.${tier}`, { defaultValue: SIZE_TIER_LABELS[tier] || tier });
-}
+// Every row is already text-labeled by type, so the bar only carries
+// magnitude: one accent hue for every bar rather than a colour per platform.
+const DISTRIBUTION_BAR_COLOR = 'var(--info)';
 
-/** Localized replacement for useRunAnalysis.js's analysisRunTitle() - same
- *  shape ("Analysis #N: <date> <time>"), but translated and using the shared
- *  locale-aware date formatters instead of an implicit browser locale.
- *  useRunAnalysis.js isn't owned by this pass, so this stays local rather
- *  than changing that shared export. */
-function analysisRunTitle(t, locale, run) {
-  const value = run?.finished_at || run?.started_at;
-  const date = value ? new Date(value) : null;
-  if (!date || Number.isNaN(date.getTime())) return t('workspace.analysisRunFallback');
-  const formatted = `${formatDate(date, locale, { month: 'short', day: 'numeric' })} ${formatTime(date, locale)}`;
-  return t('workspace.analysisRunLabel', { number: run?.sequence_number ?? '?', date: formatted });
-}
-
-function FindingCard({ finding, onOpen, t, locale }) {
-  const competitorName = finding.competitor_display_name || finding.competitor_name;
-  const actions = Array.isArray(finding.actions) ? finding.actions : [];
-  const signals = Array.isArray(finding.signals) ? finding.signals : [];
-  const evidence = Array.isArray(finding.evidence) ? finding.evidence : [];
-
-  return (
-    <button type="button" className="cs-card" onClick={() => onOpen(finding.id)}>
-      <span className={`cs-card-spine cs-card-spine-${finding.impact_level}`} aria-hidden="true" />
-      <div className="cs-card-body">
-        <div className="cs-card-top">
-          <div className="cs-card-competitor">
-            <span className="cs-avatar" style={{ background: avatarGradient(finding.competitor_name) }} aria-hidden="true">
-              {initials(competitorName)}
-            </span>
-            <div style={{ minWidth: 0 }}>
-              <p className="cs-card-name" dir="auto">{competitorName}</p>
-              <p className="cs-card-domain" dir="auto">
-                {finding.competitor_domain || '-'}
-                {finding.size_tier ? ` · ${sizeTierLabel(t, finding.size_tier)}` : ''}
-              </p>
-            </div>
-          </div>
-          <span className={`cs-pill cs-pill-${finding.impact_level}`}>
-            {impactLabel(t, finding.impact_level)}
-          </span>
-        </div>
-
-        <h3 className="cs-card-headline" dir="auto">{finding.headline}</h3>
-
-        <div className="cs-answer">
-          <span className="cs-answer-label"><Activity size={11} /> {t('shared.whatTheyreUpTo')}</span>
-          <p className="cs-answer-text cs-answer-clamp" dir="auto">{finding.whats_up}</p>
-        </div>
-
-        <div className="cs-answer">
-          <span className="cs-answer-label"><Target size={11} /> {t('shared.howItAffectsUs')}</span>
-          <p className="cs-answer-text cs-answer-clamp" dir="auto">{finding.impact}</p>
-        </div>
-
-        {actions.length ? (
-          <div className="cs-answer">
-            <span className="cs-answer-label"><Lightbulb size={11} /> {t('shared.suggestedActions')}</span>
-            <ul className="cs-actions-preview">
-              {actions.slice(0, 2).map((item, index) => (
-                <li key={index} dir="auto">{item.action}</li>
-              ))}
-            </ul>
-            {actions.length > 2 ? (
-              <span style={{ fontSize: '0.79rem', color: 'var(--text-light)', paddingLeft: 17 }}>
-                {t('workspace.moreActions', { count: actions.length - 2 })}
-              </span>
-            ) : null}
-          </div>
-        ) : null}
-
-        {signals.length ? (
-          <div className="cs-pills">
-            {signals.slice(0, 4).map((signal) => (
-              <span key={signal} className="cs-pill cs-pill-signal" dir="auto">{signal}</span>
-            ))}
-          </div>
-        ) : null}
-
-        <div className="cs-card-foot">
-          <span>
-            {t('workspace.sourceCount', { count: finding.story_count })}
-            {evidence.length ? ` · ${t('workspace.citedCount', { count: evidence.length })}` : ''}
-            {finding.generated_at ? ` · ${formatRelativeTime(finding.generated_at, locale)}` : ''}
-          </span>
-          <span className="cs-card-foot-open">{t('workspace.fullReport')} <ChevronRight size={13} className="rtl-mirror" /></span>
-        </div>
-      </div>
-    </button>
-  );
-}
-
-function FindingRow({ finding, onOpen, t, locale }) {
-  const competitorName = finding.competitor_display_name || finding.competitor_name;
-  const evidence = Array.isArray(finding.evidence) ? finding.evidence : [];
-
-  return (
-    <button type="button" className="cs-finding-row" onClick={() => onOpen(finding.id)}>
-      <span className={`cs-pill cs-pill-${finding.impact_level}`}>
-        {impactLabel(t, finding.impact_level)}
-      </span>
-      <span className="cs-avatar cs-finding-row-avatar" style={{ background: avatarGradient(finding.competitor_name) }} aria-hidden="true">
-        {initials(competitorName)}
-      </span>
-      <span className="cs-finding-row-main">
-        <span className="cs-finding-row-name" dir="auto">{competitorName}</span>
-        <span className="cs-finding-row-headline" dir="auto">{finding.headline}</span>
-      </span>
-      <span className="cs-finding-row-meta">
-        {t('workspace.sourceCount', { count: finding.story_count })}
-        {evidence.length ? ` · ${t('workspace.citedCount', { count: evidence.length })}` : ''}
-        {finding.generated_at ? ` · ${formatRelativeTime(finding.generated_at, locale)}` : ''}
-      </span>
-      <ChevronRight size={15} className="cs-finding-row-chevron rtl-mirror" />
-    </button>
-  );
+function formatCountryList(codes, locale) {
+  const names = codes.map(countryLabel);
+  try {
+    return new Intl.ListFormat(locale, { style: 'long', type: 'conjunction' }).format(names);
+  } catch {
+    return names.join(', ');
+  }
 }
 
 function StatTile({ icon: Icon, label, value, tone }) {
   return (
-    <div className="cs-panel" style={{ padding: '15px 17px', flex: '1 1 150px', display: 'flex', flexDirection: 'column' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 7, color: 'var(--text-light)', fontSize: '0.75rem', fontWeight: 600, letterSpacing: '0.04em', textTransform: 'uppercase', minHeight: '2.2em' }}>
+    <div className="cs-panel" style={{ padding: '15px 17px', flex: '1 1 150px', marginTop: 0 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 7, color: 'var(--text-light)', fontSize: '0.75rem', fontWeight: 600, letterSpacing: '0.04em', textTransform: 'uppercase' }}>
         <Icon size={13} style={{ flexShrink: 0 }} /> {label}
       </div>
       <div style={{ fontSize: '1.5rem', fontWeight: 680, marginTop: 6, color: tone || 'var(--text-dark)', letterSpacing: '-0.02em' }}>
@@ -177,67 +65,173 @@ function StatTile({ icon: Icon, label, value, tone }) {
   );
 }
 
+/** Bar-per-source-type distribution, ranked by count, paged 4 at a time. */
+function SourceDistributionChart({ rows, page, totalPages, onPageChange }) {
+  const { t, i18n } = useTranslation('competitors');
+  const locale = i18n.language;
+  const max = Math.max(1, ...rows.map((row) => row.count));
+  const paged = rows.slice((page - 1) * DISTRIBUTION_PAGE_SIZE, page * DISTRIBUTION_PAGE_SIZE);
+
+  return (
+    <div className="cs-panel" style={{ marginBottom: 20 }}>
+      <h2 className="cs-panel-title"><BarChart3 size={16} /> {t('workspace.distribution.title')}</h2>
+      <p className="cs-panel-hint">{t('workspace.distribution.hint')}</p>
+
+      {rows.length ? (
+        <>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 14 }}>
+            {paged.map((row) => (
+              <div key={row.platform} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <span style={{ width: 128, flexShrink: 0, fontSize: '0.8rem', color: 'var(--text-dark)', fontWeight: 560 }}>
+                  {row.label}
+                </span>
+                <div style={{ flex: 1, height: 16, borderRadius: 8, background: 'var(--paper-sunken)', overflow: 'hidden' }}>
+                  <div
+                    style={{
+                      height: '100%',
+                      width: `${(row.count / max) * 100}%`,
+                      minWidth: row.count ? 4 : 0,
+                      borderRadius: 8,
+                      background: DISTRIBUTION_BAR_COLOR,
+                      transition: 'width 0.2s ease',
+                    }}
+                  />
+                </div>
+                <span style={{ width: 28, flexShrink: 0, textAlign: 'end', fontSize: '0.82rem', fontWeight: 650, color: 'var(--text-dark)' }}>
+                  {formatNumber(row.count, locale)}
+                </span>
+              </div>
+            ))}
+          </div>
+
+          <Pager t={t} locale={locale} style={{ marginTop: 14 }}
+            info={t('workspace.distribution.typeCount', { count: rows.length })}
+            page={page} totalPages={totalPages} onPageChange={onPageChange} />
+        </>
+      ) : (
+        <p className="cs-panel-hint" style={{ marginTop: 12, marginBottom: 0 }}>
+          {t('workspace.distribution.empty')}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** How well the business fits the culture(s) it targets. The generated result
+ *  is the longest block on the page, so it starts collapsed and opens on
+ *  request, or by itself right after a fresh run completes. */
+function CulturalAnalysisPanel({ analysis, targetCountries, onRun, running, canRun, error }) {
+  const { t, i18n } = useTranslation('competitors');
+  const hasResult = analysis && analysis.status === 'success';
+  const [collapsed, setCollapsed] = useState(true);
+  const wasRunning = useRef(running);
+  useEffect(() => {
+    if (wasRunning.current && !running) setCollapsed(false);
+    wasRunning.current = running;
+  }, [running]);
+
+  return (
+    <div className="cs-panel" style={{ marginBottom: 20 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+        <div>
+          <h2 className="cs-panel-title" style={{ marginBottom: 4 }}>
+            <Users size={16} /> {t('workspace.cultural.title')}
+          </h2>
+          <p className="cs-panel-hint" style={{ marginBottom: 0 }}>
+            {t('workspace.cultural.targeting', { countries: formatCountryList(targetCountries, i18n.language) })}
+          </p>
+        </div>
+        <div style={{ display: 'flex', gap: 8 }}>
+          {!running && hasResult ? (
+            <button
+              type="button"
+              className="cs-btn"
+              onClick={() => setCollapsed((value) => !value)}
+              aria-expanded={!collapsed}
+            >
+              {collapsed ? <ChevronDown size={15} /> : <ChevronUp size={15} />}
+              {collapsed ? t('workspace.cultural.showDetails') : t('workspace.cultural.hideDetails')}
+            </button>
+          ) : null}
+          {canRun ? (
+            <button type="button" className="cs-btn" onClick={onRun} disabled={running}>
+              {running ? <span className="cs-spinner" /> : <Sparkles size={15} />}
+              {running
+                ? t('workspace.cultural.analyzing')
+                : hasResult ? t('workspace.cultural.rerun') : t('workspace.cultural.run')}
+            </button>
+          ) : null}
+        </div>
+      </div>
+
+      {!running && hasResult && !collapsed ? (
+        <div style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 16 }}>
+          {generatedLanguageNeedsRefresh(analysis, i18n.language) ? (
+            <div className="cs-alert cs-alert-warn" role="status">
+              {t('workspace.cultural.languageMismatch')}
+            </div>
+          ) : null}
+          <div className="cs-field" style={{ marginBottom: 0 }}>
+            <label className="cs-label">{t('workspace.cultural.summary')}</label>
+            <p style={{ margin: 0, fontSize: '0.88rem', lineHeight: 1.55 }} dir={generatedTextDirection(analysis.generated_language)}>{analysis.summary}</p>
+          </div>
+          {[
+            ['successFactors', analysis.success_factors],
+            ['benefits', analysis.benefits],
+            ['challenges', analysis.challenges],
+            ['insights', analysis.insights],
+          ].map(([labelKey, items]) => (
+            Array.isArray(items) && items.length ? (
+              <div key={labelKey} className="cs-field" style={{ marginBottom: 0 }}>
+                <label className="cs-label">{t(`workspace.cultural.${labelKey}`)}</label>
+                <ul style={{ margin: 0, paddingInlineStart: 20, fontSize: '0.86rem', lineHeight: 1.6 }}>
+                  {items.map((item, index) => <li key={index} dir={generatedTextDirection(analysis.generated_language)}>{item}</li>)}
+                </ul>
+              </div>
+            ) : null
+          ))}
+        </div>
+      ) : null}
+
+      {!running && (error || (analysis && analysis.status !== 'success')) ? (
+        <div className="cs-alert cs-alert-error" style={{ marginTop: 12, marginBottom: 0 }}>
+          <AlertTriangle size={16} style={{ flexShrink: 0, marginTop: 1 }} />
+          <span dir="auto">{error || analysis.error || t('workspace.cultural.failed')}</span>
+        </div>
+      ) : null}
+
+      {!running && !analysis && !error ? (
+        <p className="cs-panel-hint" style={{ marginTop: 12, marginBottom: 0 }}>
+          {t('workspace.cultural.notYet')}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+
 export default function CompetitorWorkspace() {
   const { t, i18n } = useTranslation('competitors');
   const { t: tErrors } = useTranslation('errors');
   const locale = i18n.language;
-  // The findings' own output-language choice - deliberately separate state
-  // from the interface locale, same reasoning as VariationFromLastRun's
-  // narrativeLocale. Defaults to whatever the interface locale is at mount,
-  // but doesn't silently follow it afterwards.
-  const [reportLocale, setReportLocale] = useState(
-    () => (isSupportedLocale(i18n.language) ? i18n.language : DEFAULT_LOCALE),
-  );
   const { studyId } = useParams();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { hasPermission } = useAuth();
   const canManage = hasPermission('competitors.manage');
-
-  const IMPACT_FILTERS = [
-    { key: '', label: t('workspace.impactFilters.all') },
-    { key: 'high', label: t('workspace.impactFilters.high') },
-    { key: 'medium', label: t('workspace.impactFilters.medium') },
-    { key: 'low', label: t('workspace.impactFilters.low') },
-  ];
-
-  const VIEW_MODES = [
-    { value: 'card', label: t('shared.viewModes.card'), icon: LayoutGrid },
-    { value: 'list', label: t('shared.viewModes.list'), icon: List },
-  ];
+  const canAnalyze = hasPermission('competitors.analyze');
 
   const [study, setStudy] = useState(null);
   const [profile, setProfile] = useState(null);
   const [competitors, setCompetitors] = useState([]);
-  // Phase 05 online workflow: GET /studies/{id}'s `online` flags and saved
-  // cultural analysis, read by CompetitorOnlinePanel.
-  const [onlineStatus, setOnlineStatus] = useState(null);
   const [culturalAnalysis, setCulturalAnalysis] = useState(null);
-  const [findings, setFindings] = useState([]);
+  const [runningCultural, setRunningCultural] = useState(false);
+  const [culturalError, setCulturalError] = useState('');
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [distributionPage, setDistributionPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [notice, setNotice] = useState(null);
-  const [impact, setImpact] = useState('');
-  const [searchInput, setSearchInput] = useState('');
-  const [search, setSearch] = useState('');
-  const [dateFrom, setDateFrom] = useState('');
-  const [dateTo, setDateTo] = useState('');
-  // Filters the reports list by which analysis run generated the evidence -
-  // separate from the scope picker in the run-analysis modal, which picks
-  // what a *new* analysis run should read. Not defaulted to the latest run:
-  // unlike starting a fresh analysis, opening the reports list should show
-  // everything already on file until the user asks to narrow it.
-  const [findingsRunId, setFindingsRunId] = useState(null);
-  const [findingsLoading, setFindingsLoading] = useState(false);
-  const [findingsError, setFindingsError] = useState('');
-  const [exportingRunReport, setExportingRunReport] = useState(false);
-  const [exportRunReportError, setExportRunReportError] = useState('');
-  const [viewMode, setViewMode] = useState(() => {
-    try {
-      return window.localStorage.getItem('competitors-view-mode') === 'list' ? 'list' : 'card';
-    } catch {
-      return 'card';
-    }
-  });
 
   // Fetch inside the effect with a cancel guard, so switching studies mid-request
   // cannot resolve into the newly-selected study's state.
@@ -249,12 +243,11 @@ export default function CompetitorWorkspace() {
       try {
         const [detail, competitorList] = await Promise.all([
           getStudy(studyId),
-          listCompetitors(studyId),
+          listCompetitors(studyId, { includeAccounts: true }),
         ]);
         if (cancelled) return;
         setStudy(detail.study);
         setProfile(detail.profile);
-        setOnlineStatus(detail.online || null);
         setCulturalAnalysis(detail.cultural_analysis || null);
         setCompetitors(competitorList.competitors || []);
       } catch (caught) {
@@ -269,125 +262,79 @@ export default function CompetitorWorkspace() {
     // Refetch on a language switch: the study's display_name is translated.
   }, [studyId, i18n.language]);
 
-  // Debounce the free-text search the same way ArticlesPage does, so every
-  // keystroke doesn't fire its own request.
-  useEffect(() => {
-    const timer = setTimeout(() => setSearch(searchInput.trim()), 250);
-    return () => clearTimeout(timer);
-  }, [searchInput]);
-
-  // Findings are fetched separately from the study/competitors load above so
-  // that changing a filter never has to re-fetch all of those too.
-  useEffect(() => {
-    if (!studyId) return undefined;
-    let cancelled = false;
-    (async () => {
-      setFindingsLoading(true);
-      setFindingsError('');
-      try {
-        const result = await listFindings(studyId, {
-          impact: impact || undefined,
-          search: search || undefined,
-          // Mutually exclusive on the server too: a specific run already
-          // names a fixed set of evidence, so a date box layered on top
-          // would just silently narrow it further.
-          date_from: findingsRunId ? undefined : (dateFrom || undefined),
-          date_to: findingsRunId ? undefined : (dateTo || undefined),
-          analysis_run_id: findingsRunId || undefined,
-          locale: reportLocale,
-        });
-        if (!cancelled) setFindings(result.findings || []);
-      } catch (caught) {
-        if (!cancelled) setFindingsError(caught.message);
-      } finally {
-        if (!cancelled) setFindingsLoading(false);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [studyId, impact, search, dateFrom, dateTo, findingsRunId, reportLocale]);
-
-  const hasFindingFilters = Boolean(impact || search || dateFrom || dateTo || findingsRunId);
-
-  const clearFindingFilters = () => {
-    setImpact('');
-    setSearchInput('');
-    setSearch('');
-    setDateFrom('');
-    setDateTo('');
-    setFindingsRunId(null);
-  };
-
-  const handleExportRunReport = async () => {
-    if (!findingsRunId || exportingRunReport) return;
-    setExportingRunReport(true);
-    setExportRunReportError('');
-    try {
-      const blob = await exportAnalysisRunReportPdf(studyId, findingsRunId);
-      const objectUrl = URL.createObjectURL(blob);
-      const anchor = document.createElement('a');
-      anchor.href = objectUrl;
-      anchor.download = `competitor-analysis-${findingsRunId}-consolidated.pdf`;
-      document.body.appendChild(anchor);
-      anchor.click();
-      anchor.remove();
-      URL.revokeObjectURL(objectUrl);
-    } catch (caught) {
-      setExportRunReportError(caught.message);
-    } finally {
-      setExportingRunReport(false);
-    }
-  };
-
-  const changeViewMode = (mode) => {
-    setViewMode(mode);
-    try {
-      window.localStorage.setItem('competitors-view-mode', mode);
-    } catch {
-      // ignore - persistence is a nicety, not a requirement
-    }
-  };
-
   const run = useRunAnalysis(studyId, {
-    onSuccess: (result) => {
-      setFindings(result.findings || []);
-      const validation = result.validation || {};
-      setNotice({
-        generated: result.generated,
-        scanned: validation.scanned || 0,
-        // From the run, not the picker: reports how many documents this run
-        // actually read, which stays right even if the scope choice is
-        // changed afterwards.
-        documentCount: validation.document_ids?.length || null,
-        skipped: result.skipped || [],
-        reasons: validation.rejection_reasons || {},
-      });
-      clearFindingFilters();
-    },
+    onSuccess: (result) => navigate(`/competitors/${studyId}/reports`, { state: { notice: runNotice(result) } }),
     // A run's stored error is a coded message (lib/storedMessage.js).
     onError: (message) => setError(formatStoredMessage(tErrors, message, { language: i18n.language })),
   });
 
-  const stats = useMemo(() => {
-    const tracked = competitors.filter((item) => item.status === 'tracked');
-    const highImpact = findings.filter((item) => item.impact_level === 'high').length;
-    return { tracked: tracked.length, highImpact };
-  }, [competitors, findings]);
+  const handleDeleteStudy = async () => {
+    setDeleting(true);
+    try {
+      await deleteStudy(studyId);
+      navigate('/competitors');
+    } catch (caught) {
+      setError(caught.message || t('workspace.deleteFailed'));
+      setDeleting(false);
+      setDeleteOpen(false);
+    }
+  };
+
+  const rerunCultural = async () => {
+    setCulturalError('');
+    setRunningCultural(true);
+    try {
+      const result = await runCulturalAnalysis(studyId);
+      setCulturalAnalysis(result.cultural_analysis);
+    } catch (caught) {
+      setCulturalError(caught.message || t('workspace.cultural.failed'));
+    } finally {
+      setRunningCultural(false);
+    }
+  };
+
+  const stats = useMemo(() => ({
+    tracked: competitors.filter((item) => item.status === 'tracked').length,
+    pendingChannels: competitors.reduce((sum, item) => sum + (item.pending_account_count || 0), 0),
+    reports: competitors.reduce((sum, item) => sum + (item.finding_count || 0), 0),
+  }), [competitors]);
+
+  // Every competitor carries its `accounts` (listCompetitors includeAccounts),
+  // so every source across the study is already here.
+  const allSources = useMemo(() => flattenSources(competitors), [competitors]);
+  const sourceTypeCounts = useMemo(() => countSourceTypes(allSources, t, locale), [allSources, t, locale]);
+
+  const distributionTotalPages = Math.max(1, Math.ceil(sourceTypeCounts.length / DISTRIBUTION_PAGE_SIZE));
+  const distributionSafePage = Math.min(distributionPage, distributionTotalPages);
+  const targetCountries = Array.isArray(profile?.target_countries) ? profile.target_countries : [];
+
+  // The reports used to be a tab here; keep `?tab=reports` links working.
+  if (searchParams.get('tab') === 'reports') {
+    return <Navigate to={`/competitors/${studyId}/reports`} replace />;
+  }
 
   if (loading) {
     return (
       <div className="cs-page">
         <div className="cs-skeleton" style={{ height: 34, width: 280, marginBottom: 12 }} />
         <div className="cs-skeleton" style={{ height: 18, width: 460, marginBottom: 28 }} />
-        <div className="cs-card-grid">
-          {[0, 1, 2].map((key) => (
-            <div key={key} className="cs-skeleton" style={{ height: 300 }} />
+        <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
+          {[0, 1, 2, 3].map((key) => (
+            <div key={key} className="cs-skeleton" style={{ height: 80, flex: '1 1 150px' }} />
           ))}
         </div>
       </div>
     );
   }
+
+  const navItems = [
+    { to: `/competitors/${studyId}/reports`, icon: FileText, label: t('studyNav.reports') },
+    { to: `/competitors/${studyId}/manage`, icon: Layers, label: t('studyNav.competitors') },
+    ...(canManage ? [
+      { to: `/competitors/${studyId}/documents`, icon: Upload, label: t('studyNav.documents') },
+      { to: `/competitors/${studyId}/edit`, icon: Pencil, label: t('studyNav.edit') },
+    ] : []),
+  ];
 
   return (
     <div className="cs-page">
@@ -399,30 +346,24 @@ export default function CompetitorWorkspace() {
           <h1 dir="auto">{(study?.display_name || study?.name) || t('shared.competitorStudyFallback')}</h1>
           <p>
             {profile?.name ? (
-              <>
-                {t('workspace.measuredAgainstPrefix')} <strong dir="auto">{profile.name}</strong>
-                {profile.market ? t('workspace.inMarket', { market: profile.market }) : ''}
-                {t('workspace.measuredAgainstSuffix')}
-              </>
+              <Trans
+                t={t}
+                i18nKey={profile.market ? 'workspace.trackedAgainstInMarket' : 'workspace.trackedAgainst'}
+                values={{ name: profile.name, market: profile.market }}
+                components={{ strong: <strong dir="auto" /> }}
+              />
             ) : (
-              t('workspace.noProfileHint')
+              t('workspace.noProfile')
             )}
           </p>
         </div>
         <div className="cs-head-actions">
           <RunAnalysisButton run={run} label={t('runAnalysis.runAnalysisLabel')} />
-          <Link to={`/competitors/${studyId}/manage`} className="cs-btn">
-            <Layers size={15} /> {t('workspace.competitorCount', { count: competitors.length })}
-          </Link>
           {canManage ? (
-            <Link to={`/competitors/${studyId}/documents`} className="cs-btn">
-              <Upload size={15} /> {t('workspace.addDocuments')}
-            </Link>
-          ) : null}
-          {canManage ? (
-            <Link to={`/competitors/${studyId}/edit`} className="cs-btn">
-              <Pencil size={15} /> {t('shared.fullEdit')}
-            </Link>
+            <button type="button" className="cs-btn" onClick={() => setDeleteOpen(true)}
+              style={{ color: 'var(--negative)' }}>
+              <Trash2 size={15} /> {t('workspace.deleteStudy')}
+            </button>
           ) : null}
         </div>
       </div>
@@ -435,231 +376,71 @@ export default function CompetitorWorkspace() {
         </div>
       ) : null}
 
-      {exportRunReportError ? (
-        <div className="cs-alert cs-alert-error">
-          <AlertTriangle size={16} style={{ flexShrink: 0, marginTop: 1 }} /> <span dir="auto">{exportRunReportError}</span>
-        </div>
-      ) : null}
+      <nav className="cs-study-nav" aria-label={t('studyNav.label')}>
+        {navItems.map((item) => {
+          const Icon = item.icon;
+          return (
+            <Link key={item.to} to={item.to} className="cs-btn">
+              <Icon size={15} /> {item.label}
+            </Link>
+          );
+        })}
+      </nav>
 
-      {findingsError ? (
-        <div className="cs-alert cs-alert-error">
-          <AlertTriangle size={16} style={{ flexShrink: 0, marginTop: 1 }} /> <span dir="auto">{findingsError}</span>
-        </div>
-      ) : null}
-
-      {notice ? (
-        <div className="cs-alert cs-alert-info">
-          <Check size={16} style={{ flexShrink: 0, marginTop: 1 }} />
+      {stats.pendingChannels > 0 ? (
+        <div className="cs-alert cs-alert-warn">
+          <ShieldCheck size={16} style={{ flexShrink: 0, marginTop: 1 }} />
           <span>
-            {t('workspace.notice.reportsGenerated', { count: notice.generated })}{' '}
-            {t('workspace.notice.fromArticles', { count: notice.scanned })}
-            {notice.documentCount ? ` ${t('workspace.notice.acrossDocuments', { count: notice.documentCount })}` : ''}.
-            {Object.keys(notice.reasons || {}).length ? (
-              <>
-                {' '}{t('workspace.notice.filteredOutPrefix')}{' '}
-                {rejectionReasonsList(t, Object.entries(notice.reasons).map(([reason, count]) => ({ reason, count })))}
-                .
-              </>
-            ) : null}
-            {notice.skipped?.length ? (
-              <> {t('workspace.notice.skipped', { count: notice.skipped.length })} —{' '}
-                {notice.skipped.map((item) => `${item.display_name || item.name}: ${skipReasonText(t, item)}`).join(' ')}</>
-            ) : null}
+            {t('workspace.pendingChannels', { count: stats.pendingChannels })}{' '}
+            <Link to={`/competitors/${studyId}/manage`} style={{ fontWeight: 700 }}>
+              {t('workspace.reviewThem')}
+            </Link>
           </span>
         </div>
       ) : null}
 
       <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginBottom: 20 }}>
-        <StatTile icon={Radar} label={t('workspace.stats.tracked')} value={stats.tracked} />
-        <StatTile icon={BarChart3} label={t('workspace.stats.reports')} value={findings.length} />
-        <StatTile icon={TrendingUp} label={t('workspace.stats.highImpact')} value={stats.highImpact}
-          tone={stats.highImpact ? '#b91c1c' : undefined} />
+        <StatTile icon={Radar} label={t('workspace.stats.tracked')} value={formatNumber(stats.tracked, locale)} />
+        <StatTile icon={Link2} label={t('workspace.stats.sources')} value={formatNumber(allSources.length, locale)} />
+        <StatTile icon={FileText} label={t('workspace.stats.reports')} value={formatNumber(stats.reports, locale)} />
         <StatTile icon={CalendarClock} label={t('workspace.stats.lastRun')}
           value={study?.last_run_at ? formatRelativeTime(study.last_run_at, locale) : t('workspace.stats.never')} />
       </div>
 
-      {study ? (
-        <CompetitorOnlinePanel studyId={studyId} online={onlineStatus} profile={profile}
-          culturalAnalysis={culturalAnalysis} competitors={competitors}
-          onCompetitorsChanged={() => {
-            listCompetitors(studyId).then((result) => setCompetitors(result.competitors || [])).catch(() => {});
-          }} />
+      {targetCountries.length ? (
+        <CulturalAnalysisPanel
+          analysis={culturalAnalysis}
+          targetCountries={targetCountries}
+          onRun={rerunCultural}
+          running={runningCultural}
+          canRun={canAnalyze}
+          error={culturalError}
+        />
       ) : null}
 
-      {(findings.length > 0 || hasFindingFilters) ? (
-        <>
-          <div className="cs-panel cs-findings-toolbar">
-            <label className="cs-search-field">
-              <Search size={16} />
-              <input
-                type="text"
-                value={searchInput}
-                onChange={(event) => setSearchInput(event.target.value)}
-                placeholder={t('workspace.searchPlaceholder')}
-              />
-            </label>
-
-            <select className="cs-select" value={impact} onChange={(event) => setImpact(event.target.value)}
-              aria-label={t('workspace.filterByImpactAria')}>
-              {IMPACT_FILTERS.map((option) => (
-                <option key={option.key} value={option.key}>{option.label}</option>
-              ))}
-            </select>
-
-            <div className="filter-tabs-shell" style={{ margin: 0 }}>
-              <div className="filter-tab-buttons filter-mode-toggle" role="tablist" aria-label={t('workspace.filterReportsByAria')}>
-                <button type="button" role="tab" aria-selected={!findingsRunId}
-                  className={`source-type-tab ${!findingsRunId ? 'active' : ''}`}
-                  onClick={() => setFindingsRunId(null)}>
-                  {t('workspace.dateRangeTab')}
-                </button>
-                {run.analysisRuns.length > 0 ? (
-                  <button type="button" role="tab" aria-selected={!!findingsRunId}
-                    className={`source-type-tab ${findingsRunId ? 'active' : ''}`}
-                    onClick={() => setFindingsRunId(findingsRunId || run.analysisRuns[0].id)}>
-                    {t('workspace.analysisRunTab')}
-                  </button>
-                ) : null}
-              </div>
-            </div>
-
-            {findingsRunId ? (
-              run.analysisRuns.length > 3 ? (
-                <select className="cs-select filter-run-select" value={findingsRunId}
-                  onChange={(event) => setFindingsRunId(event.target.value)}
-                  aria-label={t('workspace.filterByAnalysisRunAria')}>
-                  {run.analysisRuns.map((analysisRun) => (
-                    <option key={analysisRun.id} value={analysisRun.id}>{analysisRunTitle(t, locale, analysisRun)}</option>
-                  ))}
-                </select>
-              ) : (
-                <div className="filter-tab-buttons scrollable" role="tablist" aria-label={t('workspace.filterByAnalysisRunAria')}>
-                  {run.analysisRuns.map((analysisRun, index) => (
-                    <span key={analysisRun.id} className="filter-tab-run-item">
-                      {index > 0 ? <ChevronRight size={14} className="filter-tab-arrow rtl-mirror" aria-hidden="true" /> : null}
-                      <button type="button" role="tab" aria-selected={findingsRunId === analysisRun.id}
-                        className={`source-type-tab ${findingsRunId === analysisRun.id ? 'active' : ''}`}
-                        onClick={() => setFindingsRunId(analysisRun.id)}>
-                        {analysisRunTitle(t, locale, analysisRun)}
-                      </button>
-                    </span>
-                  ))}
-                </div>
-              )
-            ) : (
-              <div className="cs-date-range">
-                <input type="date" className="cs-input" value={dateFrom}
-                  onChange={(event) => setDateFrom(event.target.value)} aria-label={t('workspace.fromDateAria')} />
-                <span>{t('shared.to')}</span>
-                <input type="date" className="cs-input" value={dateTo}
-                  onChange={(event) => setDateTo(event.target.value)} aria-label={t('workspace.toDateAria')} />
-              </div>
-            )}
-
-            {findingsRunId ? (
-              <button type="button" className="cs-btn cs-btn-sm" onClick={handleExportRunReport}
-                disabled={exportingRunReport} aria-busy={exportingRunReport}
-                title={t('workspace.exportRunReport.title')}>
-                <Download size={13} className={exportingRunReport ? 'spin' : ''} />
-                {exportingRunReport ? t('workspace.exportRunReport.preparing') : t('workspace.exportRunReport.button')}
-              </button>
-            ) : null}
-
-            {hasFindingFilters ? (
-              <button type="button" className="cs-btn cs-btn-sm" onClick={clearFindingFilters}>
-                <X size={13} /> {t('shared.clearFilters')}
-              </button>
-            ) : null}
-
-            <div className="cs-view-tabs" role="tablist" aria-label={t('workspace.switchReportViewAria')}>
-              {VIEW_MODES.map((mode) => {
-                const Icon = mode.icon;
-                const isActive = viewMode === mode.value;
-                return (
-                  <button key={mode.value} type="button" role="tab" aria-selected={isActive}
-                    className={`cs-view-tab${isActive ? ' active' : ''}`} onClick={() => changeViewMode(mode.value)}>
-                    <Icon size={14} /> {mode.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div
-              className="language-switcher"
-              role="group"
-              aria-label={t('outputLanguage.label')}
-              title={findingsLoading ? t('outputLanguage.translating') : t('outputLanguage.hint')}
-              aria-busy={findingsLoading}
-            >
-              <Languages size={14} aria-hidden="true" className={`language-switcher-icon${findingsLoading ? ' spin' : ''}`} />
-              {SUPPORTED_LOCALES.map((code) => (
-                <button
-                  key={code}
-                  type="button"
-                  lang={code}
-                  dir={isRtlLocale(code) ? 'rtl' : 'ltr'}
-                  className={`language-switcher-option${code === reportLocale ? ' is-active' : ''}`}
-                  aria-pressed={code === reportLocale}
-                  disabled={findingsLoading}
-                  onClick={() => setReportLocale(code)}
-                >
-                  {LOCALE_NATIVE_NAMES[code]}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div style={{ opacity: findingsLoading ? 0.6 : 1, transition: 'opacity 0.15s ease' }}>
-            {findings.length ? (
-              viewMode === 'list' ? (
-                <div className="cs-finding-list">
-                  {findings.map((finding) => (
-                    <FindingRow key={finding.id} finding={finding} t={t} locale={locale}
-                      onOpen={(id) => navigate(`/competitors/${studyId}/reports/${id}`, { state: { reportLocale } })} />
-                  ))}
-                </div>
-              ) : (
-                <div className="cs-card-grid">
-                  {findings.map((finding) => (
-                    <FindingCard key={finding.id} finding={finding} t={t} locale={locale}
-                      onOpen={(id) => navigate(`/competitors/${studyId}/reports/${id}`, { state: { reportLocale } })} />
-                  ))}
-                </div>
-              )
-            ) : (
-              <div className="cs-empty">
-                <div className="cs-empty-icon"><Search size={20} /></div>
-                <h3>{t('workspace.noMatchTitle')}</h3>
-                <p>{t('workspace.noMatchBody')}</p>
-                <button type="button" className="cs-btn" onClick={clearFindingFilters}>
-                  <X size={15} /> {t('shared.clearFilters')}
-                </button>
-              </div>
-            )}
-          </div>
-        </>
-      ) : (
-        <div className="cs-empty">
-          <div className="cs-empty-icon"><Sparkles size={20} /></div>
-          <h3>{t('workspace.emptyTitle')}</h3>
-          <p>
-            {stats.tracked
-              ? t('workspace.emptyTrackedBody')
-              : t('workspace.emptyNoCompetitorsBody')}
-          </p>
-          <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
-            {stats.tracked ? (
-              <RunAnalysisButton run={run} label={t('runAnalysis.runAnalysisLabel')} />
-            ) : (
-              <Link to={`/competitors/${studyId}/manage`} className="cs-btn cs-btn-primary">
-                <Layers size={15} /> {t('workspace.goToCompetitors')}
-              </Link>
-            )}
-          </div>
-        </div>
-      )}
+      <SourceDistributionChart
+        rows={sourceTypeCounts}
+        page={distributionSafePage}
+        totalPages={distributionTotalPages}
+        onPageChange={setDistributionPage}
+      />
 
       <RunAnalysisChoiceModal run={run} lastRunAt={study?.last_run_at} />
+
+      <ConfirmModal
+        open={deleteOpen}
+        title={t('workspace.deleteConfirm.title', { name: study?.display_name || study?.name || '' })}
+        message={t('workspace.deleteConfirm.message')}
+        confirmLabel={deleting ? t('editPage.deletingEllipsis') : t('workspace.deleteConfirm.confirm')}
+        cancelLabel={t('workspace.deleteConfirm.cancel')}
+        confirmButtonStyle={{
+          background: 'linear-gradient(135deg, #be123c, #e03131)',
+          boxShadow: '0 4px 15px rgba(255, 71, 87, 0.28)',
+        }}
+        busy={deleting}
+        onClose={() => setDeleteOpen(false)}
+        onConfirm={handleDeleteStudy}
+      />
     </div>
   );
 }
