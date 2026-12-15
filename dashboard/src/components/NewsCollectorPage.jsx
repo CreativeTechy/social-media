@@ -9,18 +9,13 @@ import {
   saveNewsCollectorSettings,
 } from '../api/newsCollectorApi.js';
 import { formatDate, formatDateTime, formatNumber } from '../lib/i18nFormat.js';
+import { resolveNewsCollectorProjectId } from '../lib/newsCollectorProject.js';
+import NewsCollectorHeader from './NewsCollectorHeader.jsx';
 import '../styles/Collection.css';
+import '../styles/NewsCollector.css';
 
 const PAGE_SIZE = 20;
 const POLL_MS = 5000;
-
-function resolveProjectId(searchParams, projectId, projects) {
-  const fromUrl = Number(searchParams.get('project_id'));
-  if (Number.isFinite(fromUrl) && fromUrl > 0) return fromUrl;
-  const fromProp = Number(projectId?.id ?? projectId);
-  if (Number.isFinite(fromProp) && fromProp > 0) return fromProp;
-  return projects[0]?.id ?? null;
-}
 
 function StatusBadge({ status }) {
   const { t } = useTranslation('newsCollector');
@@ -430,13 +425,15 @@ function HistoryCard({ projectId, onOpen }) {
 /**
  * The AI News Collector for one project: its briefing history, one
  * briefing's detail (`?briefing=<id>`) and the project's settings. Briefings
- * are written inside collection runs; this page never starts one.
+ * are written inside collection runs; this page never starts one. The day
+ * view and the workflow & prompts page are its sibling tabs
+ * (NewsCollectorHeader).
  */
 export default function NewsCollectorPage({ projectId = null, projects = [] }) {
   const { t } = useTranslation('newsCollector');
   const { hasPermission } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
-  const selectedId = resolveProjectId(searchParams, projectId, projects);
+  const selectedId = resolveNewsCollectorProjectId(searchParams, projectId, projects);
   const briefingId = searchParams.get('briefing');
   const canEdit = hasPermission('projects.update');
 
@@ -449,24 +446,11 @@ export default function NewsCollectorPage({ projectId = null, projects = [] }) {
 
   return (
     <section className="collection-page" aria-labelledby="news-collector-title">
-      <header className="collection-header">
-        <div>
-          <h1 id="news-collector-title">{t('title')}</h1>
-          <p className="collection-subtitle">{t('subtitle')}</p>
-        </div>
-        <label className="collection-project">
-          <span>{t('project')}</span>
-          <select
-            value={selectedId ?? ''}
-            onChange={(e) => setSearchParams({ project_id: e.target.value })}
-            aria-label={t('project')}
-          >
-            {projects.map((project) => (
-              <option key={project.id} value={project.id}>{project.name}</option>
-            ))}
-          </select>
-        </label>
-      </header>
+      <NewsCollectorHeader
+        projects={projects}
+        selectedId={selectedId}
+        onProjectChange={(id) => setSearchParams({ project_id: String(id) })}
+      />
 
       {briefingId ? (
         <BriefingDetail key={briefingId} briefingId={briefingId} onBack={closeBriefing} />

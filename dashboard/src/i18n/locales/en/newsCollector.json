@@ -68,6 +68,8 @@
     "budget_exhausted": "Model call budget used up",
     "partially_saved": "Only part of the briefing was saved",
     "nothing_found": "No news found for that day",
+    "llm_unusable": "The model could not be used",
+    "step_errors": "Some steps failed",
     "search_failed": "Every search failed",
     "save_failed": "Saving failed",
     "recent_success": "A recent briefing was reused",
@@ -126,6 +128,242 @@
     "invalid_count": "The article count is out of range.",
     "invalid_timezone": "That time zone isn't recognized.",
     "invalid_date": "That day is in the future or too far back.",
-    "invalid_topics": "The topics aren't in a valid shape."
+    "invalid_topics": "The topics aren't in a valid shape.",
+    "invalid_format": "That export format isn't supported.",
+    "workflow": "Couldn't load the News Collector workflow."
+  },
+  "tabs": {
+    "label": "AI News Collector pages",
+    "runs": "Briefings & settings",
+    "day": "Daily news",
+    "workflow": "Workflow & prompts"
+  },
+  "day": {
+    "controls": "Day and language",
+    "date": "Day",
+    "previous": "Previous day",
+    "next": "Next day",
+    "language": "Language",
+    "recent": "Days with a briefing:",
+    "title": "{{date}} · {{language}}",
+    "copy": "Copy JSON",
+    "download": "Download JSON",
+    "copied_one": "Copied {{formatted}} item as JSON.",
+    "copied_other": "Copied {{formatted}} items as JSON.",
+    "copyFailed": "Couldn't copy to the clipboard.",
+    "exportFailed": "Couldn't export the briefing.",
+    "fromBriefing_one": "{{formatted}} article saved by the briefing started {{started}}.",
+    "fromBriefing_other": "{{formatted}} articles saved by the briefing started {{started}}.",
+    "openBriefing": "Open the briefing",
+    "empty": "No briefing saved articles for this day and language.",
+    "emptyHint": "Briefings are written inside collection runs that include the AI News Collector. Start one from Runs.",
+    "rank": "Rank {{rank}}",
+    "discovered": "AI discovery",
+    "searched": "Search"
+  },
+  "workflow": {
+    "stats": {
+      "model": "AI model",
+      "budget": "AI call budget per run",
+      "budgetHint_one": "{{formatted}} call at a time",
+      "budgetHint_other": "{{formatted}} calls at a time",
+      "language": "Output language",
+      "count": "Items requested",
+      "countHint": "News and indicators together"
+    },
+    "workerSource": {
+      "deepseek": "App-wide provider: DeepSeek",
+      "openai": "App-wide provider: OpenAI",
+      "news_collector": "Collector's own model endpoint",
+      "ollama": "App-wide provider: Ollama"
+    },
+    "flowTitle": "How a run works",
+    "flowCaption": "Every step of one AI News Collector briefing, in order, for the selected project and this server's settings. A briefing is a step of a collection run.",
+    "legendNote": "The AI model only chooses among results and writes text. Every search, fetch, date check and link comes from the app's own code.",
+    "flowFootnote": "A briefing that reaches its AI call budget, or whose model fails in a way every later call would repeat (a bad key, a wrong endpoint, the model server down), stops early and saves what it has already written.",
+    "stageOff": "Off for this project",
+    "runsOn": {
+      "code": "App code",
+      "embedding": "Local embeddings",
+      "llm": "AI model",
+      "web": "+ web model ({{provider}})"
+    },
+    "stages": {
+      "indicators": {
+        "title": "Indicators",
+        "description": "Gold, Brent and WTI daily closes come from Yahoo Finance. Fuel prices and exchange rates are read from fetched pages by the AI model, which quotes the passage each figure appears in. Indicators count toward the requested total, so news only fills the rest.",
+        "guard": "A figure is kept only if its quoted passage appears word for word in the page and contains the number, the model marked it as current, it falls in the template's plausible range, and it is dated within the lookback window. The written text must repeat every figure unchanged."
+      },
+      "plan": {
+        "title": "Plan searches",
+        "description": "Each topic starts from its own seed searches in English and Arabic. The AI model may add a few more for the target day.",
+        "guard": "If the model's answer is unusable, the seed searches are used on their own, so planning can never fail a run."
+      },
+      "retrieve": {
+        "title": "Search",
+        "description": "The app runs every search itself: Google News, GDELT (limited to the target day) and DeepSeek search. When a discovery provider is set, a web-enabled model can suggest more candidates, taken only from the sources it cites.",
+        "guard": "Suggested results join the same pool and go through the same checks as searched ones. A page a model suggests is never trusted on its own."
+      },
+      "screen": {
+        "title": "Relevance screening",
+        "description": "Each search result is compared with its topic's name, description and searches using local embeddings. No AI model call is made.",
+        "guard": "In enforce mode, clearly unrelated results are dropped before triage and borderline ones go on to it. In observe mode nothing is dropped."
+      },
+      "triage": {
+        "title": "Triage",
+        "description": "For each topic, the AI model sees numbered search results (headline, publisher, time, snippet), groups them into the day's developments and rates each one from 1 to 10 for importance.",
+        "guard": "The model only picks numbers from the list. A number it wasn't shown, or one already used, is ignored. It never sees or returns a link."
+      },
+      "select": {
+        "title": "Merge & select",
+        "description": "The AI model flags developments that are the same story under different topics, and duplicates fold into the most important one. The app then picks the most important developments, with each topic capped at its share of the total.",
+        "guard": "If the duplicate check's answer is unusable, the developments are kept as they are."
+      },
+      "fetch": {
+        "title": "Fetch & date-check",
+        "description": "For each selected development, the app fetches the articles itself (with DeepSeek fetch as a fallback) and keeps up to two pages from different sites.",
+        "guard": "A page must have real article text, be a specific article rather than a homepage or consent page, and be dated on the target day, by its own date or by the search time when the page shows none."
+      },
+      "write": {
+        "title": "Write",
+        "description": "The AI model writes a title and a summary in the output language, using only the fetched article text.",
+        "guard": "An answer that fails validation goes back to the model once, with the reasons. If it fails again, the development is dropped."
+      },
+      "validate": {
+        "title": "Validate",
+        "description": "The app checks every written item before it is kept. This runs inside the Write step.",
+        "guard": "The title is present and not too long, the text length is in range and in the requested language, there are no links or markdown, and the source link is https, a specific page, and one this run fetched itself."
+      },
+      "save": {
+        "title": "Save",
+        "description": "Items go through the same intake as a crawled page, under the \"AI News Collector\" source: each becomes an article linked to the project with its collection observation and first-seen record, news ranked by importance first, then indicators.",
+        "guard": "Each item's link is the publisher page the app fetched, never a link a model produced."
+      }
+    },
+    "params": {
+      "none": "none",
+      "on": "on",
+      "off": "off",
+      "lookback_days": "Lookback: {{value}} days",
+      "pages_per_indicator": "Pages per indicator: {{value}}",
+      "min_words": "Min words: {{value}}",
+      "max_words": "Max words: {{value}}",
+      "max_queries_per_language": "Searches per language: up to {{value}}",
+      "backends": "Search: {{value}}",
+      "discovery_provider": "Discovery: {{value}}",
+      "candidates_per_topic": "Candidates per topic: {{value}}",
+      "mode": "Mode: {{value}}",
+      "accept_threshold": "Keep at ≥ {{value}}",
+      "exclude_threshold": "Exclude at < {{value}}",
+      "embedding_model": "Embedding model: {{value}}",
+      "max_events_per_topic": "Developments per topic: up to {{value}}",
+      "snippet_chars": "Snippet: {{value}} characters",
+      "pages_per_event": "Pages per development: {{value}}",
+      "attempts_per_event": "Pages tried per development: {{value}}",
+      "min_text_chars": "Min article text: {{value}} characters",
+      "deepseek_fetch_fallback": "DeepSeek fetch fallback: {{value}}",
+      "source_text_chars": "Text per source: {{value}} characters",
+      "attempts": "Attempts: {{value}}",
+      "word_floor": "Words accepted from {{value}}",
+      "word_ceiling": "Words accepted up to {{value}}",
+      "max_title_chars": "Title: up to {{value}} characters",
+      "reranker": "Reranker: {{value}}",
+      "market_data": "Market data (Yahoo Finance): {{value}}"
+    },
+    "screeningModes": {
+      "off": "off",
+      "observe": "observe",
+      "enforce": "enforce"
+    },
+    "promptsTitle": "Prompts",
+    "promptsCaption": "The exact system prompts the collector sends, read from the server when this page loads. Edits to the prompt files show here and apply from the next run.",
+    "promptInput": "What the model receives:",
+    "placeholders": "Filled in before sending:",
+    "copyPrompt": "Copy prompt",
+    "copied": "Copied",
+    "promptMissing": "This prompt file could not be read on the server.",
+    "prompts": {
+      "indicator_extract": {
+        "name": "Indicator extraction",
+        "input": "The indicator's name and what to look for, the target date, and one fetched page's title and text."
+      },
+      "indicator_writer": {
+        "name": "Indicator writer",
+        "input": "JSON with the indicator's name, the target date, the publisher, and the verified figures."
+      },
+      "discovery": {
+        "name": "Web discovery",
+        "input": "This prompt is the whole request: the web-enabled model searches by itself. It is built in code, once per topic."
+      },
+      "planner": {
+        "name": "Search planner",
+        "input": "JSON with the target date and each topic's key, description and seed searches."
+      },
+      "triage": {
+        "name": "Triage",
+        "input": "The topic's name and description, the target date, and the numbered search results."
+      },
+      "dedupe": {
+        "name": "Duplicate check",
+        "input": "One line per development: its number, topic and summary."
+      },
+      "writer": {
+        "name": "Item writer",
+        "input": "The development, the target date, a note when its main claim is unconfirmed, and up to two fetched sources (headline, publisher, time and article text)."
+      }
+    },
+    "topicsTitle": "Topics",
+    "topicsCaptionProject": "This project's own topics, set in the project wizard. Each one is searched with its seed searches.",
+    "topicsCaptionTemplate": "This project follows the default topic template. Each topic is searched with its seed searches.",
+    "topicKinds": {
+      "news": "News",
+      "indicators": "Indicators"
+    },
+    "maxShare": "Up to {{value}}% of the items",
+    "indicatorsTitle": "Indicator targets",
+    "indicatorsCaption": "What the indicator stage looks up: market closes from Yahoo Finance, other figures from fetched pages.",
+    "indicatorKinds": {
+      "market": "Market data",
+      "search": "From fetched pages"
+    },
+    "template": {
+      "topicDescriptions": {
+        "saudi_yemen": "Saudi Arabia, Yemen, the Houthis and the internationally recognized Yemeni government: military operations, attacks, ceasefires, negotiations, diplomatic initiatives, Saudi-Iranian relations and their effect on the conflict.",
+        "lebanon_israel": "Israeli strikes, incursions and deployments in Lebanon; Hezbollah statements and operations; Lebanese government decisions; ceasefire negotiations and violations; UNIFIL; the Blue Line; international mediation.",
+        "united_states": "White House announcements and presidential decisions; statements, interviews and speeches by the US President and senior officials; US Middle East policy; US relations with Saudi Arabia, Israel, Lebanon, Iran, Syria and Yemen; sanctions, deployments and congressional decisions with international consequences.",
+        "hormuz": "Iranian military and political moves around the Strait of Hormuz; shipping disruptions, threats, naval movements and security incidents; oil and gas transport and energy supply risk; statements by the United States, Iran and Gulf states.",
+        "red_sea": "Houthi activity and statements on shipping; attacks or threats against commercial vessels; naval operations and international military responses; shipping disruption and the effect on global trade.",
+        "regional_international": "Important diplomatic meetings, negotiations, agreements and summits; significant speeches and official statements; major military or security incidents; decisions by the UN, Arab League, EU, NATO and other influential organizations that affect Middle Eastern security, geopolitics or the global economy.",
+        "indicators": "Gold, Brent and WTI prices; official fuel prices in Lebanon, Syria and Iran; the US dollar against the Lebanese pound, Syrian pound and Iranian rial. Every value is quoted from a fetched source with its own observation or effective date."
+      },
+      "indicatorNames": {
+        "gold": "Gold - COMEX front-month futures",
+        "brent": "Brent crude oil - front-month futures",
+        "wti": "WTI crude oil - NYMEX front-month futures",
+        "lebanon_fuel": "Lebanon fuel prices",
+        "syria_fuel": "Syria fuel prices",
+        "iran_fuel": "Iran fuel prices",
+        "usd_lbp": "US dollar / Lebanese pound",
+        "usd_syp": "US dollar / Syrian pound",
+        "usd_irr": "US dollar / Iranian rial"
+      },
+      "indicatorUnits": {
+        "gold": "USD per troy ounce",
+        "brent": "USD per barrel",
+        "wti": "USD per barrel"
+      }
+    },
+    "retry": "Try again",
+    "projectOff": "The News Collector is off for this project, so its collection runs don't write a briefing. Turn it on under Briefings & settings.",
+    "indicatorOff": "Off on this server"
+  },
+  "topics": {
+    "saudi_yemen": "Saudi Arabia - Yemen",
+    "lebanon_israel": "Lebanon - Israel",
+    "united_states": "United States",
+    "hormuz": "Strait of Hormuz",
+    "red_sea": "Bab el-Mandeb & Red Sea",
+    "regional_international": "Regional & international",
+    "indicators": "Indicators"
   }
 }

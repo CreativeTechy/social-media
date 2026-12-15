@@ -18,6 +18,9 @@ Ported from strata-scraper's services/news_collector/runner.py. What changed:
   provenance and a project link exactly like a crawled article, and saving
   the same item twice in one run is a no-op.
 * Cancellation is the worker's `should_cancel`, checked between every step.
+  So is the model: once a call fails in a way every later one would (bad key,
+  wrong endpoint, model server down - llm.FATAL_ERRORS) the briefing stops
+  at the next step with a note saying so, and still saves what it wrote.
 
 Never raises for an ordinary failure: the outcome says what happened.
 """
@@ -44,7 +47,7 @@ from services.collection.ingest import (
 from services.news_collector import discovery, news_collector_store as store
 from services.news_collector.fetcher import fetch_event
 from services.news_collector.indicators import build_indicator_items, indicator_limit
-from services.news_collector.llm import BudgetExceeded, NewsCollectorLLM
+from services.news_collector.llm import BudgetExceeded, LLMUnusable, NewsCollectorLLM
 from services.news_collector.models import Event, FetchedPage, NewsCollectorItem
 from services.news_collector.retrieval import CandidatePool, SearchStats, retrieve_for_topic
 from services.news_collector.screening import screen_news_collector_candidates, screening_mode
@@ -86,6 +89,10 @@ class NewsCollectorOutcome:
     screened: int = 0
     excluded: int = 0
     dropped: int = 0
+    # The rest of the news funnel, so an empty briefing can say where it emptied.
+    events: int = 0
+    events_selected: int = 0
+    events_fetched: int = 0
     written: int = 0
     rejected: int = 0
     saved: int = 0
@@ -182,19 +189,25 @@ class BriefingRun:
         self.outcome = NewsCollectorOutcome()
         self.news_count = settings.count
         self._event_ids = counter(1)
+        self._recorded: set[str] = set()
 
     # -- bookkeeping -----------------------------------------------------------
 
-    def cancel_point(self):
+    def cancel_point(self, *, needs_llm: bool = True):
         if self.should_cancel():
             raise NewsCollectorCancelled()
+        if needs_llm:
+            self.llm.raise_if_unusable()
 
     @contextmanager
     def step(self, name: str):
-        """Record one step: cancelled before it starts, then running ->
-        success/failed/cancelled. `detail` (a dict the body fills in) is
-        stored with it."""
-        self.cancel_point()
+        """Record one step: cancelled (or stopped by an unusable model) before
+        it starts, then running -> success/failed/cancelled. `detail` (a dict
+        the body fills in) is stored with it."""
+        # Saving needs no model, and keeps whatever was written before a call
+        # failed for good (an account running out of credit midway).
+        self.cancel_point(needs_llm=name != "save")
+        self._recorded.add(name)
         store.update_run(self.briefing_id, stage=name, llm_calls=self.llm.calls, search_calls=self.stats.calls)
         store.start_step(self.briefing_id, name, STEPS.index(name))
         detail: dict = {}
@@ -207,12 +220,17 @@ class BriefingRun:
             detail["budget_exhausted"] = True
             store.finish_step(self.briefing_id, name, "failed", detail, str(exc))
             raise
+        except LLMUnusable as exc:
+            detail["llm_unusable"] = True
+            store.finish_step(self.briefing_id, name, "failed", detail, str(exc))
+            raise
         except Exception as exc:
             store.finish_step(self.briefing_id, name, "failed", detail, f"{type(exc).__name__}: {exc}")
             raise
         store.finish_step(self.briefing_id, name, "success", detail)
 
     def skip(self, name: str, why: str):
+        self._recorded.add(name)
         store.skip_step(self.briefing_id, name, STEPS.index(name), {"reason": why})
 
     def next_event_id(self):
@@ -281,6 +299,7 @@ class BriefingRun:
             except BudgetExceeded:
                 raise
             except Exception as exc:
+                logger.warning("news collector: triage failed for topic %s: %s", topic.key, type(exc).__name__)
                 self.outcome.errors.append(f"triage {topic.key}: {type(exc).__name__}")
                 return []
 
@@ -299,6 +318,7 @@ class BriefingRun:
         with ThreadPoolExecutor(max_workers=config.NEWS_COLLECTOR_FETCH_CONCURRENCY) as executor:
             pages = list(executor.map(lambda e: fetch_event(e, self.pool.by_id, self.window), events))
         fetched = [(event, found) for event, found in zip(events, pages) if found]
+        self.outcome.events_fetched = len(fetched)
         detail.update(events=len(events), events_with_pages=len(fetched),
                       pages=sum(len(found) for _event, found in fetched))
         return fetched
@@ -415,6 +435,7 @@ class BriefingRun:
         news_items: list[NewsCollectorItem] = []
         indicator_items: list[NewsCollectorItem] = []
         budget_reason = ""
+        unusable_reason = ""
         try:
             # Indicators first: they count toward the requested total, so the
             # news track only needs to fill what they leave.
@@ -436,8 +457,10 @@ class BriefingRun:
                     events = self.triage(news_topics, per_topic, detail)
                 with self.step("select") as detail:
                     events = dedupe_events(self.llm, events)
+                    self.outcome.events = len(events)
                     slack = max(3, math.ceil(self.news_count * 0.5))
                     selected = select_events(events, news_topics, self.news_count + slack)
+                    self.outcome.events_selected = len(selected)
                     store.mark_events(self.briefing_id, events, {event.id for event in selected})
                     detail.update(events=len(events), selected=len(selected))
                     store.update_run(self.briefing_id, events_selected=len(selected))
@@ -452,6 +475,21 @@ class BriefingRun:
         except BudgetExceeded as exc:
             budget_reason = str(exc)
             logger.warning("news collector: %s - saving what was written", exc)
+        except LLMUnusable as exc:
+            unusable_reason = str(exc)
+            # The steps it never reached show as skipped, not missing.
+            for name in STEPS[:-1]:
+                if name not in self._recorded:
+                    self.skip(name, "llm_unusable")
+        if not unusable_reason and self.llm.fatal_error is not None:
+            # Went unusable during the last step run (write, or every topic of
+            # triage...): no step starts after it to notice.
+            try:
+                self.llm.raise_if_unusable()
+            except LLMUnusable as exc:
+                unusable_reason = str(exc)
+        if unusable_reason:
+            logger.warning("news collector: %s - saving what was written", unusable_reason)
         self.outcome.written = len(news_items) + len(indicator_items)
         store.update_run(self.briefing_id, items_written=self.outcome.written, items_rejected=self.outcome.rejected)
         # News ranked by importance first, then the indicators in template order.
@@ -462,14 +500,41 @@ class BriefingRun:
                 unstored = self.save(to_save, detail)
         else:
             self.skip("save", "nothing_written")
-        self._conclude(to_save, budget_reason, unstored)
+        self._conclude(to_save, budget_reason, unstored, unusable_reason)
         return self.outcome
 
-    def _conclude(self, to_save, budget_reason: str, unstored: int) -> None:
+    def empty_note(self) -> str:
+        """Why a briefing saved nothing: the first error, else the step where
+        the news funnel ran dry. Without it a triage that failed on every topic
+        and a genuinely quiet day read the same."""
+        o = self.outcome
+        head = f"No verifiable items for {self.settings.target_date.isoformat()} ({o.candidates} candidates found)"
+        if o.errors:
+            more = f" (+{len(o.errors) - 1} more errors)" if len(o.errors) > 1 else ""
+            return f"{head}: {o.errors[0][:300]}{more}."
+        if not o.candidates:
+            return f"{head}."
+        if o.dropped >= o.candidates:
+            reason = "relevance screening dropped every candidate as off-topic"
+        elif not o.events:
+            reason = "triage found no event from the target day among them"
+        elif not o.events_fetched:
+            reason = (f"none of the {o.events_selected} selected events had a page that could be "
+                      f"fetched and dated to the target day")
+        elif o.rejected:
+            reason = f"all {o.rejected} written items failed validation"
+        else:
+            return f"{head}."
+        return f"{head}: {reason}."
+
+    def _conclude(self, to_save, budget_reason: str, unstored: int, unusable_reason: str = "") -> None:
         out = self.outcome
         day = self.settings.target_date.isoformat()
         if out.saved == 0:
-            if budget_reason:
+            if unusable_reason:
+                out.status, out.reason = "failed", "llm_unusable"
+                out.note = unusable_reason
+            elif budget_reason:
                 out.status, out.reason = "failed", "budget_exhausted"
                 out.note = f"The LLM call budget ran out before anything was written ({budget_reason})."
             elif unstored:
@@ -478,14 +543,22 @@ class BriefingRun:
             elif not out.candidates and self.stats.errors:
                 out.status, out.reason = "failed", "search_failed"
                 out.note = f"Every search failed for {day}."
+            elif out.errors:
+                # Something broke along the way (triage on every topic, the
+                # indicator track...): not a quiet day, and the note says what.
+                out.status, out.reason = "failed", "step_errors"
+                out.note = self.empty_note()
             else:
-                # A quiet day rather than an error: searches worked, nothing
-                # verifiable for the day came out of them.
+                # A quiet day rather than an error: nothing was written, nothing
+                # failed, and the searches themselves worked.
                 out.status, out.reason = "empty", "nothing_found"
-                out.note = f"No verifiable items for {day} ({out.candidates} candidates found)."
+                out.note = self.empty_note()
             return
         out.status = "success"
-        if budget_reason:
+        if unusable_reason:
+            out.reason = "llm_unusable"
+            out.note = f"Saved {out.saved} of {self.settings.count} requested items, then stopped: {unusable_reason}"
+        elif budget_reason:
             out.reason = "budget_exhausted"
             out.note = f"Saved {out.saved} of {self.settings.count} requested items (the LLM call budget ran out)."
         elif unstored:

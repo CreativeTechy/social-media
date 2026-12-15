@@ -2,8 +2,9 @@
 
 Mirrors strata-scraper's api/routers/news_collector.py for what this product
 keeps: a project's briefing history, one briefing in detail (its steps,
-candidates, screening decisions and saved articles) and the project's News
-Collector settings. There is no "start" route: a briefing is a collection
+candidates, screening decisions and saved articles), the project's News
+Collector settings, a day's briefing (the day view, and its portable JSON
+export with format=compact) and the collector's workflow & prompts. There is no "start" route: a briefing is a collection
 run with `options.news_collector=true`, queued through POST
 /api/collection-runs and executed by the collector worker.
 
@@ -25,8 +26,11 @@ from services.auth.authz import ensure_project_visible, visible_project_ids_or_n
 from services.news_collector import news_collector_store as store
 from services.news_collector import settings_store
 from services.news_collector.indicators import load_targets
-from services.news_collector.topics import default_topics
-from services.news_collector.window import resolve_timezone
+from services.news_collector.collection_step import resolve_settings
+from services.news_collector.language import SUPPORTED_OUTPUT_LANGUAGES
+from services.news_collector.topics import default_topics, topics_for_project
+from services.news_collector.window import InvalidNewsCollectorDate, coerce_date, resolve_timezone
+from services.news_collector.workflow import describe_workflow
 
 router = APIRouter(tags=["news-collector"])
 
@@ -133,6 +137,97 @@ def get_news_collector_run(briefing_id: int, user: dict = Depends(require_permis
         "screenings": store.list_screenings(briefing["collection_run_id"]),
         "items": items,
     }
+
+
+def _day_and_language(settings: dict, days: list[dict], date_param, language_param) -> tuple[date, str]:
+    """The day view's day and language. Explicit values win; without a day,
+    the newest day that has saved items (in the asked language, if any), else
+    the day a briefing would cover now. Not bounded by
+    NEWS_COLLECTOR_MAX_DAYS_BACK: reading an old briefing is always fine."""
+    language = str(language_param or "").strip().lower() or None
+    if language is not None and language not in SUPPORTED_OUTPUT_LANGUAGES:
+        raise HTTPException(status_code=400, detail="invalid_language")
+    if date_param not in (None, ""):
+        try:
+            day = coerce_date(date_param)
+        except InvalidNewsCollectorDate as exc:
+            raise HTTPException(status_code=400, detail="invalid_date") from exc
+        return day, language or settings.get("news_collector_language") or settings_store.DEFAULT_LANGUAGE
+    for entry in days:
+        if language is None or entry["language"] == language:
+            return entry["target_date"], entry["language"]
+    try:
+        resolved = resolve_settings(settings, language=language)
+        return resolved.target_date, resolved.language
+    except (InvalidNewsCollectorDate, ValueError):
+        tz = resolve_timezone(settings.get("news_collector_timezone"))
+        return datetime.now(tz).date(), language or settings_store.DEFAULT_LANGUAGE
+
+
+@router.get("/api/projects/{project_id}/news-collector")
+def get_project_news_collector_day(
+    project_id: int,
+    date: str | None = None,  # noqa: A002 - the query parameter's public name
+    language: str | None = None,
+    format: str = "full",  # noqa: A002
+    user: dict = Depends(require_permission("collection.view")),
+):
+    """A day's briefing for one language: the newest briefing for that day
+    that saved anything, its items in rank order. `format=compact` returns
+    only the portable export - [{title, text, published_date, source_url,
+    topic, topic_label}] - the shape strata-scraper's export has."""
+    if format not in ("full", "compact"):
+        raise HTTPException(status_code=400, detail="invalid_format")
+    _project_or_404(project_id, user)
+    settings = settings_store.get_settings(project_id)
+    days = store.days_with_items(project_id)
+    day, lang = _day_and_language(settings, days, date, language)
+    run = store.latest_run_for_day(project_id, day, lang)
+    tz = resolve_timezone((run or {}).get("timezone") or settings.get("news_collector_timezone"))
+    labels = {topic.key: topic.label for topic in topics_for_project(settings)}
+    rows = store.list_items(run["id"]) if run else []
+    compact = [
+        {
+            "title": item["title"],
+            "text": item["text"],
+            "published_date": _published_date(item, tz),
+            "source_url": item["source_url"],
+            "topic": item["topic"],
+            "topic_label": labels.get(item["topic"]) or item["topic"],
+        }
+        for item in rows
+    ]
+    if format == "compact":
+        return compact
+    return {
+        "date": day.isoformat(),
+        "language": lang,
+        "run": _shape_run(run) if run else None,
+        "items": [
+            {**entry, "rank": item["rank"], "kind": item["kind"], "origin": item["origin"],
+             "article_id": item["article_id"], "outcome": item["outcome"]}
+            for entry, item in zip(compact, rows)
+        ],
+        "days": [
+            {"date": entry["target_date"].isoformat(), "language": entry["language"],
+             "items_saved": entry["items_saved"]}
+            for entry in days
+        ],
+    }
+
+
+@router.get("/api/news-collector/workflow")
+def get_news_collector_workflow(
+    project_id: int | None = None,
+    user: dict = Depends(require_permission("collection.view")),
+):
+    """The collector's stages, system prompts and settings on this server -
+    for one project (its topics, language, count) when given. Model names
+    only: never a key, a base URL or an endpoint."""
+    if project_id is None:
+        return describe_workflow(None)
+    _project_or_404(project_id, user)
+    return describe_workflow(settings_store.get_settings(project_id))
 
 
 @router.get("/api/projects/{project_id}/news-collector/settings")

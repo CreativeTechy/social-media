@@ -47,3 +47,22 @@ export const getNewsCollectorSettings = (projectId) =>
 
 export const saveNewsCollectorSettings = (projectId, settings) =>
   request(`/projects/${projectId}/news-collector/settings`, { method: 'PUT', body: settings });
+
+/** A day's briefing (`date`/`language` optional: the server picks the newest day with items). */
+export const getNewsCollectorDay = (projectId, { date, language } = {}) => {
+  const params = new URLSearchParams();
+  if (date) params.set('date', date);
+  if (language) params.set('language', language);
+  const query = params.toString();
+  return request(`/projects/${projectId}/news-collector${query ? `?${query}` : ''}`);
+};
+
+/** The portable export of a day's briefing: [{title, text, published_date, source_url, topic, topic_label}]. */
+export const exportNewsCollectorDay = (projectId, { date, language }) => {
+  const params = new URLSearchParams({ date, language, format: 'compact' });
+  return request(`/projects/${projectId}/news-collector?${params}`);
+};
+
+/** The collector's stages, prompts and settings, for a project when given. */
+export const getNewsCollectorWorkflow = (projectId) =>
+  request(`/news-collector/workflow${projectId ? `?project_id=${encodeURIComponent(projectId)}` : ''}`);

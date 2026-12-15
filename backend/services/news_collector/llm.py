@@ -16,15 +16,34 @@ import threading
 
 import config
 import llm_client
-from llm_client import LLMError
+from llm_client import (
+    LLMAuthError,
+    LLMConfigError,
+    LLMConnectionError,
+    LLMEndpointNotFoundError,
+    LLMError,
+    LLMQuotaError,
+)
 
 logger = logging.getLogger(__name__)
 
 _FENCE_RE = re.compile(r"^```(?:json)?\s*|\s*```$", re.IGNORECASE)
 
+# Failures every later call would hit too: the key, the endpoint, the account
+# or the model server is wrong, not this one request. The same set
+# services/articles/analysis_defaults.FATAL_ANALYSIS_ERRORS stops a run on.
+FATAL_ERRORS = (LLMAuthError, LLMConfigError, LLMConnectionError, LLMEndpointNotFoundError, LLMQuotaError)
+
 
 class BudgetExceeded(Exception):
     """NEWS_COLLECTOR_MAX_LLM_CALLS reached - the collector keeps what it has."""
+
+
+class LLMUnusable(RuntimeError):
+    """The worker LLM failed in a way every later call would repeat (bad key,
+    wrong endpoint, model server down, no credit). The briefing stops at the
+    next step instead of searching and screening for minutes to feed calls
+    that cannot succeed; whatever was already written is still saved."""
 
 
 def parse_json_object(text: str):
@@ -54,6 +73,7 @@ class NewsCollectorLLM:
     def __init__(self, max_calls: int | None = None, completion=None):
         self.max_calls = (config.NEWS_COLLECTOR_MAX_LLM_CALLS or 60) if max_calls is None else max_calls
         self.calls = 0
+        self.fatal_error: LLMError | None = None
         self._lock = threading.Lock()
         # Injectable for tests; production uses llm_client.chat_completion,
         # looked up at call time so a test can stub the module attribute.
@@ -63,8 +83,24 @@ class NewsCollectorLLM:
         """Count a call made outside json_call (e.g. a discovery call)."""
         self._reserve()
 
+    def raise_if_unusable(self):
+        """Raise LLMUnusable once a call has failed in a way the rest would too."""
+        exc = self.fatal_error
+        if exc is None:
+            return
+        if config.NEWS_COLLECTOR_LLM_BASE_URL:
+            hint = "check NEWS_COLLECTOR_LLM_BASE_URL, NEWS_COLLECTOR_LLM_API_KEY and NEWS_COLLECTOR_LLM_MODEL"
+        else:
+            hint = f"check the {config.LLM_PROVIDER} endpoint, credentials and model (LLM_PROVIDER)"
+        # user_message, not the exception text: the note is shown in the UI,
+        # and `detail` may carry raw provider output.
+        raise LLMUnusable(f"The News Collector's model is unusable ({exc.code}): {exc.user_message} - {hint}.")
+
     def _reserve(self):
         with self._lock:
+            if self.fatal_error is not None:
+                # Fail the remaining calls without another round trip.
+                raise self.fatal_error
             if self.calls >= self.max_calls:
                 raise BudgetExceeded(f"LLM call budget of {self.max_calls} reached")
             self.calls += 1
@@ -96,14 +132,21 @@ class NewsCollectorLLM:
             # budget on a <think> block every step here would throw away.
             user = f"{user}\n/no_think"
         completion = self._completion or llm_client.chat_completion
-        text = completion(
-            messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
-            temperature=0.2,
-            max_tokens=max_tokens,
-            timeout=timeout or config.NEWS_COLLECTOR_LLM_TIMEOUT_SECONDS,
-            json_mode=True,
-            **{key: value for key, value in overrides.items() if value is not None},
-        )
+        try:
+            text = completion(
+                messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
+                temperature=0.2,
+                max_tokens=max_tokens,
+                timeout=timeout or config.NEWS_COLLECTOR_LLM_TIMEOUT_SECONDS,
+                json_mode=True,
+                **{key: value for key, value in overrides.items() if value is not None},
+            )
+        except FATAL_ERRORS as exc:
+            with self._lock:
+                if self.fatal_error is None:
+                    self.fatal_error = exc
+                    logger.error("news collector: model unusable (%s), stopping at the next step", exc.code)
+            raise
         parsed = parse_json_object(text)
         if parsed is None:
             # Length only: a reply may quote fetched page text.
@@ -111,4 +154,4 @@ class NewsCollectorLLM:
         return parsed
 
 
-__all__ = ["NewsCollectorLLM", "BudgetExceeded", "LLMError", "parse_json_object"]
+__all__ = ["NewsCollectorLLM", "BudgetExceeded", "LLMError", "LLMUnusable", "FATAL_ERRORS", "parse_json_object"]

@@ -27,6 +27,7 @@ import {
   ScrollText,
   ClipboardList,
   ListChecks,
+  SatelliteDish,
   X,
 } from 'lucide-react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
@@ -65,6 +66,7 @@ function buildNavSections(t) {
       items: [
         { to: '/articles', label: t('items.articles'), icon: Newspaper, permission: 'articles.view' },
         { to: '/sources', label: t('items.sources'), icon: Globe2, permission: 'articles.view' },
+        { to: '/news-collector', label: t('items.newsCollector'), icon: SatelliteDish, permission: 'collection.view' },
         { to: '/actors', label: t('items.actors'), icon: UsersRound, permission: 'articles.view' },
       ],
     },
