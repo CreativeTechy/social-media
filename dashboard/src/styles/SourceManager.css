@@ -1,0 +1,180 @@
+/*
+  SourceManager.css
+  The collection Source Manager (CollectionSourcesPage.jsx), ported from
+  strata-scraper's Sources.css. Shared classes (.admin-*, .assign-sources-*,
+  .source-type-tabs, .source-input) come from index.css; only the page's own
+  classes live here.
+*/
+
+/* Source status / reach toggle rows on the create/edit form */
+.source-toggle-row {
+  padding: 14px 16px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.source-toggle-copy {
+  min-width: 0;
+  flex: 1 1 220px;
+}
+
+.source-toggle-btn {
+  min-width: 160px;
+  justify-content: center;
+}
+
+/* Create/edit form fields. The shared .source-input rule removes the
+   outline, which would leave a field focused after a failed submit with no
+   visible ring - restore the global one here. */
+.source-form .source-input:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+.source-form .source-input[aria-invalid='true'] {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 1px var(--danger);
+}
+
+.source-field-error {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--danger);
+}
+
+.source-field-error svg {
+  flex: 0 0 auto;
+}
+
+/* The banner sits above a long form; leave room above it when scrolled to. */
+.source-form-error {
+  scroll-margin-top: 16px;
+}
+
+/* Create/Save + Cancel row at the bottom of the source form */
+.source-form-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.source-form-actions .btn-primary {
+  flex: 1 1 200px;
+}
+
+.source-form-actions .btn-secondary {
+  flex: 0 1 auto;
+}
+
+/* Pagination footer under the tracked sources list */
+.source-pagination {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.source-pagination-info {
+  font-size: 0.84rem;
+  color: var(--text-light);
+}
+
+.source-pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 640px) {
+  .source-toggle-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .source-toggle-btn {
+    width: 100%;
+  }
+
+  .source-pagination-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+@media (max-width: 480px) {
+  .source-form-actions {
+    flex-direction: column;
+  }
+
+  .source-form-actions .btn-primary,
+  .source-form-actions .btn-secondary {
+    width: 100%;
+  }
+
+  .source-pagination {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .source-pagination-controls {
+    justify-content: center;
+  }
+}
+
+/* A URL inside right-to-left text keeps its own direction. */
+.ltr-isolate {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+[dir='rtl'] .ltr-isolate {
+  text-align: end;
+}
+
+/* Error banner (strata-scraper's ErrorNotice). */
+.error-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  border: 1px solid color-mix(in srgb, var(--danger) 18%, transparent);
+  border-inline-start: 4px solid var(--danger);
+  border-radius: var(--radius-lg);
+  background: var(--danger-soft);
+  color: var(--text);
+  line-height: 1.45;
+}
+.error-notice-icon { flex: 0 0 auto; margin-top: 2px; color: var(--danger); }
+.error-notice-content { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 3px; }
+.error-notice-content > strong { color: var(--danger); font-size: .92rem; }
+.error-notice-content > span { font-size: .84rem; }
+.error-notice-action { color: var(--text-dark); }
+.error-notice-buttons { display: flex; align-items: center; gap: 6px; }
+.error-notice-button, .error-notice-dismiss {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  border: 1px solid color-mix(in srgb, var(--danger) 18%, transparent); border-radius: var(--radius-sm);
+  background: var(--surface); color: var(--danger); cursor: pointer;
+}
+.error-notice-button { padding: 6px 10px; font-weight: 700; }
+.error-notice-dismiss { width: 30px; height: 30px; padding: 0; }
+.error-notice-details { margin-top: 5px; font-size: .76rem; color: var(--text-light); }
+.error-notice-details summary { cursor: pointer; font-weight: 700; }
+.error-notice-details pre { max-height: 130px; overflow: auto; margin: 7px 0 0; padding: 9px; border-radius: var(--radius-sm); background: var(--surface); white-space: pre-wrap; overflow-wrap: anywhere; direction: ltr; unicode-bidi: isolate; }
+.error-notice-compact { padding: 10px 12px; margin-bottom: 10px; }
+@media (max-width: 640px) { .error-notice { flex-wrap: wrap; } .error-notice-buttons { margin-inline-start: 30px; } }

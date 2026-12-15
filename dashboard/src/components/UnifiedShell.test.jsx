@@ -165,7 +165,7 @@ describe('Permission-hidden navigation', () => {
     const user = userEvent.setup();
     renderShell();
     const nav = screen.getByRole('navigation');
-    expect(within(nav).getByRole('link', { name: 'مصادر الجمع' })).toHaveAttribute('href', '/collection/sources');
+    expect(within(nav).getByRole('link', { name: 'المصادر' })).toHaveAttribute('href', '/sources');
     await user.click(within(nav).getByRole('link', { name: 'عمليات التشغيل' }));
     expect(screen.getByText('Runs page')).toBeInTheDocument();
     expect(document.documentElement.dir).toBe('rtl');

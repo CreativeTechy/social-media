@@ -106,7 +106,6 @@
     "documents": {
       "title": "المستندات المرفوعة",
       "uploadedCount": "{{formattedCount}} مرفوع",
-      "viewSources": "عرض المصادر →",
       "emptyTitle": "لا توجد مستندات مرفوعة",
       "emptyBody": "استخدم تعديل المشروع لرفع الملفات التي يحلّلها هذا المشروع.",
       "fallbackName": "مستند #{{id}}",

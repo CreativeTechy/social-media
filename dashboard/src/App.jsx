@@ -9,7 +9,7 @@ import ProjectsPage from './components/ProjectsPage';
 import ProjectDetailPage from './components/ProjectDetailPage';
 import EvidenceWorkspacePage from './components/EvidenceWorkspacePage';
 import TopicDetailPage from './components/TopicDetailPage';
-import SourcesPage from './components/SourcesPage';
+import CollectionSourcesPage from './components/CollectionSourcesPage';
 import ActorsPage from './components/ActorsPage';
 import IncidentsPage from './components/IncidentsPage';
 import IncidentDetailPage from './components/IncidentDetailPage';
@@ -500,7 +500,10 @@ export default function App() {
           <Route path="/articles" element={<RequirePermission permissions={['articles.view']}><ArticlesPage project={selectedProject} projectId={selectedProjectId} projects={projects} /></RequirePermission>} />
           <Route path="/articles/:articleId" element={<RequirePermission permissions={['articles.view']}><ArticleDetailPage /></RequirePermission>} />
           <Route path="/projects/:projectId/idea-comparisons/:clusterId" element={<RequirePermission permissions={['articles.view']}><IdeaComparisonDetailPage /></RequirePermission>} />
-          <Route path="/sources" element={<RequirePermission permissions={['articles.view']}><SourcesPage projectId={selectedProjectId} projects={opinionMonitorProjects} /></RequirePermission>} />
+          <Route path="/sources" element={<RequirePermission permissions={['sources.view']}><CollectionSourcesPage projects={projects} projectId={selectedProjectId} onProjectChange={selectProject} /></RequirePermission>} />
+          <Route path="/sources/new" element={<RequirePermission permissions={['sources.create']}><CollectionSourcesPage projects={projects} projectId={selectedProjectId} onProjectChange={selectProject} /></RequirePermission>} />
+          <Route path="/sources/:sourceId/edit" element={<RequirePermission permissions={['sources.update']}><CollectionSourcesPage projects={projects} projectId={selectedProjectId} onProjectChange={selectProject} /></RequirePermission>} />
+          <Route path="/collection/sources/*" element={<Navigate to={{ pathname: location.pathname.replace(/^\/collection/, ''), search: location.search }} replace />} />
           <Route path="/actors" element={<RequirePermission permissions={['articles.view']}><ActorsPage projectId={selectedProjectId} projects={opinionMonitorProjects} /></RequirePermission>} />
           <Route path="/incidents" element={<RequirePermission permissions={['articles.view']}><IncidentsPage projectId={selectedProjectId} projects={opinionMonitorProjects} /></RequirePermission>} />
           <Route path="/incidents/:incidentKey" element={<RequirePermission permissions={['articles.view']}><IncidentDetailPage projectId={selectedProjectId} /></RequirePermission>} />
