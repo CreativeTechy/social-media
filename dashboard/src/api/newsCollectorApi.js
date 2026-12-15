@@ -1,7 +1,7 @@
 /**
  * Client for the AI News Collector (integration phase 04): a project's
- * briefing history, one briefing's detail (steps, candidates, screening,
- * saved articles) and the project's News Collector settings. A briefing is
+ * briefing history, its News Collector settings, a day's briefing and its
+ * export, and the workflow & prompts. A briefing is
  * produced inside a collection run (collectionApi.js) - there is no
  * separate start route.
  */
@@ -38,9 +38,6 @@ export const listNewsCollectorRuns = (projectId, { limit = 20, offset = 0 } = {}
   return request(`/projects/${projectId}/news-collector/runs?${params}`)
     .then((p) => ({ runs: p.runs || [], total: p.total ?? (p.runs || []).length }));
 };
-
-export const getNewsCollectorRun = (briefingId) =>
-  request(`/news-collector/runs/${encodeURIComponent(briefingId)}`);
 
 export const getNewsCollectorSettings = (projectId) =>
   request(`/projects/${projectId}/news-collector/settings`);

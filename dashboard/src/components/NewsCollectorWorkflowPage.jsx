@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowDown, Bot, Check, Code2, Copy, Cpu, FileText, Globe } from 'lucide-react';
+import {
+  ArrowDown, Bot, Check, Code2, Copy, Cpu, FileText, Gauge, Globe, Languages, ListOrdered, ScanSearch, Tags, Workflow,
+} from 'lucide-react';
 import { getNewsCollectorWorkflow } from '../api/newsCollectorApi.js';
 import i18n from '../i18n/index.js';
 import { formatLanguageName, formatNumber } from '../lib/i18nFormat.js';
 import { resolveNewsCollectorProjectId } from '../lib/newsCollectorProject.js';
-import NewsCollectorHeader from './NewsCollectorHeader.jsx';
-import '../styles/Collection.css';
+import NewsCollectorHeader, { NewsCollectorNoProjects } from './NewsCollectorHeader.jsx';
 import '../styles/NewsCollector.css';
 
 // What each stage runs on. Stored codes from services/news_collector/workflow.py;
@@ -58,7 +59,7 @@ function StageCard({ stage, index, promptName }) {
       <div className="news-collector-flow-marker" aria-hidden="true">{formatNumber(index + 1, locale)}</div>
       <div className="news-collector-flow-card">
         <div className="news-collector-flow-card-top">
-          <h3 className="news-collector-flow-title">{t(`workflow.stages.${stage.key}.title`, { defaultValue: stage.key })}</h3>
+          <h4 className="news-collector-flow-title">{t(`workflow.stages.${stage.key}.title`, { defaultValue: stage.key })}</h4>
           <span className={`news-collector-flow-badge runs-on-${stage.runs_on}`}>
             <RunsOnIcon size={13} aria-hidden="true" /> {t(`workflow.runsOn.${stage.runs_on}`)}
           </span>
@@ -67,7 +68,7 @@ function StageCard({ stage, index, promptName }) {
               <Globe size={13} aria-hidden="true" /> {t('workflow.runsOn.web', { provider: discoveryLabel(stage.params.discovery_provider) })}
             </span>
           ) : null}
-          {!stage.enabled ? <span className="news-collector-chip news-collector-chip--muted">{t('workflow.stageOff')}</span> : null}
+          {!stage.enabled ? <span className="panel-chip muted">{t('workflow.stageOff')}</span> : null}
         </div>
         <p className="news-collector-flow-text">{t(`workflow.stages.${stage.key}.description`, { defaultValue: '' })}</p>
         <p className="news-collector-flow-guard">
@@ -109,8 +110,8 @@ function PromptCard({ prompt, promptName, stageTitle }) {
       <summary className="news-collector-prompt-summary">
         <FileText size={15} aria-hidden="true" />
         <span className="news-collector-prompt-name">{promptName(prompt.key)}</span>
-        <span className="news-collector-chip news-collector-chip--muted">{stageTitle(prompt.stage)}</span>
-        <span className="news-collector-prompt-file" dir="ltr">{prompt.file}</span>
+        <span className="panel-chip muted">{stageTitle(prompt.stage)}</span>
+        <span className="news-collector-prompt-file ltr-isolate">{prompt.file}</span>
       </summary>
       <div className="news-collector-prompt-body">
         <p className="news-collector-prompt-input">
@@ -128,7 +129,7 @@ function PromptCard({ prompt, promptName, stageTitle }) {
           </div>
         ) : null}
         <div className="news-collector-prompt-text-wrap">
-          <button type="button" className="news-collector-prompt-copy" onClick={copy}>
+          <button type="button" className="btn-secondary news-collector-prompt-copy" onClick={copy}>
             {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
             {copied ? t('workflow.copied') : t('workflow.copyPrompt')}
           </button>
@@ -147,7 +148,7 @@ function TopicList({ topics }) {
         <div className="news-collector-topic-card" key={topic.key}>
           <div className="news-collector-topic-top">
             <strong dir="auto">{t(`topics.${topic.key}`, { defaultValue: topic.label || topic.key })}</strong>
-            <span className="news-collector-chip news-collector-chip--muted">
+            <span className="panel-chip muted">
               {t(`workflow.topicKinds.${topic.kind === 'indicators' ? 'indicators' : 'news'}`)}
             </span>
           </div>
@@ -175,13 +176,28 @@ function TopicList({ topics }) {
   );
 }
 
-function Section({ id, title, caption, children }) {
+function Section({ icon: Icon, title, caption, children }) {
   return (
-    <section className="collection-card" aria-labelledby={id}>
-      <h2 id={id}>{title}</h2>
-      {caption ? <p className="collection-muted news-collector-section-caption">{caption}</p> : null}
+    <div className="glass-card report-section">
+      <div className="report-section-header">
+        <div className="report-section-heading">
+          <span className="report-section-icon"><Icon size={16} aria-hidden="true" /></span>
+          <h3 className="report-section-title">{title}</h3>
+        </div>
+        {caption ? <p className="report-section-caption">{caption}</p> : null}
+      </div>
       {children}
-    </section>
+    </div>
+  );
+}
+
+function Skeleton({ rows }) {
+  return (
+    <div className="news-collector-skeleton" aria-hidden="true">
+      {Array.from({ length: rows }, (_, i) => (
+        <div key={i} className="skeleton-line skeleton-shimmer" style={{ width: `${90 - i * 8}%`, height: 16 }} />
+      ))}
+    </div>
   );
 }
 
@@ -220,52 +236,63 @@ export default function NewsCollectorWorkflowPage({ projectId = null, projects =
 
   const worker = data?.worker;
   const stats = data ? [
-    ['model', worker?.model || '—', worker ? t(`workflow.workerSource.${worker.source}`, { defaultValue: worker.source }) : '', true],
-    ['budget', formatNumber(data.llm_budget, locale),
-      t('workflow.stats.budgetHint', { count: data.llm_concurrency, formatted: formatNumber(data.llm_concurrency, locale) })],
-    ['language', t(`languages.${data.language}`, { defaultValue: data.language }), data.timezone],
-    ['count', formatNumber(data.count, locale), t('workflow.stats.countHint')],
+    {
+      key: 'model', icon: Bot, value: worker?.model || '—', ltr: true,
+      hint: worker ? t(`workflow.workerSource.${worker.source}`, { defaultValue: worker.source }) : '',
+    },
+    {
+      key: 'budget', icon: Gauge, value: formatNumber(data.llm_budget, locale),
+      hint: t('workflow.stats.budgetHint', { count: data.llm_concurrency, formatted: formatNumber(data.llm_concurrency, locale) }),
+    },
+    {
+      key: 'language', icon: Languages,
+      value: formatLanguageName(data.language, locale) || t(`languages.${data.language}`, { defaultValue: data.language }),
+      hint: data.timezone,
+    },
+    { key: 'count', icon: ListOrdered, value: formatNumber(data.count, locale), hint: t('workflow.stats.countHint') },
   ] : [];
 
-  if (!projects.length) {
-    return <section className="collection-page"><p className="collection-empty">{t('noProjects')}</p></section>;
-  }
-
   return (
-    <section className="collection-page" aria-labelledby="news-collector-title">
+    <div className="content-shell news-collector-page">
       <NewsCollectorHeader
         projects={projects}
         selectedId={selectedId}
         onProjectChange={(id) => setSearchParams({ project_id: String(id) })}
       />
 
-      {error ? (
-        <div className="collection-card">
-          <p className="collection-error" role="alert">{error}</p>
-          <button type="button" onClick={() => setReloadToken((v) => v + 1)}>{t('workflow.retry')}</button>
+      {!projects.length ? (
+        <NewsCollectorNoProjects />
+      ) : error ? (
+        <div className="glass-card news-collector-banner is-error" role="alert">
+          <span>{error}</span>
+          <button type="button" className="btn-secondary" onClick={() => setReloadToken((v) => v + 1)}>{t('workflow.retry')}</button>
         </div>
-      ) : loading ? (
-        <p className="collection-muted">{t('loading')}</p>
       ) : (
-        <>
-          {data.collection_enabled === false && (
-            <p className="collection-card collection-muted" role="status">{t('collectionOff')}</p>
-          )}
-          {data.collection_enabled !== false && data.project_enabled === false && (
-            <p className="collection-card collection-muted" role="status">{t('workflow.projectOff')}</p>
-          )}
+        <div className="report-body" aria-busy={loading}>
+          {data?.collection_enabled === false ? (
+            <div className="glass-card news-collector-banner" role="status">{t('collectionOff')}</div>
+          ) : data?.project_enabled === false ? (
+            <div className="glass-card news-collector-banner" role="status">{t('workflow.projectOff')}</div>
+          ) : null}
 
-          <dl className="collection-stats news-collector-workflow-stats">
-            {stats.map(([key, value, hint, ltr]) => (
-              <div key={key}>
-                <dt>{t(`workflow.stats.${key}`)}</dt>
-                <dd dir={ltr ? 'ltr' : undefined}>{value}</dd>
-                {hint ? <dd className="collection-muted">{hint}</dd> : null}
+          <div className="admin-stats-grid">
+            {loading ? [0, 1, 2, 3].map((i) => (
+              <div className="admin-stat-card" key={i} aria-hidden="true">
+                <div className="skeleton-line skeleton-shimmer" style={{ width: '70%', height: 32 }} />
+              </div>
+            )) : stats.map(({ key, icon: Icon, value, hint, ltr }) => (
+              <div className="admin-stat-card" key={key}>
+                <div className="admin-stat-icon"><Icon size={18} aria-hidden="true" /></div>
+                <div className="news-collector-flow-stat">
+                  <span>{t(`workflow.stats.${key}`)}</span>
+                  <strong className={ltr ? 'ltr-isolate' : undefined}>{value}</strong>
+                  {hint ? <small>{hint}</small> : null}
+                </div>
               </div>
             ))}
-          </dl>
+          </div>
 
-          <Section id="news-collector-flow" title={t('workflow.flowTitle')} caption={t('workflow.flowCaption')}>
+          <Section icon={Workflow} title={t('workflow.flowTitle')} caption={t('workflow.flowCaption')}>
             <div className="news-collector-flow-legend">
               {['code', 'embedding', 'llm'].map((key) => {
                 const Icon = RUNS_ON_ICONS[key];
@@ -277,43 +304,49 @@ export default function NewsCollectorWorkflowPage({ projectId = null, projects =
               })}
               <span className="news-collector-flow-legend-note">{t('workflow.legendNote')}</span>
             </div>
-            <ol className="news-collector-flow">
-              {(data.stages || []).map((stage, index) => (
-                <StageCard key={stage.key} stage={stage} index={index} promptName={promptName} />
-              ))}
-            </ol>
-            <p className="news-collector-flow-footnote">
-              <ArrowDown size={13} aria-hidden="true" /> {t('workflow.flowFootnote')}
-            </p>
+            {loading ? <Skeleton rows={5} /> : (
+              <>
+                <ol className="news-collector-flow">
+                  {(data.stages || []).map((stage, index) => (
+                    <StageCard key={stage.key} stage={stage} index={index} promptName={promptName} />
+                  ))}
+                </ol>
+                <p className="news-collector-flow-footnote">
+                  <ArrowDown size={13} aria-hidden="true" /> {t('workflow.flowFootnote')}
+                </p>
+              </>
+            )}
           </Section>
 
-          <Section id="news-collector-prompts" title={t('workflow.promptsTitle')} caption={t('workflow.promptsCaption')}>
-            <div className="news-collector-prompt-list">
-              {(data.prompts || []).map((prompt) => (
-                <PromptCard key={prompt.key} prompt={prompt} promptName={promptName} stageTitle={stageTitle} />
-              ))}
-            </div>
+          <Section icon={FileText} title={t('workflow.promptsTitle')} caption={t('workflow.promptsCaption')}>
+            {loading ? <Skeleton rows={3} /> : (
+              <div className="news-collector-prompt-list">
+                {(data.prompts || []).map((prompt) => (
+                  <PromptCard key={prompt.key} prompt={prompt} promptName={promptName} stageTitle={stageTitle} />
+                ))}
+              </div>
+            )}
           </Section>
 
           <Section
-            id="news-collector-topics"
+            icon={Tags}
             title={t('workflow.topicsTitle')}
-            caption={data.topics_source === 'project' ? t('workflow.topicsCaptionProject') : t('workflow.topicsCaptionTemplate')}
+            caption={data?.topics_source === 'project' ? t('workflow.topicsCaptionProject') : t('workflow.topicsCaptionTemplate')}
           >
-            <TopicList topics={data.topics || []} />
+            {loading ? <Skeleton rows={3} /> : <TopicList topics={data.topics || []} />}
           </Section>
 
-          {data.indicators?.length ? (
-            <Section id="news-collector-indicators" title={t('workflow.indicatorsTitle')} caption={t('workflow.indicatorsCaption')}>
+          {data?.indicators?.length ? (
+            <Section icon={ScanSearch} title={t('workflow.indicatorsTitle')} caption={t('workflow.indicatorsCaption')}>
               <ul className="news-collector-indicator-list">
                 {data.indicators.map((item) => (
                   <li key={item.key} className={item.enabled === false ? 'is-off' : undefined}>
                     <span dir="auto">{templateText(t, `workflow.template.indicatorNames.${item.key}`, item.name)}</span>
-                    <span className="news-collector-chip news-collector-chip--muted">
+                    <span className="panel-chip muted">
                       {t(`workflow.indicatorKinds.${item.kind}`, { defaultValue: item.kind })}
                     </span>
                     {item.enabled === false ? (
-                      <span className="news-collector-chip news-collector-chip--muted">{t('workflow.indicatorOff')}</span>
+                      <span className="panel-chip muted">{t('workflow.indicatorOff')}</span>
                     ) : null}
                     {item.unit ? (
                       <small dir="auto">{templateText(t, `workflow.template.indicatorUnits.${item.key}`, item.unit)}</small>
@@ -323,8 +356,8 @@ export default function NewsCollectorWorkflowPage({ projectId = null, projects =
               </ul>
             </Section>
           ) : null}
-        </>
+        </div>
       )}
-    </section>
+    </div>
   );
 }

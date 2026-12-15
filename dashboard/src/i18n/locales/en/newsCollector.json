@@ -1,58 +1,70 @@
 {
   "title": "AI News Collector",
-  "subtitle": "A daily briefing written from the news the collector found for this project. It runs inside a collection run, only when online collection is on and the project has it enabled.",
-  "project": "Project",
-  "noProjects": "Create a project first.",
-  "loading": "Loading…",
-  "collectionOff": "Online collection is turned off on this server, so the News Collector won't run.",
-  "projectOff": "The News Collector is off for this project. Turn it on in the settings below.",
-  "history": {
-    "title": "Briefings",
-    "empty": "No briefings yet. One is written the next time a collection run for this project runs with the News Collector.",
-    "date": "Day",
-    "language": "Language",
-    "status": "Status",
-    "saved": "Saved",
-    "candidates": "Candidates",
-    "started": "Started",
-    "open": "Open",
-    "more": "Load more"
+  "header": {
+    "kicker": "LLM-powered collection",
+    "subtitle": "An LLM searches the web for the project's topics, picks the day's most important developments, and writes a short summary of each. Every item links to an article the app fetched and checked itself, and is saved with the project's collected articles."
   },
-  "detail": {
-    "back": "Back to briefings",
-    "notFound": "This briefing doesn't exist or isn't visible to you.",
-    "summary": "Summary",
-    "requested": "Requested",
-    "saved": "Saved",
-    "new": "New",
-    "existing": "Already stored",
-    "candidates": "Candidates",
-    "screened": "Screened",
-    "dropped": "Dropped by screening",
-    "llmCalls": "Model calls",
-    "searchCalls": "Searches",
-    "collectionRun": "Collection run",
-    "note": "Note",
-    "error": "Error",
-    "steps": "Steps",
-    "step": "Step",
-    "noSteps": "No steps recorded.",
-    "articles": "Saved articles",
-    "noArticles": "No articles were saved for this briefing.",
-    "kind": "Kind",
-    "source": "Source",
-    "candidatesTitle": "Candidates",
-    "noCandidates": "No candidates were found.",
-    "publisher": "Publisher",
-    "topic": "Topic",
-    "screening": "Screening",
-    "selected": "Selected",
-    "screeningTitle": "Screening decisions",
-    "noScreenings": "Screening didn't record any decisions for this briefing.",
-    "similarity": "Similarity",
-    "action": "Action",
-    "yes": "Yes",
-    "no": "No"
+  "project": "Project",
+  "collectionOff": "Online collection is turned off on this server, so the News Collector won't run.",
+  "tabs": {
+    "label": "AI News Collector pages",
+    "news": "Collected news",
+    "workflow": "Workflow & prompts"
+  },
+  "controls": {
+    "label": "Collector settings",
+    "datePresets": "Quick dates",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "fewer": "Fewer articles",
+    "more": "More articles",
+    "date": "Date",
+    "language": "Language",
+    "count": "Articles",
+    "run": "Collect with AI",
+    "running": "Collecting...",
+    "refresh": "Refresh"
+  },
+  "hints": {
+    "disabledForProject": "AI news collection is turned off for this project, so it won't run.",
+    "openSettings": "Turn it on in the project's settings."
+  },
+  "news": {
+    "running": "Collecting news with AI...",
+    "viewRun": "View run",
+    "alreadyRunning": "A collection run is already going for this project; showing it instead.",
+    "finished_one": "Collection finished: {{formatted}} item saved.",
+    "finished_other": "Collection finished: {{formatted}} items saved."
+  },
+  "run": {
+    "generated": "Generated {{when}}",
+    "items_one": "{{formatted}} item",
+    "items_other": "{{formatted}} items",
+    "candidates_one": "{{formatted}} candidate found",
+    "candidates_other": "{{formatted}} candidates found",
+    "llmCalls_one": "{{formatted}} AI call",
+    "llmCalls_other": "{{formatted}} AI calls"
+  },
+  "export": {
+    "copy": "Copy JSON",
+    "download": "Download JSON",
+    "copied_one": "Copied {{formatted}} item as JSON.",
+    "copied_other": "Copied {{formatted}} items as JSON.",
+    "copyFailed": "Could not copy to the clipboard.",
+    "failed": "Couldn't export the briefing."
+  },
+  "empty": {
+    "title": "Nothing collected for {{date}}",
+    "message": "No news has been collected with AI for this day and language yet.",
+    "messageCanRun": "No news has been collected with AI for this day and language yet. Use \"Collect with AI\" to run it.",
+    "noProjects": "No projects yet",
+    "createProject": "Create a project"
+  },
+  "item": {
+    "rank": "Rank {{rank}}",
+    "indicator": "Indicator",
+    "retrieved": "Search",
+    "discovered": "AI discovery"
   },
   "status": {
     "running": "Running",
@@ -82,40 +94,9 @@
     "outside_project_window": "Outside the allowed date range",
     "invalid_settings": "Invalid settings"
   },
-  "steps": {
-    "indicators": "Indicators",
-    "plan": "Plan searches",
-    "retrieve": "Search",
-    "screen": "Relevance screening",
-    "triage": "Triage",
-    "select": "Select events",
-    "fetch": "Fetch articles",
-    "write": "Write briefing",
-    "save": "Save articles"
-  },
   "kinds": {
     "news": "News",
     "indicator": "Indicator"
-  },
-  "decisions": {
-    "relevant": "Relevant",
-    "not_relevant": "Not relevant",
-    "needs_review": "Needs review"
-  },
-  "settings": {
-    "title": "Settings",
-    "enabled": "Write a briefing during collection runs",
-    "language": "Briefing language",
-    "count": "Articles per briefing",
-    "date": "Fixed day (optional)",
-    "dateHint": "Leave empty to cover yesterday in the project's time zone.",
-    "timezone": "Time zone",
-    "topics": "Topics (JSON)",
-    "topicsHint": "Leave empty to use the default topics shown here.",
-    "save": "Save settings",
-    "saved": "Settings saved.",
-    "readOnly": "You can view these settings but not change them.",
-    "invalidJson": "Topics must be valid JSON."
   },
   "languages": {
     "en": "English",
@@ -130,36 +111,9 @@
     "invalid_date": "That day is in the future or too far back.",
     "invalid_topics": "The topics aren't in a valid shape.",
     "invalid_format": "That export format isn't supported.",
-    "workflow": "Couldn't load the News Collector workflow."
-  },
-  "tabs": {
-    "label": "AI News Collector pages",
-    "runs": "Briefings & settings",
-    "day": "Daily news",
-    "workflow": "Workflow & prompts"
-  },
-  "day": {
-    "controls": "Day and language",
-    "date": "Day",
-    "previous": "Previous day",
-    "next": "Next day",
-    "language": "Language",
-    "recent": "Days with a briefing:",
-    "title": "{{date}} · {{language}}",
-    "copy": "Copy JSON",
-    "download": "Download JSON",
-    "copied_one": "Copied {{formatted}} item as JSON.",
-    "copied_other": "Copied {{formatted}} items as JSON.",
-    "copyFailed": "Couldn't copy to the clipboard.",
-    "exportFailed": "Couldn't export the briefing.",
-    "fromBriefing_one": "{{formatted}} article saved by the briefing started {{started}}.",
-    "fromBriefing_other": "{{formatted}} articles saved by the briefing started {{started}}.",
-    "openBriefing": "Open the briefing",
-    "empty": "No briefing saved articles for this day and language.",
-    "emptyHint": "Briefings are written inside collection runs that include the AI News Collector. Start one from Runs.",
-    "rank": "Rank {{rank}}",
-    "discovered": "AI discovery",
-    "searched": "Search"
+    "workflow": "Couldn't load the News Collector workflow.",
+    "runFailed": "Could not start the AI news collection.",
+    "collection_disabled": "Online collection is turned off on this server, so the News Collector can't run."
   },
   "workflow": {
     "stats": {

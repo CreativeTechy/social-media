@@ -11,7 +11,6 @@ import EvidenceWorkspacePage from './components/EvidenceWorkspacePage';
 import TopicDetailPage from './components/TopicDetailPage';
 import SourcesPage from './components/SourcesPage';
 import NewsCollectorPage from './components/NewsCollectorPage';
-import NewsCollectorDayPage from './components/NewsCollectorDayPage';
 import NewsCollectorWorkflowPage from './components/NewsCollectorWorkflowPage';
 import ActorsPage from './components/ActorsPage';
 import IncidentsPage from './components/IncidentsPage';
@@ -505,7 +504,9 @@ export default function App() {
           <Route path="/projects/:projectId/idea-comparisons/:clusterId" element={<RequirePermission permissions={['articles.view']}><IdeaComparisonDetailPage /></RequirePermission>} />
           <Route path="/sources" element={<RequirePermission permissions={['articles.view']}><SourcesPage projectId={selectedProjectId} projects={opinionMonitorProjects} /></RequirePermission>} />
           <Route path="/news-collector" element={<RequirePermission permissions={['collection.view']}><NewsCollectorPage projectId={selectedProjectId} projects={projects} /></RequirePermission>} />
-          <Route path="/news-collector/day" element={<RequirePermission permissions={['collection.view']}><NewsCollectorDayPage projectId={selectedProjectId} projects={projects} /></RequirePermission>} />
+          {/* The day view became the collected news itself and the briefings tab is gone; keep their links working. */}
+          <Route path="/news-collector/day" element={<Navigate to={{ pathname: '/news-collector', search: location.search }} replace />} />
+          <Route path="/news-collector/briefings" element={<Navigate to={{ pathname: '/news-collector', search: location.search }} replace />} />
           <Route path="/news-collector/workflow" element={<RequirePermission permissions={['collection.view']}><NewsCollectorWorkflowPage projectId={selectedProjectId} projects={projects} /></RequirePermission>} />
           <Route path="/actors" element={<RequirePermission permissions={['articles.view']}><ActorsPage projectId={selectedProjectId} projects={opinionMonitorProjects} /></RequirePermission>} />
           <Route path="/incidents" element={<RequirePermission permissions={['articles.view']}><IncidentsPage projectId={selectedProjectId} projects={opinionMonitorProjects} /></RequirePermission>} />

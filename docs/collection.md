@@ -444,11 +444,20 @@ runs on and this server's settings for it, the system prompts read live from
 names only, never keys, base URLs or endpoints). All need `collection.view`.
 A briefing or project the user can't see answers 404.
 
-**Pages.** Sidebar Coverage → "AI News Collector", three tabs that keep the
-selected project: `/news-collector` (briefings & settings; `?briefing=<id>`
-opens one), `/news-collector/day` (the day view, `?date=&language=` in the
-URL, with Copy/Download JSON from the compact export) and
-`/news-collector/workflow` (workflow & prompts). Template topic descriptions
+**Pages.** Sidebar Coverage → "AI News Collector", laid out like
+strata-scraper's, two tabs that keep the selected project:
+`/news-collector` (collected news: a day with Today/Yesterday, language and
+article count, Refresh, "Collect with AI", the briefing's summary with
+Copy/Download JSON from the compact export, and the items in rank order;
+`?date=&language=` open a given day) and `/news-collector/workflow`
+(workflow & prompts). A project's News Collector settings are edited in the
+project wizard (`/projects/:id/edit`). "Collect with AI" (`collection.run`) queues
+`POST /api/collection-runs` with `source_ids: []` and
+`options.news_collector` + that day/language/count + `force`, so the run does
+only the News Collector step, then polls it and reloads the day; it is
+disabled while collection is off or the project has the collector turned off
+(the step would skip it). The older `/news-collector/day` and
+`/news-collector/briefings` links redirect to `/news-collector`. Template topic descriptions
 and indicator names are translated only while the stored text still equals
 the template (`dashboard/src/i18n/newsCollectorTemplate.test.js` keeps the
 English copy in step with `storage/prompts/`).

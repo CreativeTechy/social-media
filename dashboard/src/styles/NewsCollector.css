@@ -1,15 +1,44 @@
-/* AI News Collector pages: the shared header tabs, the day view
-   (NewsCollectorDayPage) and workflow & prompts (NewsCollectorWorkflowPage).
-   Ported from strata-scraper's NewsCollector.css onto this app's tokens
-   (--ink*, --rule*, --paper-sunken, --blue*, --ember*, --positive*).
-   Logical properties only, so the layout mirrors in RTL without overrides.
-   The project wizard's topic editor keeps its own classes in Projects.css. */
+/* AI News Collector pages (NewsCollectorPage, NewsCollectorBriefingsPage,
+   NewsCollectorWorkflowPage), laid out like strata-scraper's: the shared
+   report header, a controls bar, ranked item cards, and the workflow's
+   stat tiles and sections. The news view's rules are strata-scraper's own;
+   its design tokens are aliased onto this app's below (as Verify.css does),
+   so the rules stay as they were. The workflow rules were already ported
+   onto this app's tokens. Logical properties only, so the layout mirrors
+   in RTL without overrides. The project wizard's topic editor keeps its own
+   classes in Projects.css. */
 
-/* --- Header tabs (NewsCollectorHeader). --- */
+.news-collector-page {
+  --text-rgb: var(--ink-rgb);
+  --text: var(--ink);
+  --text-muted: var(--ink-3);
+  --border: var(--rule);
+  --border-strong: var(--rule-strong);
+  --border-control: var(--rule-strong);
+  --surface-sunken: var(--paper-sunken);
+  --info-soft: var(--info-tint);
+  --signal: var(--blue);
+  --focus-halo: 0 0 0 3px rgb(var(--blue-rgb) / 0.25);
+  --dur: 160ms;
+}
+
+.news-collector-page .ltr-isolate {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* strata-scraper's info chip (discovered items); this app's panel-chip has
+   success/warning/danger/muted only. */
+.news-collector-page .panel-chip.info {
+  background: var(--blue-tint);
+  color: var(--blue);
+  border-color: var(--blue-rule);
+}
+
+/* --- Header tabs shared by every News Collector page (NewsCollectorHeader). */
 .news-collector-tabs {
   width: fit-content;
   max-width: 100%;
-  margin-top: 0;
   overflow-x: auto;
   flex-wrap: nowrap;
 }
@@ -19,160 +48,243 @@
   white-space: nowrap;
 }
 
-/* --- Small chips shared by both pages. --- */
-.news-collector-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: var(--blue-tint);
-  color: var(--blue);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.news-collector-chip--muted {
-  background: var(--paper-sunken);
-  color: var(--ink-3);
-  border: 1px solid var(--rule);
-}
-
-.news-collector-chip--button {
-  cursor: pointer;
-  border: 1px solid var(--rule);
+/* --- Controls bar: fields on the start side, actions on the end side,
+   an optional note across the bottom. Same panel treatment as the
+   Articles filter bar so the two pages read as one family. */
+.news-collector-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--space-4) var(--space-5);
+  padding: var(--space-4) var(--space-5);
   background: var(--surface);
-  color: var(--ink-2);
-  font-weight: 500;
-  font-family: inherit;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
 }
 
-.news-collector-chip--button:hover {
-  background: rgb(var(--ink-rgb) / 0.05);
-}
-
-.news-collector-chip--button.is-active {
-  background: var(--blue-tint);
-  border-color: var(--blue-rule);
-  color: var(--blue);
-}
-
-.news-collector-chip--button:focus-visible,
-.news-collector-icon-button:focus-visible {
-  outline: 2px solid var(--secondary-color);
-  outline-offset: 2px;
-}
-
-/* --- Day view. --- */
-.news-collector-day-controls {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.news-collector-day-fields {
+.news-collector-controls-fields {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 0.75rem 1.5rem;
+  gap: var(--space-4) var(--space-6);
+  min-width: 0;
 }
 
-.news-collector-day-field {
+.news-collector-field {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  font-size: var(--text-sm);
+  gap: 6px;
+  min-width: 0;
 }
 
-.news-collector-day-date {
-  display: flex;
+.news-collector-field-label {
+  display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: 6px;
+  color: var(--text-light);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
 }
 
-.news-collector-icon-button {
+.news-collector-field-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.news-collector-date-input {
+  width: 160px;
+  max-width: 100%;
+}
+
+/* Segmented control: date presets and language. Pressed state comes from
+   aria-pressed so the visual and the accessible state cannot disagree. */
+.news-collector-segmented {
+  display: inline-flex;
+  align-items: stretch;
+  height: var(--control-h);
+  padding: 3px;
+  gap: 2px;
+  background: var(--surface-sunken);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.news-collector-segmented button {
+  flex: 1 1 auto;
+  border: 0;
+  background: transparent;
+  color: var(--text-light);
+  padding: 0 var(--space-3);
+  border-radius: calc(var(--radius-sm) - 2px);
+  font-size: 0.84rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+
+.news-collector-segmented button:hover {
+  color: var(--text-dark);
+}
+
+.news-collector-segmented button[aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--text-dark);
+  font-weight: 600;
+  box-shadow: var(--shadow-sm), inset 0 0 0 1px var(--border);
+}
+
+.news-collector-segmented button:focus-visible,
+.news-collector-stepper button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-halo);
+}
+
+/* Count stepper: one bordered control with -/+ around the number. */
+.news-collector-stepper {
+  display: inline-flex;
+  align-items: stretch;
+  height: var(--control-h);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  overflow: hidden;
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+
+.news-collector-stepper:focus-within {
+  border-color: var(--signal);
+  box-shadow: var(--focus-halo);
+}
+
+.news-collector-stepper button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2rem;
-  height: 2rem;
-  padding: 0;
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--ink-2);
-  cursor: pointer;
+  width: 32px;
+  border: 0;
+  background: var(--surface-sunken);
+  color: var(--text-light);
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
 }
 
-.news-collector-icon-button:disabled {
-  cursor: default;
-  opacity: 0.5;
+.news-collector-stepper button:hover:not(:disabled) {
+  color: var(--text-dark);
+  background: var(--border);
 }
 
-/* Previous/next chevrons point the way the day moves in reading order. */
-[dir='rtl'] .news-collector-flip-rtl {
-  transform: scaleX(-1);
+.news-collector-stepper button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
-.news-collector-segmented {
-  margin-top: 0;
+.news-collector-stepper input {
+  flex: 1 1 52px;
+  width: 52px;
+  min-width: 0;
+  border: 0;
+  border-inline: 1px solid var(--border);
+  background: transparent;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  -moz-appearance: textfield;
+  appearance: textfield;
 }
 
-.news-collector-day-recent {
+.news-collector-stepper input:focus {
+  outline: none;
+}
+
+.news-collector-stepper input::-webkit-outer-spin-button,
+.news-collector-stepper input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.news-collector-controls-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.375rem;
+  gap: var(--space-2);
+  justify-content: flex-end;
 }
 
-.news-collector-day-head {
-  flex-wrap: wrap;
-  gap: 0.5rem;
+.news-collector-controls-note {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 10px var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--info-soft);
+  color: var(--info);
+  font-size: 0.84rem;
+  line-height: 1.5;
 }
 
-.news-collector-day-export {
+.news-collector-controls-note svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+.news-collector-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  margin-top: 12px;
+  font-size: 0.88rem;
+}
+
+.news-collector-run-summary {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.news-collector-day-export button {
-  display: inline-flex;
   align-items: center;
-  gap: 0.375rem;
+  gap: 6px 16px;
+  margin: 16px 2px 12px;
+  color: var(--text-light);
+  font-size: 0.84rem;
 }
 
-.news-collector-items {
+.news-collector-run-export {
+  display: flex;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+.news-collector-list {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  gap: 12px;
+}
+
+.news-collector-list[aria-busy='true'] {
+  opacity: 0.6;
 }
 
 .news-collector-item {
   display: flex;
-  gap: 0.875rem;
-  padding: 0.875rem;
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-md);
-  background: var(--surface);
+  gap: 14px;
+  padding: 16px;
 }
 
 .news-collector-item-rank {
-  flex: 0 0 2rem;
-  height: 2rem;
-  border-radius: var(--radius-sm);
-  background: var(--blue-tint);
-  color: var(--blue);
+  flex: 0 0 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  background: var(--info-soft);
+  color: var(--secondary-color);
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 600;
-  font-size: var(--text-sm);
-  font-variant-numeric: tabular-nums;
+  font-size: 0.9rem;
 }
 
 .news-collector-item-body {
@@ -184,25 +296,26 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.375rem;
-  margin-bottom: 0.375rem;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.news-collector-item-date {
+  color: var(--text-light);
+  font-size: 0.8rem;
 }
 
 .news-collector-item-title {
-  margin: 0 0 0.375rem;
-  font-size: var(--text-md);
+  margin: 0 0 6px;
+  font-size: 1rem;
   line-height: 1.5;
-  color: var(--ink);
-}
-
-.news-collector-item-title a {
-  color: inherit;
+  color: var(--text-dark);
 }
 
 .news-collector-item-text {
-  margin: 0 0 0.5rem;
+  margin: 0 0 8px;
   line-height: 1.75;
-  color: var(--ink-2);
+  color: var(--text);
   overflow-wrap: anywhere;
 }
 
@@ -210,7 +323,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: var(--text-sm);
+  font-size: 0.82rem;
   color: var(--secondary-color);
   text-decoration: none;
 }
@@ -219,13 +332,81 @@
   text-decoration: underline;
 }
 
-/* --- Workflow & prompts. --- */
-.news-collector-section-caption {
-  margin: -0.5rem 0 0.75rem;
+
+.news-collector-item-title a {
+  color: inherit;
 }
 
-.news-collector-workflow-stats {
-  margin: 0;
+.news-collector-banner.is-error {
+  color: var(--negative);
+  background: var(--negative-tint);
+  border-color: var(--negative-rule);
+}
+
+.news-collector-banner .btn-secondary {
+  margin-inline-start: auto;
+}
+
+.news-collector-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* Below this the actions no longer fit beside the fields: stack them under,
+   full width, with the primary action last (closest to the thumb). */
+@media (max-width: 900px) {
+  .news-collector-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .news-collector-controls-actions {
+    justify-content: flex-start;
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--border);
+  }
+}
+
+@media (max-width: 640px) {
+  .news-collector-controls {
+    padding: var(--space-4);
+  }
+
+  .news-collector-controls-fields {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .news-collector-date-input {
+    flex: 1 1 140px;
+    width: auto;
+  }
+
+  .news-collector-controls-actions > button {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .news-collector-item {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .news-collector-run-export {
+    margin-inline-start: 0;
+  }
+}
+
+/* --- Workflow & prompts page (NewsCollectorWorkflowPage.jsx). --- */
+.news-collector-flow-stat small {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-3);
+  font-size: var(--text-xs);
+}
+
+.news-collector-flow-stat strong {
+  overflow-wrap: anywhere;
 }
 
 /* What a stage runs on: app code (neutral), local embeddings (blue) or an
