@@ -35,8 +35,7 @@
     "collection": "Collection",
     "newsCollector": "AI News Collector",
     "underScope": "Under Scope",
-    "runs": "Runs",
-    "collectionSources": "Collection sources"
+    "runs": "Runs"
   },
   "toggle": {
     "closeNavigation": "Close navigation",

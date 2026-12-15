@@ -54,29 +54,37 @@ links every collection run that observed it.
 
 ## Source management
 
-Dashboard → **Collection** → **Manage all sources** (`/collection/sources`,
-needs `sources.view`) lists every collection source with its type, enabled
-state, linked projects (only the projects you can see) and last outcome.
+Sidebar → Coverage → **Sources** (`/sources`, needs `sources.view`; the old
+`/collection/sources` links redirect there) is strata-scraper's Source Manager, ported as it is
+(`CollectionSourcesPage.jsx`, i18n namespace `sourceManager`, styles in
+`SourceManager.css`): totals (sources, enabled, assigned, RSS), type tabs with
+counts, search over name/URL/project names, status, reach and project filters,
+page size, and one card per source with its state, reach, type and linked
+projects (only the projects you can see). `/api/sources` returns every source
+at once, so filtering, counts and paging happen in the page.
 
-* **Create / edit** (`sources.create` / `sources.update`): every source type -
-  `rss`, `web`, `keyword`, `hashtag`, `username`, `tweet`, `reddit`, `telegram`,
-  `facebook`, `instagram`, `linkedin`, `threads` (and legacy `social`). For
-  Reddit, LinkedIn, Threads, Facebook and Instagram an optional "what the URL
-  points at" setting is stored in `sources.settings` (`reddit_kind`:
-  subreddit/user/search/subreddit_search, `linkedin_kind`: company/profile/search,
-  `threads_kind`: profile/search, `facebook_kind`: page/group/profile/search,
-  `instagram_kind`: profile/hashtag/search) - strata-scraper's provider
-  options, all unset by default. Per-type URL validation lives in
-  `sources_store` and applies to every path that creates a source.
-* **Enable / disable**, **link / unlink** to projects, and **delete** (with an
-  inline confirmation; `sources.delete`). Deleting a source unlinks it
-  everywhere; past runs keep their per-source rows (`source_key`).
-* **Diagnostics** per source: `GET /api/sources/{id}/diagnostics` returns its
+* **Create / edit** (`/sources/new`, `sources.create`;
+  `/sources/:id/edit`, `sources.update`): a full page with the type
+  tabs (hashtag/username/tweet under one "Twitter/X" tab), the URL or - for
+  `keyword`/`hashtag`/`username` - the term in the name field, the enabled and
+  limited toggles, and project assignment. For Reddit, LinkedIn, Threads,
+  Facebook and Instagram the form also asks what the URL points at
+  (`reddit_kind`: subreddit/user/search/subreddit_search, `linkedin_kind`:
+  company/profile/search, `threads_kind`: profile/search, `facebook_kind`:
+  page/group/profile/search, `instagram_kind`: profile/hashtag/search), saved as
+  `sources.settings.kind`. Per-type URL validation lives in
+  `source_types.py` and applies to every path that creates a source; its
+  error code is shown on the field it is about. Project assignment links and
+  unlinks through `/api/projects/{id}/collection-sources/{source_id}` after
+  the source is saved (that needs `sources.update`).
+* **Delete** (`sources.delete`) after a confirmation dialog. Deleting a source
+  unlinks it everywhere; past runs keep their per-source rows (`source_key`).
+* **Diagnostics** per source (API only; strata-scraper's page has no
+  diagnostics view): `GET /api/sources/{id}/diagnostics` returns its
   recent `collection_run_sources` rows (status, HTTP status, network-guard
   block, fetch note, error, counts) plus a summary (failures in a row,
   blocked, new articles), only from runs of projects the caller can see.
-  `GET /api/sources/last-outcomes` is each source's latest such row for the
-  list.
+  `GET /api/sources/last-outcomes` is each source's latest such row.
 
 **Default source pack** (`backend/services/collection/default_sources.json`,
 strata-scraper's curated Middle East / international RSS feeds and indicator
@@ -445,4 +453,5 @@ DuckDuckGo/Bing pages, a recorded GDELT reply and recorded model replies
 `backend/tests/integration/test_project_discovery_api.py` (needs
 `TEST_DATABASE_URL`) covers the 409 gate, permissions and visibility,
 idempotent accept and default pack, and diagnostics limited to visible
-projects. Dashboard: `src/components/CollectionSourcesPage.test.jsx`.
+projects. Dashboard: `src/components/CollectionSourcesPage.test.jsx` (Source
+Manager) and `src/components/collection/CollectionPanels.test.jsx`.

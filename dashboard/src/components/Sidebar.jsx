@@ -5,7 +5,6 @@ import {
   BarChart3,
   MessageSquare,
   Newspaper,
-  Globe2,
   Map as MapIcon,
   ScanSearch,
   ScanEye,
@@ -27,6 +26,7 @@ import {
   ScrollText,
   ClipboardList,
   ListChecks,
+  Rss,
   X,
 } from 'lucide-react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
@@ -64,7 +64,8 @@ function buildNavSections(t) {
       label: t('sections.coverage'),
       items: [
         { to: '/articles', label: t('items.articles'), icon: Newspaper, permission: 'articles.view' },
-        { to: '/sources', label: t('items.sources'), icon: Globe2, permission: 'articles.view' },
+        // Crawl targets (strata-scraper's Source Manager).
+        { to: '/sources', label: t('items.sources'), icon: Rss, permission: 'sources.view' },
         { to: '/actors', label: t('items.actors'), icon: UsersRound, permission: 'articles.view' },
       ],
     },

@@ -391,7 +391,7 @@ export default function StatsOverview({
       <div className="report-brief-metrics">
         <Link className="report-brief-metric-link" to={evidencePath()} title={t('dashboard:evidence.openScope')}><strong>{formattedTotal}</strong><span>{t('dashboard:metrics.analyzedArticles.label')}</span></Link>
         <Link className="report-brief-metric-link" to={evidencePath()} title={t('dashboard:evidence.openScope')}><strong className={intelligence.net_sentiment >= 0 ? 'positive-text' : 'negative-text'}>{formattedNetSentiment}</strong><span>{t('dashboard:metrics.netSentiment.label')}</span></Link>
-        <Link className="report-brief-metric-link" to="/sources" title={t('dashboard:evidence.openSources')}><strong>{formatNumber(intelligence.document_count || 0, locale)}</strong><span>{t('dashboard:metrics.documents.label')}</span></Link>
+        <Link className="report-brief-metric-link" to="/articles" title={t('dashboard:evidence.openSources')}><strong>{formatNumber(intelligence.document_count || 0, locale)}</strong><span>{t('dashboard:metrics.documents.label')}</span></Link>
       </div>
       <div className="report-brief-findings">
         <ExecutiveFinding

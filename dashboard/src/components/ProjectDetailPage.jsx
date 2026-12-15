@@ -454,12 +454,7 @@ export default function ProjectDetailPage({
         >
           <div className="panel-header-tight">
             <strong style={{ fontSize: '1rem' }}>{t('documents:detail.documents.title')}</strong>
-            <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <span className="panel-chip">{t('documents:detail.documents.uploadedCount', { count: documents.length, formattedCount: formatNumber(documents.length, locale) })}</span>
-              <Link to={`/sources?project_id=${project.id}`} style={{ color: 'var(--blue)', fontWeight: 600, textDecoration: 'none', fontSize: '0.82rem', whiteSpace: 'nowrap' }}>
-                {t('documents:detail.documents.viewSources')}
-              </Link>
-            </span>
+            <span className="panel-chip">{t('documents:detail.documents.uploadedCount', { count: documents.length, formattedCount: formatNumber(documents.length, locale) })}</span>
           </div>
 
           {documents.length === 0 ? (

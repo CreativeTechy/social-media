@@ -144,8 +144,7 @@ export default function ArticlesPage({ project = null, projectId = null, project
   const [projectFilter, setProjectFilter] = useState(() => (
     searchParams.get('project_id') || (normalizedProjectId != null ? String(normalizedProjectId) : 'all')
   ));
-  // Lets a link from the Sources tab (SourcesPage.jsx) deep-link straight
-  // into the matching document's articles, the same way `search`/`project_id`
+  // Lets a link deep-link straight into the matching document's articles, the same way `search`/`project_id`
   // above pre-fill from the URL.
   const [sourceFilter, setSourceFilter] = useState(() => searchParams.get('source') || 'all');
   // The real-source counterpart to sourceFilter above: a "real" source (an
