@@ -55,3 +55,25 @@ describe('Sidebar - optional pages', () => {
     expect(screen.queryByRole('link', { name: 'Incidents' })).toBeNull();
   });
 });
+
+describe('Sidebar - AI News Collector', () => {
+  beforeEach(async () => {
+    getPageVisibility.mockResolvedValue({ pages: {} });
+    await act(async () => { await loadPageVisibility({ force: true }); });
+  });
+
+  function renderWith(granted) {
+    useAuth.mockReturnValue({ user: { username: 'u' }, hasPermission: (key) => granted.includes(key), logout: vi.fn() });
+    return render(<MemoryRouter><Sidebar /></MemoryRouter>);
+  }
+
+  it('links to its page for a user who can view collection', () => {
+    renderWith(['articles.view', 'collection.view']);
+    expect(screen.getByRole('link', { name: 'AI News Collector' })).toHaveAttribute('href', '/news-collector');
+  });
+
+  it('is hidden without collection.view', () => {
+    renderWith(['articles.view']);
+    expect(screen.queryByRole('link', { name: 'AI News Collector' })).toBeNull();
+  });
+});

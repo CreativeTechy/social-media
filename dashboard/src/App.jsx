@@ -10,6 +10,8 @@ import ProjectDetailPage from './components/ProjectDetailPage';
 import EvidenceWorkspacePage from './components/EvidenceWorkspacePage';
 import TopicDetailPage from './components/TopicDetailPage';
 import CollectionSourcesPage from './components/CollectionSourcesPage';
+import NewsCollectorPage from './components/NewsCollectorPage';
+import NewsCollectorWorkflowPage from './components/NewsCollectorWorkflowPage';
 import ActorsPage from './components/ActorsPage';
 import IncidentsPage from './components/IncidentsPage';
 import IncidentDetailPage from './components/IncidentDetailPage';
@@ -504,6 +506,11 @@ export default function App() {
           <Route path="/sources/new" element={<RequirePermission permissions={['sources.create']}><CollectionSourcesPage projects={projects} projectId={selectedProjectId} onProjectChange={selectProject} /></RequirePermission>} />
           <Route path="/sources/:sourceId/edit" element={<RequirePermission permissions={['sources.update']}><CollectionSourcesPage projects={projects} projectId={selectedProjectId} onProjectChange={selectProject} /></RequirePermission>} />
           <Route path="/collection/sources/*" element={<Navigate to={{ pathname: location.pathname.replace(/^\/collection/, ''), search: location.search }} replace />} />
+          <Route path="/news-collector" element={<RequirePermission permissions={['collection.view']}><NewsCollectorPage projectId={selectedProjectId} projects={projects} /></RequirePermission>} />
+          {/* The day view became the collected news itself and the briefings tab is gone; keep their links working. */}
+          <Route path="/news-collector/day" element={<Navigate to={{ pathname: '/news-collector', search: location.search }} replace />} />
+          <Route path="/news-collector/briefings" element={<Navigate to={{ pathname: '/news-collector', search: location.search }} replace />} />
+          <Route path="/news-collector/workflow" element={<RequirePermission permissions={['collection.view']}><NewsCollectorWorkflowPage projectId={selectedProjectId} projects={projects} /></RequirePermission>} />
           <Route path="/actors" element={<RequirePermission permissions={['articles.view']}><ActorsPage projectId={selectedProjectId} projects={opinionMonitorProjects} /></RequirePermission>} />
           <Route path="/incidents" element={<RequirePermission permissions={['articles.view']}><IncidentsPage projectId={selectedProjectId} projects={opinionMonitorProjects} /></RequirePermission>} />
           <Route path="/incidents/:incidentKey" element={<RequirePermission permissions={['articles.view']}><IncidentDetailPage projectId={selectedProjectId} /></RequirePermission>} />

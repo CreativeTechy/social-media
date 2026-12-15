@@ -26,6 +26,7 @@ import {
   ScrollText,
   ClipboardList,
   ListChecks,
+  SatelliteDish,
   Rss,
   X,
 } from 'lucide-react';
@@ -66,6 +67,7 @@ function buildNavSections(t) {
         { to: '/articles', label: t('items.articles'), icon: Newspaper, permission: 'articles.view' },
         // Crawl targets (strata-scraper's Source Manager).
         { to: '/sources', label: t('items.sources'), icon: Rss, permission: 'sources.view' },
+        { to: '/news-collector', label: t('items.newsCollector'), icon: SatelliteDish, permission: 'collection.view' },
         { to: '/actors', label: t('items.actors'), icon: UsersRound, permission: 'articles.view' },
       ],
     },

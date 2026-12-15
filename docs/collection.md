@@ -376,8 +376,8 @@ collection run, not a separate job.
 1. `COLLECTION_ENABLED=true` (reason `collection_disabled`).
 2. The run was started with `options.news_collector` set (`not_requested`).
 3. The project's settings have `news_collector_enabled` on - News Collector
-   page (`/news-collector`, `collection.view` to read, `projects.update` to
-   change), or `PUT /api/projects/{id}/news-collector/settings`
+   page (`/news-collector`, sidebar Coverage → "AI News Collector";
+   `collection.view` to read, `projects.update` to change), or `PUT /api/projects/{id}/news-collector/settings`
    (`project_not_enabled`).
 
 Settings per project (`project_collection_settings`): language (`ar`/`en`),
@@ -413,6 +413,21 @@ A successful briefing for the same project/day/language newer than
 `NEWS_COLLECTOR_REFRESH_HOURS` is reused (`recent_success`) unless the run
 sets `force`. Cancellation is checked between steps.
 
+**Outcome.** `success` saved something (`completed`, `fewer_than_requested`,
+`budget_exhausted`, `partially_saved`, `llm_unusable`); `empty` (`nothing_found`)
+is a quiet day only - nothing written, no step error, the searches worked - and
+its note says where the funnel ran dry (screening, triage, fetch/date check,
+validation). Anything else that saved nothing is `failed`: `search_failed`,
+`save_failed`, `budget_exhausted`, `step_errors` (e.g. triage failed on every
+topic; the note gives the first error) or `llm_unusable`. The last one is the
+model failing in a way every later call would repeat - `LLMAuthError`,
+`LLMConfigError`, `LLMConnectionError`, `LLMEndpointNotFoundError`,
+`LLMQuotaError` (`news_collector/llm.FATAL_ERRORS`, the same set an analysis
+run stops on): the briefing stops at the next step instead of searching and
+screening for nothing, the steps it never reached are `skipped` with reason
+`llm_unusable`, anything already written is still saved, and the note names
+the error code and the settings to check (never the provider's raw reply).
+
 **Network.** Search queries are built from the project's topics (the
 configured topic names, hints and keywords) and the target day only. Providers: Google News RSS (on), GDELT, DeepSeek search/fetch,
 web discovery (`deepseek`/`openai`/`ollama`) and Yahoo Finance quotes - all off
@@ -423,8 +438,37 @@ and are never logged.
 
 **API.** `GET /api/projects/{id}/news-collector/runs` (history),
 `GET /api/news-collector/runs/{briefing_id}` (steps, candidates, screening,
-saved articles), `GET`/`PUT /api/projects/{id}/news-collector/settings`.
-A briefing of a project the user can't see answers 404.
+saved articles), `GET`/`PUT /api/projects/{id}/news-collector/settings`,
+`GET /api/projects/{id}/news-collector?date=&language=&format=full|compact`
+(the day view: the newest briefing for that day and language that saved
+anything - a later empty one doesn't hide it - with its items in rank order,
+plus `days`, the recent days that have one; without `date`, the newest such
+day; `format=compact` is the portable export, `[{title, text, published_date,
+source_url, topic, topic_label}]`, strata-scraper's shape; not bounded by
+`NEWS_COLLECTOR_MAX_DAYS_BACK`), and `GET /api/news-collector/workflow
+?project_id=` (`services/news_collector/workflow.py`: every step with what it
+runs on and this server's settings for it, the system prompts read live from
+`storage/prompts/`, the project's topics and the indicator targets - model
+names only, never keys, base URLs or endpoints). All need `collection.view`.
+A briefing or project the user can't see answers 404.
+
+**Pages.** Sidebar Coverage → "AI News Collector", laid out like
+strata-scraper's, two tabs that keep the selected project:
+`/news-collector` (collected news: a day with Today/Yesterday, language and
+article count, Refresh, "Collect with AI", the briefing's summary with
+Copy/Download JSON from the compact export, and the items in rank order;
+`?date=&language=` open a given day) and `/news-collector/workflow`
+(workflow & prompts). A project's News Collector settings are edited in the
+project wizard (`/projects/:id/edit`). "Collect with AI" (`collection.run`) queues
+`POST /api/collection-runs` with `source_ids: []` and
+`options.news_collector` + that day/language/count + `force`, so the run does
+only the News Collector step, then polls it and reloads the day; it is
+disabled while collection is off or the project has the collector turned off
+(the step would skip it). The older `/news-collector/day` and
+`/news-collector/briefings` links redirect to `/news-collector`. Template topic descriptions
+and indicator names are translated only while the stored text still equals
+the template (`dashboard/src/i18n/newsCollectorTemplate.test.js` keeps the
+English copy in step with `storage/prompts/`).
 
 ## Tests
 

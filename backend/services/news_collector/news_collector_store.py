@@ -241,6 +241,37 @@ def list_runs(project_id: int, *, limit: int = 20, offset: int = 0) -> list[dict
     ) or []
 
 
+def latest_run_for_day(project_id: int, target_date: date, language: str) -> dict | None:
+    """The newest briefing for this day and language that saved anything -
+    what the day view shows. A later empty or failed briefing for the same
+    day doesn't hide an earlier one that saved articles."""
+    return db.fetch_one(
+        f"""
+        select {RUN_COLUMNS} from news_collector_runs
+        where project_id = %s and target_date = %s and language = %s and items_saved > 0
+        order by started_at desc, id desc
+        limit 1
+        """,
+        (int(project_id), target_date, language),
+    )
+
+
+def days_with_items(project_id: int, *, limit: int = 30) -> list[dict]:
+    """The most recent days (with their language) that have a briefing which
+    saved anything, newest first: the day view's quick picks."""
+    return db.fetch_all(
+        """
+        select target_date, language, max(items_saved)::int as items_saved
+        from news_collector_runs
+        where project_id = %s and items_saved > 0 and target_date is not null
+        group by target_date, language
+        order by target_date desc, language
+        limit %s
+        """,
+        (int(project_id), max(1, min(int(limit), 200))),
+    ) or []
+
+
 def count_runs(project_id: int) -> int:
     row = db.fetch_one("select count(*)::int as n from news_collector_runs where project_id = %s", (int(project_id),))
     return int((row or {}).get("n") or 0)

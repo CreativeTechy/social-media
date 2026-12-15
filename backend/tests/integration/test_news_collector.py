@@ -390,6 +390,38 @@ class TestNewsCollectorStep:
             "select status from collection_run_sources where run_id = %s and source_key = 'news_collector'", (run["id"],))
         assert source_row["status"] == "cancelled"
 
+    def test_an_unusable_model_stops_before_searching(self, ncdb, offline, monkeypatch):
+        import llm_client
+        from llm_client import LLMAuthError
+        from services.news_collector.collection_step import run_news_collector_step
+
+        calls = []
+
+        def unauthorized(**kwargs):
+            calls.append(kwargs)
+            raise LLMAuthError("401 Unauthorized")
+
+        monkeypatch.setattr(llm_client, "chat_completion", unauthorized)
+        pid = _project(ncdb)
+        _enable(pid)
+        run = _run(ncdb, pid)
+
+        summary = run_news_collector_step(run, should_cancel=_never)
+
+        assert (summary["status"], summary["reason"]) == ("failed", "llm_unusable")
+        assert len(calls) == 1  # the planner; nothing searched, screened or triaged for it
+        assert offline["web"].requests == []
+        briefing = ncdb.fetch_one("select id, note from news_collector_runs where collection_run_id = %s", (run["id"],))
+        assert "llm_auth_error" in briefing["note"] and "401 Unauthorized" not in briefing["note"]
+        steps = {r["step"]: (r["status"], r["detail"]) for r in ncdb.fetch_all(
+            "select step, status, detail from news_collector_steps where news_collector_run_id = %s", (briefing["id"],))}
+        assert steps["plan"][0] == "success"
+        for name in ("retrieve", "screen", "triage", "select", "fetch", "write", "save"):
+            assert steps[name][0] == "skipped", name
+        source_row = ncdb.fetch_one(
+            "select status from collection_run_sources where run_id = %s and source_key = 'news_collector'", (run["id"],))
+        assert source_row["status"] == "failed"
+
     def test_cancelled_before_it_starts(self, ncdb, offline):
         from services.news_collector.collection_step import run_news_collector_step
 
@@ -534,6 +566,83 @@ class TestNewsCollectorApi:
                           headers=editor).json() == {"error": "invalid_count"}
         assert client.put(f"/api/projects/{hidden}/news-collector/settings", json={"count": 7},
                           headers=editor).status_code == 404
+
+    def test_day_view_and_export(self, ncdb, offline, client):
+        from services.news_collector.collection_step import run_news_collector_step
+
+        visible, hidden = _project(ncdb, "Visible"), _project(ncdb, "Hidden")
+        _enable(visible)
+        _enable(hidden)
+        run_news_collector_step(_run(ncdb, visible), should_cancel=_never)
+        viewer = self._user("viewer_day", "viewer", [visible])
+
+        # No day given: the newest day that saved anything.
+        day = client.get(f"/api/projects/{visible}/news-collector", headers=viewer)
+        assert day.status_code == 200, day.text
+        body = day.json()
+        assert (body["date"], body["language"]) == (TARGET_DAY, "en")
+        assert body["run"]["status"] == "success"
+        assert [item["rank"] for item in body["items"]] == [1, 2]
+        first = body["items"][0]
+        assert first["topic"] == "beirut_port" and first["topic_label"] == "Port of Beirut"
+        assert first["source_url"] == "https://wire.example.com/world/2026/11/30/beirut-port-strike"
+        assert first["published_date"].startswith(TARGET_DAY) and first["article_id"]
+        assert body["days"] == [{"date": TARGET_DAY, "language": "en", "items_saved": 2}]
+
+        # A later briefing for the same day that saved nothing doesn't hide it.
+        ncdb.execute(
+            "insert into news_collector_runs (collection_run_id, project_id, status, stage, target_date, language, "
+            "items_saved, started_at) select id, %s, 'empty', 'done', %s, 'en', 0, now() + interval '1 hour' "
+            "from collection_runs where project_id = %s limit 1 on conflict do nothing",
+            (visible, TARGET_DAY, visible))
+        again = client.get(f"/api/projects/{visible}/news-collector", params={"date": TARGET_DAY, "language": "en"},
+                           headers=viewer).json()
+        assert again["run"]["id"] == body["run"]["id"]
+
+        compact = client.get(f"/api/projects/{visible}/news-collector",
+                             params={"date": TARGET_DAY, "language": "en", "format": "compact"}, headers=viewer).json()
+        assert len(compact) == 2
+        for item in compact:
+            assert set(item) == {"title", "text", "published_date", "source_url", "topic", "topic_label"}
+            assert item["source_url"].startswith("https://") and "#" not in item["source_url"]
+
+        other = client.get(f"/api/projects/{visible}/news-collector", params={"date": "2026-11-29", "language": "ar"},
+                           headers=viewer).json()
+        assert other["run"] is None and other["items"] == [] and other["date"] == "2026-11-29"
+        assert client.get(f"/api/projects/{visible}/news-collector", params={"date": "yesterday"},
+                          headers=viewer).json() == {"error": "invalid_date"}
+        assert client.get(f"/api/projects/{visible}/news-collector", params={"language": "fr"},
+                          headers=viewer).json() == {"error": "invalid_language"}
+        assert client.get(f"/api/projects/{visible}/news-collector", params={"format": "csv"},
+                          headers=viewer).json() == {"error": "invalid_format"}
+        assert client.get(f"/api/projects/{hidden}/news-collector", headers=viewer).status_code == 404
+
+    def test_workflow(self, ncdb, offline, client):
+        visible, hidden = _project(ncdb, "Visible"), _project(ncdb, "Hidden")
+        _enable(visible)
+        viewer = self._user("viewer_wf", "viewer", [visible])
+
+        template = client.get("/api/news-collector/workflow", headers=viewer)
+        assert template.status_code == 200
+        body = template.json()
+        assert body["project_enabled"] is None and body["topics_source"] == "template"
+        assert [stage["key"] for stage in body["stages"]] == [
+            "indicators", "plan", "retrieve", "screen", "triage", "select", "fetch", "write", "validate", "save"]
+        assert {prompt["key"] for prompt in body["prompts"]} == {
+            "indicator_extract", "indicator_writer", "discovery", "planner", "triage", "dedupe", "writer"}
+        assert all(prompt["text"] for prompt in body["prompts"])
+
+        project = client.get("/api/news-collector/workflow", params={"project_id": visible}, headers=viewer).json()
+        assert project["project_enabled"] is True and project["topics_source"] == "project"
+        assert [topic["key"] for topic in project["topics"]] == ["beirut_port"]
+        assert (project["language"], project["count"]) == ("en", 5)
+        # Names only: no key, base URL or endpoint anywhere in the answer.
+        flat = json.dumps(project)
+        for secret in ("api_key", "base_url", "http://", "https://api."):
+            assert secret not in flat
+
+        assert client.get("/api/news-collector/workflow", params={"project_id": hidden},
+                          headers=viewer).status_code == 404
 
 
 class TestThroughTheWorker:
