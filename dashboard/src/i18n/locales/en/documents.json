@@ -94,7 +94,6 @@
     "documents": {
       "title": "Uploaded Documents",
       "uploadedCount": "{{formattedCount}} uploaded",
-      "viewSources": "View sources →",
       "emptyTitle": "No documents uploaded",
       "emptyBody": "Use Edit Project to upload the files this project analyzes.",
       "fallbackName": "Document #{{id}}",

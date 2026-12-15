@@ -142,7 +142,7 @@ export default function CollectionPage({ projectId = null, projects = [] }) {
           <h1 id="collection-title">{t('title')}</h1>
           <p className="collection-subtitle">{t('subtitle')}</p>
           {hasPermission('sources.view') && (
-            <p className="collection-breadcrumb"><Link to="/collection/sources">{t('collectionSources:manage')}</Link></p>
+            <p className="collection-breadcrumb"><Link to="/sources">{t('collectionSources:manage')}</Link></p>
           )}
         </div>
         <label className="collection-project">
