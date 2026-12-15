@@ -54,11 +54,12 @@ describe('CompetitorOnlinePanel', () => {
 
   it('shows the off state and hides the online controls when collection is off', async () => {
     renderPanel({ online: { collection_enabled: false } })
-    expect(screen.getByRole('note')).toHaveTextContent(/Online features are off/)
+    expect(screen.getByText(/Online features are off/)).toHaveAttribute('role', 'note')
+    expect(screen.getByText(/Finding channels with AI needs online collection/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Find competitors/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Find channels/ })).not.toBeInTheDocument()
     // Offline parts still work: the channel list loads and can be added to.
-    expect(await screen.findByText('cedarbeans')).toBeInTheDocument()
+    expect(await screen.findByText('@cedarbeans')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Add channel/ })).toBeInTheDocument()
   })
 
@@ -95,7 +96,7 @@ describe('CompetitorOnlinePanel', () => {
   it('hides manage controls from a viewer', async () => {
     permissions.current = new Set(['competitors.view'])
     renderPanel()
-    expect(await screen.findByText('cedarbeans')).toBeInTheDocument()
+    expect(await screen.findByText('@cedarbeans')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Validate/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Add channel/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Generate/ })).not.toBeInTheDocument()

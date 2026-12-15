@@ -81,3 +81,19 @@ export function analysisLogText(t, entry) {
     defaultValue: message,
   });
 }
+
+/** The run-outcome banner's data (reports generated, articles scanned,
+ *  documents read, rejection reasons, competitors skipped) from a finished
+ *  run's result - shared by the study page, which hands it to the reports
+ *  page, and the reports page itself. */
+export function runNotice(result) {
+  const validation = result?.validation || {};
+  return {
+    generated: result?.generated || 0,
+    scanned: validation.scanned || 0,
+    // From the run, not the picker: how many documents this run actually read.
+    documentCount: validation.document_ids?.length || null,
+    skipped: result?.skipped || [],
+    reasons: validation.rejection_reasons || {},
+  };
+}
